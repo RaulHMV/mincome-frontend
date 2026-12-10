@@ -1,25 +1,22 @@
-import type { PiggyBlockType } from './piggyBlockTypes';
+import { ChartPie, CreditCard, PiggyBank, TrendingUp, type LucideIcon } from 'lucide-react';
+import type { PiggyBlock } from './piggyBlockTypes';
 
-const byBlock: Record<PiggyBlockType, string[]> = {
-  spendingByCategory: ['¿Cómo voy con mis presupuestos?', 'Muéstrame mis últimos movimientos'],
-  transactions: ['Resume mis gastos por categoría', '¿Cuánto puedo ahorrar este mes?'],
-  budgets: ['Resume mis gastos por categoría', 'Muéstrame mis apartados'],
-  savings: ['¿Cuánto puedo ahorrar este mes?', '¿Cómo ha crecido mi patrimonio?'],
-  cards: ['¿Cómo voy con mis presupuestos?', 'Muéstrame mis últimos movimientos'],
-  netWorthEvolution: ['Proyecta mi patrimonio', '¿Qué tarjeta vence primero?'],
-  projection: ['¿Cómo ha crecido mi patrimonio?', 'Resume mis gastos por categoría'],
-};
-
-const defaults = [
-  '¿Cuánto puedo ahorrar este mes?',
-  'Resume mis gastos por categoría',
-  '¿Qué tarjeta vence primero?',
+/** Preguntas para empezar la plática: las tarjetas de la bienvenida. */
+export const STARTERS: { question: string; icon: LucideIcon }[] = [
+  { question: '¿Cuánto puedo ahorrar este mes?', icon: PiggyBank },
+  { question: 'Resume mis gastos por categoría', icon: ChartPie },
+  { question: '¿Qué tarjeta vence primero?', icon: CreditCard },
+  { question: '¿Cómo ha crecido mi patrimonio?', icon: TrendingUp },
 ];
 
-/** Preguntas sugeridas según los bloques de la última respuesta de Piggy. */
-export function getFollowUps(lastBlocks: { type: PiggyBlockType }[] | undefined): string[] {
-  if (!lastBlocks?.length) return defaults;
-  const set = new Set<string>();
-  for (const b of lastBlocks) byBlock[b.type].forEach((q) => set.add(q));
-  return [...set].slice(0, 3);
-}
+/** Preguntas para seguir la plática según lo último que mostró Piggy. */
+export const FOLLOW_UPS: Partial<Record<PiggyBlock['type'], string[]>> = {
+  monthSummary: ['¿En qué gasto más?', '¿Y el mes pasado?'],
+  spendingByCategory: ['¿Y el mes pasado?', '¿Cómo van mis presupuestos?'],
+  movements: ['Resume mis gastos por categoría', '¿Y el mes pasado?'],
+  budgets: ['¿En qué gasto más?', '¿Cuánto puedo ahorrar este mes?'],
+  cards: ['¿Qué tarjeta me conviene usar hoy?', '¿Qué pagos vienen?'],
+  calendarEvents: ['¿Me alcanza para todos mis pagos?'],
+  accounts: ['¿Cómo ha crecido mi patrimonio?'],
+  balanceProjection: ['¿Qué pagos vienen?', '¿Cuánto puedo ahorrar este mes?'],
+};
