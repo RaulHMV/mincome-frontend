@@ -5,6 +5,8 @@
 @layer base {
   body {
     @apply bg-[#F7F6F2] font-sans text-zinc-900 antialiased;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import NativeBackButton from './components/common/NativeBackButton';
 import MainLayout from './components/layout/MainLayout';
 import Apartados from './pages/Apartados/Apartados';
 import Calendario from './pages/Calendario/Calendario';
@@ -26,6 +27,7 @@ function PublicAuthRoute({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <NativeBackButton />
       <Routes>
         <Route
           path="/login"

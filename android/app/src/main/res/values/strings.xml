@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mincome</string>
+    <string name="title_activity_main">Mincome</string>
+    <string name="package_name">com.mincome.app</string>
+    <string name="custom_url_scheme">com.mincome.app</string>
+</resources>
