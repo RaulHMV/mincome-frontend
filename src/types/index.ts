@@ -1,3 +1,4 @@
+import type { PiggyBlock } from '../components/common/piggyBlockTypes';
 export type TxType = 'gasto' | 'ingreso' | 'ahorro';
 export type PaymentMethod = 'Efectivo' | 'Débito' | 'Crédito';
 
@@ -98,4 +99,6 @@ export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   text: string;
+  blocks?: PiggyBlock[];
+  isError?: boolean;
 }

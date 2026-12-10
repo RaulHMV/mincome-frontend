@@ -7,3 +7,14 @@
     @apply bg-[#F7F6F2] font-sans text-zinc-900 antialiased;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .piggy-bar {
+    transform-origin: left center;
+    animation: piggy-grow 500ms ease-out both;
+  }
+}
+@keyframes piggy-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
