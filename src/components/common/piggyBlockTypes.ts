@@ -1,103 +1,145 @@
 import { z } from 'zod';
 
+/*
+ * Lo que manda el AI wrapper en `blocks` (docs/bloques.md y src/mcp/blocks.ts de mincome-ai-wrapper).
+ * Solo se piden los campos que se pintan: si el back agrega otros, el bloque sigue siendo válido.
+ */
+
 const num = z.coerce.number();
+const named = z.object({ name: z.string() });
+const alertLevel = z.enum(['none', 'warning', 'exceeded']);
 
-export const spendingByCategorySchema = z.object({
-  type: z.literal('spendingByCategory'),
-  data: z.object({
-    total: num.optional(),
-    categories: z.array(z.object({ name: z.string(), amount: num, percent: num.optional() })),
+export type AlertLevel = z.infer<typeof alertLevel>;
+
+const blockSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('monthSummary'),
+    data: z.object({ month: z.string(), summary: z.object({ monthIncome: num, monthExpense: num }) }),
   }),
-});
-
-export const transactionsSchema = z.object({
-  type: z.literal('transactions'),
-  data: z.object({
-    items: z.array(
+  z.object({
+    type: z.literal('netWorthHistory'),
+    data: z.array(z.object({ month: z.string(), netWorth: num })),
+  }),
+  z.object({
+    type: z.literal('accounts'),
+    data: z.array(z.object({ id: z.string(), name: z.string(), balance: num })),
+  }),
+  z.object({
+    type: z.literal('movements'),
+    data: z.object({
+      total: num,
+      items: z.array(
+        z.object({
+          id: z.string(),
+          kind: z.string(),
+          title: z.string(),
+          amount: num,
+          date: z.string(),
+          category: named.nullable(),
+          account: named,
+          pocket: named.nullable(),
+        }),
+      ),
+    }),
+  }),
+  z.object({
+    type: z.literal('spendingByCategory'),
+    data: z.object({
+      from: z.string(),
+      to: z.string(),
+      total: num,
+      categories: z.array(
+        z.object({ category: named.nullable(), amount: num, percentage: num, movements: num }),
+      ),
+    }),
+  }),
+  z.object({
+    type: z.literal('budgets'),
+    data: z.array(
+      z.object({ id: z.string(), category: named, limit: num, spent: num, percentage: num, alertLevel }),
+    ),
+  }),
+  z.object({
+    type: z.literal('alerts'),
+    data: z.array(
+      z.discriminatedUnion('type', [
+        z.object({ id: z.string(), type: z.literal('budget'), percentage: num, category: named }),
+        z.object({
+          id: z.string(),
+          type: z.literal('cardPayment'),
+          dueDate: z.string(),
+          amount: num,
+          card: z.object({ alias: z.string() }),
+        }),
+        z.object({
+          id: z.string(),
+          type: z.literal('pocketGoal'),
+          targetDate: z.string(),
+          progress: num,
+          pocket: named,
+        }),
+      ]),
+    ),
+  }),
+  z.object({
+    type: z.literal('cards'),
+    data: z.array(
       z.object({
-        id: z.union([z.string(), z.number()]).optional(),
-        date: z.string(),
-        concept: z.string(),
-        category: z.string().optional(),
-        amount: num,
-        type: z.enum(['income', 'expense']).optional(),
+        id: z.string(),
+        alias: z.string(),
+        last4: z.string().nullable(),
+        type: z.enum(['credit', 'debit']),
+        nextDueDate: z.string().nullable(),
+        paymentToAvoidInterest: num.nullable(),
       }),
     ),
   }),
-});
-
-export const budgetsSchema = z.object({
-  type: z.literal('budgets'),
-  data: z.object({
-    items: z.array(z.object({ category: z.string(), spent: num, limit: num })),
-  }),
-});
-
-export const savingsSchema = z.object({
-  type: z.literal('savings'),
-  data: z.object({
-    items: z.array(z.object({ name: z.string(), saved: num, target: num })),
-  }),
-});
-
-export const cardsSchema = z.object({
-  type: z.literal('cards'),
-  data: z.object({
-    items: z.array(
+  z.object({
+    type: z.literal('pockets'),
+    data: z.array(
       z.object({
+        id: z.string(),
         name: z.string(),
-        last4: z.string().optional(),
-        dueDate: z.string(),
         balance: num,
-        limit: num.optional(),
+        targetAmount: num.nullable(),
+        progress: num.nullable(),
       }),
     ),
   }),
-});
-
-export const netWorthSchema = z.object({
-  type: z.literal('netWorthEvolution'),
-  data: z.object({ points: z.array(z.object({ label: z.string(), value: num })) }),
-});
-
-export const projectionSchema = z.object({
-  type: z.literal('projection'),
-  data: z.object({
-    points: z.array(
+  z.object({
+    type: z.literal('calendarEvents'),
+    data: z.array(
       z.object({
-        label: z.string(),
-        actual: num.nullish(),
-        projected: num.nullish(),
+        date: z.string(),
+        type: z.enum(['payment', 'income', 'cutoff']),
+        title: z.string(),
+        amount: num.nullable(),
+        source: z.object({ type: z.string() }),
       }),
     ),
   }),
-});
+  z.object({
+    type: z.literal('balanceProjection'),
+    data: z.object({
+      date: z.string(),
+      freeBalance: num,
+      incomeUntilDate: num,
+      paymentsUntilDate: num,
+      extraIncome: num,
+      extraExpense: num,
+      savingsUntilDate: num,
+      projectedFreeBalance: num,
+    }),
+  }),
+]);
 
-const blockSchemas = [
-  spendingByCategorySchema,
-  transactionsSchema,
-  budgetsSchema,
-  savingsSchema,
-  cardsSchema,
-  netWorthSchema,
-  projectionSchema,
-] as const;
-
-export type PiggyBlock = z.infer<(typeof blockSchemas)[number]>;
-export type PiggyBlockType = PiggyBlock['type'];
+export type PiggyBlock = z.infer<typeof blockSchema>;
 
 /** Valida cada bloque por separado; los desconocidos o mal formados se descartan. */
 export function parseBlocks(raw: unknown): PiggyBlock[] {
   if (!Array.isArray(raw)) return [];
-  const out: PiggyBlock[] = [];
-  for (const item of raw) {
-    for (const schema of blockSchemas) {
-      const r = schema.safeParse(item);
-      if (r.success) {
-        out.push(r.data);
-        break;
-      }
-    }
-  }
-  return out;
+  return raw.flatMap((item) => {
+    const result = blockSchema.safeParse(item);
+    return result.success ? [result.data] : [];
+  });
 }

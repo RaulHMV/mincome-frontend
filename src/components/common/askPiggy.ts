@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { parseBlocks, type PiggyBlock } from './piggyBlockTypes';
-import { getDemoReply } from './piggyDemo';
 
 export interface PiggyReply {
   conversationId: string | null;
@@ -41,6 +40,7 @@ const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
 export async function askPiggy(content: string, conversationId: string | null): Promise<PiggyReply> {
   if (import.meta.env.VITE_PIGGY_DEMO === 'true') {
+    const { getDemoReply } = await import('./piggyDemo');
     await wait(900);
     const demo = getDemoReply(content);
     return { conversationId: conversationId ?? 'demo', content: demo.content, blocks: demo.blocks };
