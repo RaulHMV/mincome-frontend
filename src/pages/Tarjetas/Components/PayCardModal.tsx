@@ -2,23 +2,20 @@ import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { cn, formatMXN } from '../../../lib/utils';
-import type { PayCardSchemaValues } from '../../../schemas/finance.schema';
 import type { BankCard } from '../../../types';
 import {
   CARD_MODAL_BACKDROP_CLASS,
   inputCls,
 } from '../Constants/tarjetasConstants';
 import { getAvailableCredit, getCardLimit } from '../functions/tarjetasHelpers';
-import type { PaymentSourceMethod } from '../types/tarjetas.types';
+import type { PayCardPayload, PaymentSourceAccount } from '../types/tarjetas.types';
 
 interface PayCardModalProps {
   isOpen: boolean;
   card: BankCard | null;
-  debitCards: BankCard[];
-  debitBalance: number;
-  cashBalance: number;
+  sources: PaymentSourceAccount[];
   onClose: () => void;
-  onConfirmPay: (payload: PayCardSchemaValues) => string | null;
+  onConfirmPay: (payload: PayCardPayload) => Promise<string | null>;
 }
 
 interface PayFormProps extends Omit<PayCardModalProps, 'isOpen' | 'card'> {
@@ -34,41 +31,40 @@ function blockInvalidNumberKeys(e: KeyboardEvent<HTMLInputElement>) {
 /** Formulario interno: se monta al abrir, reiniciando su estado por tarjeta. */
 function PayCardForm({
   card,
-  debitCards,
-  debitBalance,
-  cashBalance,
+  sources,
   onClose,
   onConfirmPay,
 }: PayFormProps) {
   const [payAmount, setPayAmount] = useState('');
-  const [sourceMethod, setSourceMethod] = useState<PaymentSourceMethod>(() =>
-    debitBalance > 0 || debitCards.length > 0 ? 'Débito' : 'Efectivo',
-  );
+  // Por defecto, la cuenta con más saldo (las fuentes ya vienen ordenadas).
+  const [sourceId, setSourceId] = useState(() => sources[0]?.id ?? '');
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isPaying, setIsPaying] = useState(false);
 
   const amountNum = parseFloat(payAmount) || 0;
-  const isCash = sourceMethod === 'Efectivo';
-  const primaryDebitLabel = debitCards[0]?.alias ?? 'Débito Nómina';
-  const originAvailable = isCash ? cashBalance : debitBalance;
-  const originName = isCash ? 'Efectivo' : `${primaryDebitLabel} (Débito)`;
+  const source = sources.find((s) => s.id === sourceId);
+  const originAvailable = source?.balance ?? 0;
+  const originName = source?.label ?? 'la cuenta elegida';
 
   const cardLimit = getCardLimit(card);
   const availableCredit = getAvailableCredit(card);
   const exceedsDebt = amountNum > card.used;
   const exceedsBalance = amountNum > originAvailable;
   const isPaymentValid =
-    amountNum > 0 && !exceedsDebt && !exceedsBalance && card.used > 0;
+    amountNum > 0 && !exceedsDebt && !exceedsBalance && card.used > 0 && Boolean(source) && !isPaying;
 
-  const handleConfirmPayment = (e: FormEvent) => {
+  const handleConfirmPayment = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
 
     const parsedAmount = Number(payAmount);
-    const errorMessage = onConfirmPay({
+    setIsPaying(true);
+    const errorMessage = await onConfirmPay({
       cardId: card.id,
       amount: Number.isFinite(parsedAmount) ? parsedAmount : 0,
-      sourceMethod,
+      sourceAccountId: sourceId,
     });
+    setIsPaying(false);
 
     if (errorMessage) {
       setSubmitError(errorMessage);
@@ -78,7 +74,7 @@ function PayCardForm({
   return createPortal(
     <div className={CARD_MODAL_BACKDROP_CLASS}>
       <form
-        onSubmit={handleConfirmPayment}
+        onSubmit={(e) => void handleConfirmPayment(e)}
         noValidate
         role="dialog"
         aria-modal="true"
@@ -150,19 +146,18 @@ function PayCardForm({
               </label>
               <select
                 id="origin-account"
-                value={sourceMethod}
+                value={sourceId}
                 onChange={(e) => {
-                  setSourceMethod(e.target.value as PaymentSourceMethod);
+                  setSourceId(e.target.value);
                   setSubmitError(null);
                 }}
                 className={cn(inputCls, 'font-medium text-zinc-800')}
               >
-                <option value="Débito">
-                  {primaryDebitLabel} (Débito) - Disp: {formatMXN(debitBalance)}
-                </option>
-                <option value="Efectivo">
-                  Efectivo - Disp: {formatMXN(cashBalance)}
-                </option>
+                {sources.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label} - Disp: {formatMXN(s.balance)}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -257,7 +252,7 @@ function PayCardForm({
                 disabled={!isPaymentValid}
                 className="flex-1 rounded-xl bg-[#202B33] py-2.5 text-sm font-semibold text-white transition hover:bg-[#141A29] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               >
-                Confirmar Pago
+                {isPaying ? 'Pagando…' : 'Confirmar Pago'}
               </button>
             </div>
           </>

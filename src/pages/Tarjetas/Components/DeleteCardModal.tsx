@@ -7,6 +7,7 @@ interface DeleteCardModalProps {
   card: BankCard | null;
   onClose: () => void;
   onConfirm: () => void;
+  isDeleting?: boolean;
 }
 
 /** Modal de confirmación destructiva para eliminar una tarjeta registrada. */
@@ -14,6 +15,7 @@ export default function DeleteCardModal({
   card,
   onClose,
   onConfirm,
+  isDeleting = false,
 }: DeleteCardModalProps) {
   if (!card) return null;
 
@@ -52,9 +54,10 @@ export default function DeleteCardModal({
           <button
             type="button"
             onClick={onConfirm}
-            className="flex-1 rounded-xl bg-rose-600 py-2.5 text-xs font-semibold text-white hover:bg-rose-700 transition cursor-pointer"
+            disabled={isDeleting}
+            className="flex-1 rounded-xl bg-rose-600 py-2.5 text-xs font-semibold text-white hover:bg-rose-700 transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Confirmar eliminación
+            {isDeleting ? 'Eliminando…' : 'Confirmar eliminación'}
           </button>
         </div>
       </div>

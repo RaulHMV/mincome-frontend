@@ -14,7 +14,7 @@ interface CardListItemProps {
   onOpenDetail: (card: BankCard) => void;
   onOpenPay: (card: BankCard) => void;
   onAddFunds: (card: BankCard) => void;
-  onViewMovements: () => void;
+  onViewMovements: (card: BankCard) => void;
   onEdit: (card: BankCard) => void;
   onDelete: (card: BankCard) => void;
 }
@@ -164,7 +164,7 @@ export default function CardListItem({
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={onViewMovements}
+                  onClick={() => onViewMovements(card)}
                   className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-[#E8EBED] text-[#202B33] font-medium text-xs transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                 >
                   Ver movimientos
@@ -244,7 +244,7 @@ export default function CardListItem({
               </span>
               <button
                 type="button"
-                onClick={onViewMovements}
+                onClick={() => onViewMovements(card)}
                 className="h-8 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-[#E8EBED] text-[#202B33] font-semibold text-xs transition-colors shadow-2xs cursor-pointer"
               >
                 Ver movimientos

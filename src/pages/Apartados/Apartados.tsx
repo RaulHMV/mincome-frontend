@@ -1,3 +1,4 @@
+import { ErrorState, LoadingState } from '../../components/common/PageState';
 import ApartadosHeader from './Components/ApartadosHeader';
 import ApartadosSummaryCards from './Components/ApartadosSummaryCards';
 import CreateGoalModal from './Components/CreateGoalModal';
@@ -14,6 +15,15 @@ export default function Apartados() {
     totalSaved,
     totalNetWorth,
     isLimitReached,
+    isLoading,
+    loadError,
+    retry,
+    accounts,
+    accountId,
+    setAccountId,
+    isSavingTransfer,
+    isCreating,
+    isUpdating,
     dialog,
     activeTransferGoal,
     transferAmount,
@@ -64,6 +74,11 @@ export default function Apartados() {
         onOpenCreate={openCreateModal}
       />
 
+      {isLoading && <LoadingState label="Cargando tus apartados…" />}
+      {!isLoading && loadError && <ErrorState message={loadError} onRetry={retry} />}
+
+      {!isLoading && !loadError && (
+      <>
       {/* 2. Tarjetas Métricas Superiores */}
       <ApartadosSummaryCards
         freeBalance={freeBalance}
@@ -95,20 +110,25 @@ export default function Apartados() {
           </div>
         )}
       </div>
+      </>
+      )}
 
       {/* Modal 1: Abonar o Retirar de una meta */}
       <GoalTransferModal
         dialog={dialog}
         goal={activeTransferGoal}
-        freeBalance={freeBalance}
+        accounts={accounts}
+        accountId={accountId}
+        onAccountChange={setAccountId}
         amount={transferAmount}
         amountValue={transferValue}
         maxAmount={transferMax}
         isInvalid={isTransferInvalid}
+        isSaving={isSavingTransfer}
         error={transferError}
         onAmountChange={handleTransferAmountChange}
         onClose={closeTransferDialog}
-        onConfirm={confirmTransfer}
+        onConfirm={() => void confirmTransfer()}
       />
 
       {/* Modal 2: Crear Nueva Meta de Ahorro */}
@@ -117,7 +137,10 @@ export default function Apartados() {
         goalsCount={goals.length}
         maxGoals={MAX_GOALS}
         isLimitReached={isLimitReached}
-        freeBalance={freeBalance}
+        accounts={accounts}
+        accountId={accountId}
+        onAccountChange={setAccountId}
+        isSaving={isCreating}
         name={createName}
         target={createTarget}
         initialAmount={createInitial}
@@ -130,7 +153,7 @@ export default function Apartados() {
         onInitialAmountChange={setCreateInitial}
         onIconSelect={setSelectedIcon}
         onClose={closeCreateModal}
-        onSubmit={handleCreateGoal}
+        onSubmit={(e) => void handleCreateGoal(e)}
       />
 
       {/* Modal 3: Editar Meta de Ahorro */}
@@ -140,12 +163,13 @@ export default function Apartados() {
         target={editTarget}
         targetNum={editTargetNum}
         selectedIcon={editIcon}
+        isSaving={isUpdating}
         error={editError}
         onNameChange={setEditName}
         onTargetChange={setEditTarget}
         onIconSelect={setEditIcon}
         onClose={closeEditModal}
-        onSubmit={handleSaveEdit}
+        onSubmit={(e) => void handleSaveEdit(e)}
       />
     </div>
   );

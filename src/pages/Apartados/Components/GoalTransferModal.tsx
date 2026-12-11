@@ -2,15 +2,19 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { formatMXN } from '../../../lib/utils';
 import type { GoalTransferModalProps } from '../types/apartados.types';
+import AccountSelect from './AccountSelect';
 
 export default function GoalTransferModal({
   dialog,
   goal,
-  freeBalance,
+  accounts,
+  accountId,
+  onAccountChange,
   amount,
   amountValue,
   maxAmount,
   isInvalid,
+  isSaving,
   error,
   onAmountChange,
   onClose,
@@ -19,10 +23,12 @@ export default function GoalTransferModal({
   if (!dialog || !goal) return null;
 
   const isDeposit = dialog.mode === 'abonar';
+  const isRelease = dialog.mode === 'liberar';
+  const accountName = accounts.find((a) => a.id === accountId)?.label ?? 'la cuenta elegida';
   const exceededMessage =
-    amountValue > maxAmount
+    !isRelease && amountValue > maxAmount
       ? isDeposit
-        ? `El monto excede tu Saldo Libre (${formatMXN(maxAmount)})`
+        ? `El monto excede el saldo de ${accountName} (${formatMXN(maxAmount)})`
         : `El monto excede el capital acumulado (${formatMXN(maxAmount)})`
       : null;
   const visibleError = exceededMessage ?? error;
@@ -36,7 +42,7 @@ export default function GoalTransferModal({
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-bold text-[#202B33]">
-            {isDeposit ? 'Abonar a' : 'Retirar de'} {goal.name}
+            {isDeposit ? 'Abonar a' : isRelease ? 'Liberar' : 'Retirar de'} {goal.name}
           </h2>
           <button
             type="button"
@@ -52,9 +58,9 @@ export default function GoalTransferModal({
         <div className="mb-4 rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-600">
           {isDeposit ? (
             <>
-              <p className="font-medium text-slate-700">Saldo Libre disponible:</p>
+              <p className="font-medium text-slate-700">Disponible en la cuenta elegida:</p>
               <p className="mt-0.5 text-base font-bold tabular-nums text-emerald-600">
-                {formatMXN(freeBalance)}
+                {formatMXN(maxAmount)}
               </p>
             </>
           ) : (
@@ -70,23 +76,38 @@ export default function GoalTransferModal({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            onConfirm();
+            void onConfirm();
           }}
         >
-          <label htmlFor="amt" className="mb-1.5 block text-xs font-medium text-slate-500">
-            {isDeposit ? 'Monto a transferir (MXN)' : 'Monto a retirar hacia Saldo Libre (MXN)'}
-          </label>
-          <input
-            id="amt"
-            type="number"
-            min="0"
-            step="any"
-            autoFocus
-            value={amount}
-            onChange={(e) => onAmountChange(e.target.value)}
-            placeholder="0.00"
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-lg font-semibold tabular-nums outline-none focus:border-[#202B33] focus:ring-2 focus:ring-[#202B33]/10"
+          <AccountSelect
+            id="pocket-account"
+            label={isDeposit ? 'Cuenta de origen' : 'Cuenta de destino'}
+            accounts={accounts}
+            value={accountId}
+            onChange={onAccountChange}
           />
+          {isRelease ? (
+            <p className="mt-3 text-xs text-slate-600">
+              Se regresarán <strong>{formatMXN(goal.saved)}</strong> a {accountName} y el apartado se cerrará.
+            </p>
+          ) : (
+            <>
+              <label htmlFor="amt" className="mb-1.5 mt-3 block text-xs font-medium text-slate-500">
+                {isDeposit ? 'Monto a transferir (MXN)' : 'Monto a retirar (MXN)'}
+              </label>
+              <input
+                id="amt"
+                type="number"
+                min="0"
+                step="any"
+                autoFocus
+                value={amount}
+                onChange={(e) => onAmountChange(e.target.value)}
+                placeholder="0.00"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-lg font-semibold tabular-nums outline-none focus:border-[#202B33] focus:ring-2 focus:ring-[#202B33]/10"
+              />
+            </>
+          )}
           {visibleError && (
             <p className="mt-2 text-xs font-medium text-rose-500" role="alert">
               {visibleError}
@@ -103,10 +124,16 @@ export default function GoalTransferModal({
             </button>
             <button
               type="submit"
-              disabled={isInvalid}
+              disabled={isInvalid || isSaving}
               className="flex-1 h-10 px-4 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {isDeposit ? 'Confirmar abono' : 'Confirmar retiro'}
+              {isSaving
+                ? 'Guardando…'
+                : isDeposit
+                  ? 'Confirmar abono'
+                  : isRelease
+                    ? 'Liberar meta'
+                    : 'Confirmar retiro'}
             </button>
           </div>
         </form>

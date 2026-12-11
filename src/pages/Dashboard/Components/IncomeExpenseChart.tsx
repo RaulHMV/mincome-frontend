@@ -1,20 +1,21 @@
-import { formatCurrencyMXN } from '../functions/dashboardHelpers';
 import type { ChartBarItem, ChartPeriod } from '../types/dashboard.types';
 
 interface IncomeExpenseChartProps {
   period: ChartPeriod;
   chartBars: ChartBarItem[];
   onPeriodChange: (period: ChartPeriod) => void;
-  totalNetWorth?: number;
+  /** Etiquetas del eje, de arriba hacia abajo. */
+  levels: string[];
+  footerLabel: string;
 }
 
 export default function IncomeExpenseChart({
   period,
   chartBars,
   onPeriodChange,
-  totalNetWorth = 14950,
-}: IncomeExpenseChartProps) {
-  return (
+  levels,
+  footerLabel,
+}: IncomeExpenseChartProps) {  return (
     <section className="bg-white border border-[#EBE7E0] rounded-2xl p-4 sm:p-5 shadow-2xs lg:col-span-7 xl:col-span-8 h-[320px] flex flex-col justify-between">
       {/* Cabecera */}
       <div className="flex items-center justify-between pb-1">
@@ -48,29 +49,12 @@ export default function IncomeExpenseChart({
       <div className="relative w-full h-[215px] my-2 select-none">
         {/* CAPA 1: LÍNEAS GUÍA HORIZONTALES (Recorren todo el ancho al 100%) */}
         <div className="absolute inset-0 flex flex-col justify-between pb-7 pt-1 pointer-events-none">
-          {/* Nivel $16 mil */}
-          <div className="flex items-center w-full gap-3">
-            <span className="w-12 text-[11px] text-[#778089] tabular-nums font-medium flex-shrink-0">$16 mil</span>
-            <div className="flex-1 border-t border-slate-100" />
-          </div>
-
-          {/* Nivel $14 mil */}
-          <div className="flex items-center w-full gap-3">
-            <span className="w-12 text-[11px] text-[#778089] tabular-nums font-medium flex-shrink-0">$14 mil</span>
-            <div className="flex-1 border-t border-slate-100" />
-          </div>
-
-          {/* Nivel $12 mil */}
-          <div className="flex items-center w-full gap-3">
-            <span className="w-12 text-[11px] text-[#778089] tabular-nums font-medium flex-shrink-0">$12 mil</span>
-            <div className="flex-1 border-t border-slate-100" />
-          </div>
-
-          {/* Nivel base $10 mil */}
-          <div className="flex items-center w-full gap-3">
-            <span className="w-12 text-[11px] text-[#778089] tabular-nums font-medium flex-shrink-0">$10 mil</span>
-            <div className="flex-1 border-t border-[#EBE7E0]" />
-          </div>
+          {levels.map((label, index) => (
+            <div key={`${label}-${index}`} className="flex items-center w-full gap-3">
+              <span className="w-12 text-[11px] text-[#778089] tabular-nums font-medium flex-shrink-0">{label}</span>
+              <div className={`flex-1 border-t ${index === levels.length - 1 ? 'border-[#EBE7E0]' : 'border-slate-100'}`} />
+            </div>
+          ))}
         </div>
 
         {/* CAPA 2: BARRAS INTERACTIVAS Y ETIQUETAS DE MESES (Superpuestas) */}
@@ -84,7 +68,8 @@ export default function IncomeExpenseChart({
 
               {/* Barra individual con ancho controlado */}
               <div
-                className={`w-7 sm:w-9 md:w-10 max-w-[44px] rounded-t-md transition-all duration-200 ${item.height} ${
+                style={{ height: `${item.heightPct}%` }}
+                className={`w-7 sm:w-9 md:w-10 max-w-[44px] rounded-t-md transition-all duration-200 ${
                   item.active
                     ? 'bg-[#315B50] shadow-2xs group-hover:bg-[#25463D]'
                     : 'bg-[#DDE8E2] group-hover:bg-[#CBDCD2]'
@@ -110,7 +95,7 @@ export default function IncomeExpenseChart({
           <span className="w-2 h-2 rounded-full bg-[#315B50] shrink-0" />
           <span>Patrimonio total en MXN</span>
         </div>
-        <span className="font-semibold text-slate-700 font-mono tabular-nums">Octubre 2026: {formatCurrencyMXN(totalNetWorth)}</span>
+        <span className="font-semibold text-slate-700 font-mono tabular-nums">{footerLabel}</span>
       </div>
     </section>
   );

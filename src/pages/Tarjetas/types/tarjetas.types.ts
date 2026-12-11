@@ -4,6 +4,24 @@ export type CardFormKind = 'Crédito' | 'Débito';
 
 export type PaymentSourceMethod = 'Efectivo' | 'Débito';
 
+/** Una cuenta de la que puede salir el pago de una tarjeta (efectivo o débito). */
+export interface PaymentSourceAccount {
+  id: string;
+  label: string;
+  balance: number;
+}
+
+export interface PayCardPayload {
+  cardId: string;
+  amount: number;
+  sourceAccountId: string;
+}
+
+export interface CardsToast {
+  text: string;
+  tone: 'success' | 'error';
+}
+
 export interface AddCardFormState {
   kind: CardFormKind;
   alias: string;

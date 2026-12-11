@@ -9,6 +9,8 @@ interface DeleteTransactionModalProps {
   tx: Transaction;
   onClose: () => void;
   onConfirm: () => void;
+  isDeleting?: boolean;
+  error?: string | null;
 }
 
 /** Modal de confirmación destructiva para eliminar un movimiento registrado. */
@@ -16,6 +18,8 @@ export default function DeleteTransactionModal({
   tx,
   onClose,
   onConfirm,
+  isDeleting = false,
+  error = null,
 }: DeleteTransactionModalProps) {
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -100,6 +104,12 @@ export default function DeleteTransactionModal({
           </div>
         </div>
 
+        {error && (
+          <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+            {error}
+          </p>
+        )}
+
         {/* Acciones */}
         <div className="flex items-center justify-end gap-3 pt-2">
           <button
@@ -112,10 +122,11 @@ export default function DeleteTransactionModal({
           <button
             type="button"
             onClick={onConfirm}
-            className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] select-none cursor-pointer flex items-center justify-center gap-1.5"
+            disabled={isDeleting}
+            className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] select-none cursor-pointer flex items-center justify-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Trash2 className="w-4 h-4 stroke-[1.5]" />
-            <span>Eliminar movimiento</span>
+            <span>{isDeleting ? 'Eliminando…' : 'Eliminar movimiento'}</span>
           </button>
         </div>
       </div>

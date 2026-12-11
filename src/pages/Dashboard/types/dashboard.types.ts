@@ -14,19 +14,29 @@ export interface MetricItem {
 
 export interface ChartBarItem {
   month: string;
-  height: string;
+  /** Alto de la barra, de 0 a 100. */
+  heightPct: number;
   active: boolean;
   amount: string;
 }
 
 export interface BudgetItem {
   id: string;
+  categoryId: number;
   name: string;
   icon: LucideIcon;
   limit: number;
   spent: number;
   pct: number;
   status: BudgetStatus;
+}
+
+/** Una fila del modal "Ajustar límites"; `limit` es null si la categoría no tiene presupuesto. */
+export interface BudgetLimitRow {
+  categoryId: number;
+  name: string;
+  icon: LucideIcon;
+  limit: number | null;
 }
 
 export interface RecentTransactionItem {

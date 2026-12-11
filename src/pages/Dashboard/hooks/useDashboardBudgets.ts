@@ -1,83 +1,93 @@
 import { useEffect, useMemo, useState } from 'react';
-import { budgetsBatchSchema } from '../../../schemas/finance.schema';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { selectBudgets, updateBudgetLimits } from '../../../store/slices/financeSlice';
-import { MoreHorizontal } from 'lucide-react';
-import { CATEGORY_ICON_MAP } from '../Constants/dashboardConstants';
-import { calculateBudgetPercentage, getBudgetStatus } from '../functions/dashboardHelpers';
-import type { BudgetItem } from '../types/dashboard.types';
+import type { ApiBudget } from '../../../lib/api/schemas';
+import { iconFor } from '../../../lib/category-icons';
+import {
+  apiErrorMessage,
+  useGetCategoriesQuery,
+  usePutBudgetsMutation,
+  type BudgetChange,
+} from '../../../store/api';
+import type { BudgetItem, BudgetLimitRow, BudgetStatus } from '../types/dashboard.types';
 
 export type BudgetFieldErrors = Record<string, string>;
 
-export function useDashboardBudgets() {
-  const dispatch = useAppDispatch();
-  const rawBudgets = useAppSelector(selectBudgets);
+const STATUS_BY_ALERT: Record<ApiBudget['alertLevel'], BudgetStatus> = {
+  none: 'ok',
+  warning: 'warning',
+  exceeded: 'danger',
+};
+
+/** Presupuestos del mes (de `GET /dashboard`) y el modal "Ajustar límites" (`PUT /budgets`). */
+export function useDashboardBudgets(apiBudgets: ApiBudget[], month: string | undefined) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [putBudgets, { isLoading: isSaving }] = usePutBudgetsMutation();
+  const { data: categories = [] } = useGetCategoriesQuery(undefined, { skip: !isModalOpen });
 
   const budgets: BudgetItem[] = useMemo(
     () =>
-      rawBudgets.map((b) => {
-        const pct = calculateBudgetPercentage(b.spent, b.limit);
-        return {
-          id: b.category.toLowerCase(),
-          name: b.category,
-          icon: CATEGORY_ICON_MAP[b.category] ?? MoreHorizontal,
+      apiBudgets
+        .filter((b) => b.isActive)
+        .map((b) => ({
+          id: b.id,
+          categoryId: b.category.id,
+          name: b.category.name,
+          icon: iconFor(b.category.icon),
           limit: b.limit,
           spent: b.spent,
-          pct,
-          status: getBudgetStatus(pct),
-        };
-      }),
-    [rawBudgets],
+          pct: Math.round(b.percentage),
+          status: STATUS_BY_ALERT[b.alertLevel],
+        })),
+    [apiBudgets],
   );
 
-  useEffect(() => {
-    if (isModalOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
+  /** Una fila por categoría de gasto: con su límite si ya tiene presupuesto, vacía si no. */
+  const limitRows: BudgetLimitRow[] = useMemo(() => {
+    const rows = new Map<number, BudgetLimitRow>();
+    for (const b of budgets) {
+      rows.set(b.categoryId, { categoryId: b.categoryId, name: b.name, icon: b.icon, limit: b.limit });
     }
+    for (const c of categories) {
+      if (c.isActive && c.appliesTo !== 'income' && !rows.has(c.id)) {
+        rows.set(c.id, { categoryId: c.id, name: c.name, icon: iconFor(c.icon), limit: null });
+      }
+    }
+    return [...rows.values()];
+  }, [budgets, categories]);
+
+  useEffect(() => {
+    document.body.style.overflow = isModalOpen ? 'hidden' : 'unset';
     return () => {
       document.body.style.overflow = 'unset';
     };
   }, [isModalOpen]);
 
-  const openModal = () => setIsModalOpen(true);
+  const openModal = () => {
+    setSaveError(null);
+    setIsModalOpen(true);
+  };
   const closeModal = () => setIsModalOpen(false);
 
-  const saveBudgets = (
-    updatedLimits: Array<{ category: string; limit: number }>,
-  ): BudgetFieldErrors | null => {
-    const result = budgetsBatchSchema.safeParse(updatedLimits);
-
-    if (!result.success) {
-      const errorsByCategory: BudgetFieldErrors = {};
-      for (const issue of result.error.issues) {
-        const idx = issue.path[0];
-        if (typeof idx === 'number') {
-          const categoryName = updatedLimits[idx]?.category;
-          if (categoryName && !errorsByCategory[categoryName]) {
-            errorsByCategory[categoryName] = issue.message;
-          }
-        }
-      }
-      if (Object.keys(errorsByCategory).length === 0 && updatedLimits[0]) {
-        errorsByCategory[updatedLimits[0].category] =
-          result.error.issues[0]?.message ?? 'Revisa los límites ingresados';
-      }
-      return errorsByCategory;
+  /** Manda solo lo que cambió. Vaciar el monto de una categoría quita su presupuesto. */
+  const saveBudgets = async (values: Array<{ categoryId: number; limit: number | null }>) => {
+    const changes: BudgetChange[] = [];
+    for (const { categoryId, limit } of values) {
+      const before = limitRows.find((row) => row.categoryId === categoryId)?.limit ?? null;
+      if (limit === before) continue;
+      changes.push(limit === null ? { categoryId, isActive: false } : { categoryId, limit, isActive: true });
     }
-
-    dispatch(updateBudgetLimits(result.data));
-    setIsModalOpen(false);
-    return null;
+    if (changes.length === 0) {
+      setIsModalOpen(false);
+      return;
+    }
+    setSaveError(null);
+    try {
+      await putBudgets({ month, changes }).unwrap();
+      setIsModalOpen(false);
+    } catch (error) {
+      setSaveError(apiErrorMessage(error, 'No pudimos guardar los límites. Inténtalo de nuevo.'));
+    }
   };
 
-  return {
-    budgets,
-    isModalOpen,
-    openModal,
-    closeModal,
-    saveBudgets,
-  };
+  return { budgets, limitRows, isModalOpen, openModal, closeModal, saveBudgets, isSaving, saveError };
 }

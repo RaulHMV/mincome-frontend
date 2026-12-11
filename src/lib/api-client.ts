@@ -40,7 +40,8 @@ const errorBodySchema = z.object({
   }),
 });
 
-async function readError(response: Response): Promise<ApiError> {
+/** Convierte una respuesta de error de la API en `ApiError`. */
+export async function readError(response: Response): Promise<ApiError> {
   const body: unknown = await response.json().catch(() => null);
   const parsed = errorBodySchema.safeParse(body);
   if (parsed.success) {

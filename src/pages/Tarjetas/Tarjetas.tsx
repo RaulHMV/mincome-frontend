@@ -1,4 +1,5 @@
-import { CheckCircle2, Plus, ShieldCheck, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Plus, ShieldCheck, X } from 'lucide-react';
+import { ErrorState, LoadingState } from '../../components/common/PageState';
 import AddCardModal from './Components/AddCardModal';
 import CardDetailModal from './Components/CardDetailModal';
 import CardListItem from './Components/CardListItem';
@@ -13,16 +14,20 @@ import { useTarjetas } from './hooks/useTarjetas';
 export default function Tarjetas() {
   const {
     cards,
-    debitCards,
     overview,
     cashBalance,
     debitBalance,
+    paymentSources,
     upcomingDates,
+    isLoading,
+    loadError,
+    retry,
     isAddModalOpen,
     payingCard,
     detailCard,
     editingCard,
     deletingCard,
+    isDeleting,
     menuOpenId,
     toast,
     setIsAddModalOpen,
@@ -68,6 +73,11 @@ export default function Tarjetas() {
         </div>
       </div>
 
+      {isLoading && <LoadingState label="Cargando tus tarjetas…" />}
+      {!isLoading && loadError && <ErrorState message={loadError} onRetry={retry} />}
+
+      {!isLoading && !loadError && (
+      <>
       {/* 1. Barra Superior de Métricas */}
       <CardsKpis
         overview={overview}
@@ -112,6 +122,8 @@ export default function Tarjetas() {
 
       {/* 4. Tabla Inferior "Fechas que importan" */}
       <UpcomingDatesTable rows={upcomingDates} />
+      </>
+      )}
 
       {/* 5. Modales estandarizados */}
       <AddCardModal
@@ -122,9 +134,7 @@ export default function Tarjetas() {
       <PayCardModal
         card={payingCard}
         isOpen={Boolean(payingCard)}
-        debitCards={debitCards}
-        debitBalance={debitBalance}
-        cashBalance={cashBalance}
+        sources={paymentSources}
         onClose={() => setPayingCardId(null)}
         onConfirmPay={handleConfirmPay}
       />
@@ -144,9 +154,9 @@ export default function Tarjetas() {
           setDetailCardId(null);
           handleAddFunds(card);
         }}
-        onViewMovements={() => {
+        onViewMovements={(card) => {
           setDetailCardId(null);
-          handleViewMovements();
+          handleViewMovements(card);
         }}
       />
       <EditCardModal
@@ -158,7 +168,8 @@ export default function Tarjetas() {
       <DeleteCardModal
         card={deletingCard}
         onClose={() => setDeletingCardId(null)}
-        onConfirm={handleConfirmDelete}
+        onConfirm={() => void handleConfirmDelete()}
+        isDeleting={isDeleting}
       />
 
       {/* Toast de Confirmación */}
@@ -167,8 +178,12 @@ export default function Tarjetas() {
           role="status"
           className="fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-zinc-900 px-5 py-3.5 text-sm font-medium text-white shadow-xl lg:bottom-8"
         >
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
-          <span>{toast}</span>
+          {toast.tone === 'error' ? (
+            <AlertCircle className="h-5 w-5 shrink-0 text-rose-400" />
+          ) : (
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+          )}
+          <span>{toast.text}</span>
           <button
             type="button"
             onClick={() => setToast(null)}

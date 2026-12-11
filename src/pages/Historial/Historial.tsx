@@ -1,3 +1,4 @@
+import { ErrorState } from '../../components/common/PageState';
 import HistorialFiltersBar from './Components/HistorialFiltersBar';
 import HistorialKpis from './Components/HistorialKpis';
 import HistorialResultsTable from './Components/HistorialResultsTable';
@@ -11,11 +12,16 @@ export default function Historial() {
     periodo,
     showFilters,
     filters,
+    categories,
     metrics,
     totalResults,
     paginatedItems,
     currentPage,
     totalPages,
+    isLoading,
+    isFetching,
+    loadError,
+    retry,
     handleSearchChange,
     handlePeriodoChange,
     toggleShowFilters,
@@ -49,6 +55,7 @@ export default function Historial() {
         periodo={periodo}
         showFilters={showFilters}
         filters={filters}
+        categories={categories}
         onSearchChange={handleSearchChange}
         onPeriodoChange={handlePeriodoChange}
         onToggleFilters={toggleShowFilters}
@@ -58,13 +65,19 @@ export default function Historial() {
       />
 
       {/* 4. Tabla de resultados y paginación */}
-      <HistorialResultsTable
-        totalResults={totalResults}
-        paginatedItems={paginatedItems}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={setPage}
-      />
+      {loadError ? (
+        <ErrorState message={loadError} onRetry={retry} />
+      ) : (
+        <HistorialResultsTable
+          totalResults={totalResults}
+          paginatedItems={paginatedItems}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          isLoading={isLoading}
+          isFetching={isFetching}
+        />
+      )}
     </div>
   );
 }

@@ -9,6 +9,7 @@ export default function EditGoalModal({
   target,
   targetNum,
   selectedIcon,
+  isSaving,
   error,
   onNameChange,
   onTargetChange,
@@ -114,10 +115,10 @@ export default function EditGoalModal({
             </button>
             <button
               type="submit"
-              disabled={!name.trim() || targetNum <= 0}
+              disabled={!name.trim() || targetNum <= 0 || isSaving}
               className="h-10 px-5 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] select-none cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Guardar cambios
+              {isSaving ? 'Guardando…' : 'Guardar cambios'}
             </button>
           </div>
         </form>

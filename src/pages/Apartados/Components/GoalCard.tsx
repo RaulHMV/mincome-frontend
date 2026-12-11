@@ -11,7 +11,7 @@ export default function GoalCard({
 }: GoalCardProps) {
   const Icon = GOAL_ICON_MAP[goal.icon] ?? PiggyBank;
   const pct = goal.target > 0 ? Math.min(Math.round((goal.saved / goal.target) * 100), 100) : 0;
-  const isCompleted = goal.saved >= goal.target;
+  const isCompleted = goal.target > 0 && goal.saved >= goal.target;
   const remaining = Math.max(goal.target - goal.saved, 0);
 
   return (

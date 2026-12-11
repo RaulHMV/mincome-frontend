@@ -13,6 +13,11 @@ export interface Transaction {
   amount: number;
   recurring: boolean;
   cuenta?: string;
+  /** Movimientos del API: de dónde viene la fila y a qué apartado pertenece. */
+  kind?: 'income' | 'expense' | 'pocketDeposit' | 'pocketWithdrawal' | 'transfer';
+  categoryId?: number;
+  pocketId?: string;
+  pocketName?: string;
   // Campos de trazabilidad contable
   fecha?: string;
   fechaRaw?: string;
@@ -78,6 +83,11 @@ export interface BankCard {
   diaLimitePago?: number;
   banco?: string;
   terminacion?: string;
+  /** Datos del API: la cuenta de la tarjeta y sus próximas fechas. */
+  accountId?: string;
+  nextCutoffDate?: string | null;
+  nextDueDate?: string | null;
+  paymentToAvoidInterest?: number | null;
 }
 
 export type EventKind = 'pago' | 'ingreso' | 'corte';

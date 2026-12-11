@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn, formatMXN } from '../../../lib/utils';
 import type { CreateGoalModalProps } from '../types/apartados.types';
+import AccountSelect from './AccountSelect';
 import GoalIconPicker from './GoalIconPicker';
 
 export default function CreateGoalModal({
@@ -9,7 +10,10 @@ export default function CreateGoalModal({
   goalsCount,
   maxGoals,
   isLimitReached,
-  freeBalance,
+  accounts,
+  accountId,
+  onAccountChange,
+  isSaving,
   name,
   target,
   initialAmount,
@@ -25,6 +29,8 @@ export default function CreateGoalModal({
   onSubmit,
 }: CreateGoalModalProps) {
   if (!isOpen) return null;
+
+  const availableInAccount = accounts.find((a) => a.id === accountId)?.balance ?? 0;
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-[#202B33]/60">
@@ -96,7 +102,7 @@ export default function CreateGoalModal({
                 Asignación inicial ($ MXN)
               </label>
               <span className="text-[11px] text-[#778089]">
-                Saldo Libre: {formatMXN(freeBalance)}
+                Disponible: {formatMXN(availableInAccount)}
               </span>
             </div>
             <input
@@ -109,17 +115,27 @@ export default function CreateGoalModal({
               placeholder="$ 0.00 (opcional)"
               className={cn(
                 'w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none focus:ring-2',
-                initialNum > freeBalance
+                initialNum > availableInAccount
                   ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10'
                   : 'border-slate-200 focus:border-[#202B33] focus:ring-[#202B33]/10',
               )}
             />
-            {initialNum > freeBalance && (
+            {initialNum > availableInAccount && (
               <p className="mt-1 text-xs text-rose-500">
-                La asignación inicial no puede superar tu Saldo Libre ({formatMXN(freeBalance)}).
+                La asignación inicial no puede superar el saldo de la cuenta elegida ({formatMXN(availableInAccount)}).
               </p>
             )}
           </div>
+
+          {initialNum > 0 && (
+            <AccountSelect
+              id="goal-account"
+              label="¿De qué cuenta sale la asignación inicial?"
+              accounts={accounts}
+              value={accountId}
+              onChange={onAccountChange}
+            />
+          )}
 
           {error && (
             <p className="text-xs font-medium text-rose-600" role="alert">
@@ -149,11 +165,12 @@ export default function CreateGoalModal({
                 !name.trim() ||
                 targetNum <= 0 ||
                 initialNum < 0 ||
-                initialNum > freeBalance
+                initialNum > availableInAccount ||
+                isSaving
               }
               className="flex-1 h-10 px-4 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Crear apartado
+              {isSaving ? 'Creando…' : 'Crear apartado'}
             </button>
           </div>
         </form>

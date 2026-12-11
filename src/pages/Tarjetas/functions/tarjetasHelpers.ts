@@ -1,4 +1,4 @@
-import { daysUntilDay } from '../../../data/mockData';
+import { daysUntil, daysUntilDayOfMonth } from '../../../lib/dates';
 import type { BankCard } from '../../../types';
 import { HEALTHY_CREDIT_THRESHOLD_PCT } from '../Constants/tarjetasConstants';
 import type { UpcomingCardDateRow } from '../types/tarjetas.types';
@@ -26,12 +26,12 @@ export function isHealthyCreditUsage(pct: number): boolean {
 
 /** Calcula los días naturales restantes hasta el próximo día de corte de la tarjeta. */
 export function getDaysUntilCut(card: BankCard): number {
-  return daysUntilDay(card.diaCorte ?? card.cutDay);
+  return card.nextCutoffDate ? daysUntil(card.nextCutoffDate) : daysUntilDayOfMonth(card.diaCorte ?? card.cutDay);
 }
 
 /** Calcula los días naturales restantes hasta la próxima fecha límite de pago. */
 export function getDaysUntilDue(card: BankCard): number {
-  return daysUntilDay(card.diaLimitePago ?? card.dueDay);
+  return card.nextDueDate ? daysUntil(card.nextDueDate) : daysUntilDayOfMonth(card.diaLimitePago ?? card.dueDay);
 }
 
 /** Construye y ordena las filas de fechas próximas priorizando pagos más cercanos. */
@@ -44,8 +44,8 @@ export function buildUpcomingCardDates(creditCards: BankCard[]): UpcomingCardDat
         card,
         cutDay,
         dueDay,
-        daysUntilCut: daysUntilDay(cutDay),
-        daysUntilDue: daysUntilDay(dueDay),
+        daysUntilCut: getDaysUntilCut(card),
+        daysUntilDue: getDaysUntilDue(card),
         hasDebt: card.used > 0,
       };
     })
