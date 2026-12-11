@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ApiError, apiFetch } from '../../lib/api-client';
 import { parseBlocks, type PiggyBlock } from './piggyBlockTypes';
 
 export interface PiggyReply {
@@ -28,14 +29,6 @@ const responseSchema = z.object({
 
 const errorSchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
 
-/**
- * TODO: el proyecto aún no tiene sesión de Cognito. Cuando exista, regresar aquí el
- * token (idToken/accessToken) de la sesión activa. Mientras tanto devuelve null.
- */
-async function getToken(): Promise<string | null> {
-  return null;
-}
-
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
 export async function askPiggy(content: string, conversationId: string | null): Promise<PiggyReply> {
@@ -46,17 +39,14 @@ export async function askPiggy(content: string, conversationId: string | null): 
     return { conversationId: conversationId ?? 'demo', content: demo.content, blocks: demo.blocks };
   }
 
-  const token = await getToken();
-  if (!token) throw new PiggyError('Inicia sesión para hablar con Piggy.', 'unauthenticated');
-
+  // apiFetch pone el ID token de Cognito y, con un 401, lo renueva una vez.
   let res: Response;
   try {
-    res = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ content, conversationId }),
-    });
-  } catch {
+    res = await apiFetch('/chat', { method: 'POST', body: JSON.stringify({ content, conversationId }) });
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'unauthenticated') {
+      throw new PiggyError('Inicia sesión para hablar con Piggy.', 'unauthenticated');
+    }
     throw new PiggyError('No pude conectarme con Piggy. Revisa tu conexión e inténtalo de nuevo.', 'network');
   }
 

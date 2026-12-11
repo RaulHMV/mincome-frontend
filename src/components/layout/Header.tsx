@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Bell, LogOut, User } from 'lucide-react';
 import { navItems } from './SidebarNav';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { logout, selectCurrentUser } from '../../store/slices/authSlice';
+import { selectCurrentUser, signOutUser } from '../../store/slices/authSlice';
 import { selectPreventiveAlerts } from '../../store/slices/financeSlice';
 
 interface HeaderProps {
@@ -136,7 +136,7 @@ export default function Header({ onOpenChat }: HeaderProps) {
                   type="button"
                   onClick={() => {
                     setUserMenuOpen(false);
-                    dispatch(logout());
+                    void dispatch(signOutUser());
                     navigate('/login');
                   }}
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-rose-600 transition hover:bg-rose-50 cursor-pointer"

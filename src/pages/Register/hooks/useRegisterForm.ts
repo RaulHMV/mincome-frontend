@@ -1,18 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { signUp } from 'aws-amplify/auth';
+import { authErrorMessage, authErrorName } from '../../../lib/auth/auth-errors';
+import { TERMS_VERSION } from '../../../lib/auth/terms';
 import { registerSchema } from '../../../schemas/auth.schema';
-import { useAppDispatch } from '../../../store/hooks';
-import { registerSuccess } from '../../../store/slices/authSlice';
 import { INITIAL_REGISTER_VALUES } from '../Constants/registerConstants';
 import { validateRegisterField, validateRegisterForm } from '../functions/registerHelpers';
 import type { RegisterFormErrors, RegisterFormValues } from '../types/register.types';
 
-/** Gestiona el estado, validación Zod (onBlur y submit) y envío del formulario de registro. */
+/** Gestiona el estado, validación Zod (onBlur y submit) y el registro en Cognito. */
 export function useRegisterForm() {
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
   const [values, setValues] = useState<RegisterFormValues>(INITIAL_REGISTER_VALUES);
   const [errors, setErrors] = useState<RegisterFormErrors>({});
+  const [formError, setFormError] = useState<string | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitFocusTick, setSubmitFocusTick] = useState(0);
 
@@ -66,11 +67,12 @@ export function useRegisterForm() {
     });
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
 
     setIsSubmitting(true);
+    setFormError(undefined);
     const validationErrors = validateRegisterForm(values);
     if (validationErrors) {
       setErrors(validationErrors);
@@ -81,17 +83,48 @@ export function useRegisterForm() {
 
     const parsed = registerSchema.parse(values);
     setErrors({});
-    dispatch(registerSuccess({ name: parsed.name, email: parsed.email }));
-    navigate('/');
+    try {
+      const { nextStep } = await signUp({
+        username: parsed.email,
+        password: parsed.password,
+        options: {
+          userAttributes: {
+            email: parsed.email,
+            name: parsed.name,
+            'custom:terminos_version': TERMS_VERSION,
+          },
+          // Después de confirmar el código entra solo, sin volver a escribir la contraseña.
+          autoSignIn: true,
+        },
+      });
+      if (nextStep.signUpStep === 'DONE') {
+        navigate('/login', { state: { email: parsed.email, notice: 'Tu cuenta está lista. Inicia sesión.' } });
+      } else {
+        navigate(`/confirm-account?email=${encodeURIComponent(parsed.email)}`);
+      }
+    } catch (error) {
+      const name = authErrorName(error);
+      if (name === 'UsernameExistsException') {
+        setErrors({ email: authErrorMessage(error) });
+        setSubmitFocusTick((prev) => prev + 1);
+      } else if (name === 'InvalidPasswordException') {
+        setErrors({ password: authErrorMessage(error) });
+        setSubmitFocusTick((prev) => prev + 1);
+      } else {
+        setFormError(authErrorMessage(error));
+      }
+      setIsSubmitting(false);
+    }
   };
 
   return {
     values,
     errors,
+    formError,
     isSubmitting,
     updateField,
     validateField,
-    handleSubmit,
+    handleSubmit: (e: FormEvent<HTMLFormElement>) => void handleSubmit(e),
   };
 }
 

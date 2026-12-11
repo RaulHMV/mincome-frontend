@@ -1,5 +1,6 @@
 import { Check, Circle } from 'lucide-react';
 import AuthInput from '../../../components/auth/AuthInput';
+import AuthNotice from '../../../components/auth/AuthNotice';
 import AuthPasswordInput from '../../../components/auth/AuthPasswordInput';
 import AuthSubmitButton from '../../../components/auth/AuthSubmitButton';
 import { evaluatePasswordChecklist } from '../../../schemas/auth.schema';
@@ -9,6 +10,7 @@ import type { RegisterFormProps } from '../types/register.types';
 export default function RegisterForm({
   values,
   errors,
+  formError,
   isSubmitting = false,
   onFieldChange,
   onFieldBlur,
@@ -23,6 +25,8 @@ export default function RegisterForm({
 
   return (
     <form noValidate onSubmit={onSubmit} className="space-y-3 sm:space-y-3.5">
+      {formError && <AuthNotice tone="error">{formError}</AuthNotice>}
+
       <AuthInput
         id="register-name"
         label="Nombre completo"
@@ -137,7 +141,7 @@ export default function RegisterForm({
         )}
       </div>
 
-      <AuthSubmitButton label="Crear cuenta" disabled={isSubmitting} />
+      <AuthSubmitButton label={isSubmitting ? 'Creando tu cuenta…' : 'Crear cuenta'} disabled={isSubmitting} />
     </form>
   );
 }
