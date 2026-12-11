@@ -150,6 +150,42 @@ export const alertListSchema = z
     return parsed.success ? [parsed.data] : [];
   }));
 
+export const pocketSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  balance: money,
+  targetAmount: money.nullable(),
+  targetDate: nullableText,
+  progress: z.number().nullable(),
+  icon: nullableText,
+  colorHex: nullableText,
+  isActive: z.boolean(),
+});
+
+export const pocketMovementResultSchema = z.object({ pocket: pocketSchema });
+
+export const calendarEventSchema = z.object({
+  date: z.string(),
+  type: z.enum(['payment', 'income', 'cutoff']),
+  title: z.string(),
+  amount: money.nullable(),
+  source: z.object({ type: z.string(), id: z.string() }),
+});
+
+export const calendarSchema = z.object({ month: z.string(), events: z.array(calendarEventSchema) });
+
+export const balanceProjectionSchema = z.object({
+  date: z.string(),
+  freeBalance: money,
+  incomeUntilDate: money,
+  paymentsUntilDate: money,
+  extraIncome: money,
+  extraExpense: money,
+  dailySaving: money,
+  savingsUntilDate: money,
+  projectedFreeBalance: money,
+});
+
 export const transactionSchema = z.object({
   id: z.string().nullable(),
   date: z.string(),
@@ -180,5 +216,9 @@ export type Category = z.infer<typeof categorySchema>;
 export type Account = z.infer<typeof accountSchema>;
 export type ApiCard = z.infer<typeof cardSchema>;
 export type ApiAlert = z.infer<typeof alertListSchema>[number];
+export type Pocket = z.infer<typeof pocketSchema>;
+export type ApiCalendar = z.infer<typeof calendarSchema>;
+export type ApiCalendarEvent = z.infer<typeof calendarEventSchema>;
+export type BalanceProjection = z.infer<typeof balanceProjectionSchema>;
 export type Transaction = z.infer<typeof transactionSchema>;
 export type TransactionResult = z.infer<typeof transactionResultSchema>;

@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { positiveMoneySchema } from './finance.schema';
 
 const MAX_SIMULATION_AMOUNT = 9999999999.99;
 
@@ -64,24 +63,5 @@ export const simulationInputsSchema = z
   })
   .strict();
 
-/** Alineado a la tabla simulacion_movimientos de PostgreSQL. */
-export const simulatedMovementSchema = z
-  .object({
-    title: z
-      .string({ message: 'El concepto es obligatorio' })
-      .trim()
-      .min(1, 'El concepto es obligatorio')
-      .max(120, 'El concepto no puede exceder 120 caracteres'),
-    amount: positiveMoneySchema,
-    kind: z.enum(['ingreso', 'pago']),
-    day: z
-      .number({ message: 'El día es obligatorio' })
-      .int('El día debe ser un número entero')
-      .min(1, 'El día debe estar entre 1 y 31')
-      .max(31, 'El día debe estar entre 1 y 31'),
-  })
-  .strict();
-
 export type SimulationAmountInput = z.infer<typeof simulationAmountInputSchema>;
 export type SimulationInputsValues = z.infer<typeof simulationInputsSchema>;
-export type SimulatedMovementValues = z.infer<typeof simulatedMovementSchema>;

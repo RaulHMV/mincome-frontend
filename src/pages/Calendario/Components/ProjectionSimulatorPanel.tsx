@@ -41,8 +41,12 @@ export default function ProjectionSimulatorPanel({
   cuotaDiaria,
   alcanciaProyectada,
   libreParaGastar,
+  diasHastaFecha,
   diaSeleccionado,
   mesNombre,
+  isCalculating,
+  projectionError,
+  isPastDate,
   fieldErrors,
   onFieldChange,
   onReset,
@@ -160,7 +164,7 @@ export default function ProjectionSimulatorPanel({
               </p>
               <p className="text-[9.5px] text-[#3a6b50] leading-tight mt-1">
                 {cuotaDiaria > 0
-                  ? `${diaSeleccionado} días a $${ahorroDiario.trim()}/día.`
+                  ? `${diasHastaFecha} días a $${ahorroDiario.trim()}/día.`
                   : 'Sin ahorro diario configurado.'}
               </p>
             </div>
@@ -171,7 +175,8 @@ export default function ProjectionSimulatorPanel({
             <span>
               Día meta seleccionado: {diaSeleccionado} de {mesNombre}
             </span>
-            {libreParaGastar < 0 && (
+            {isCalculating && <span className="shrink-0 ml-1 text-[#3a6b50]">Calculando…</span>}
+            {!isCalculating && libreParaGastar < 0 && (
               <span className="text-rose-700 font-semibold shrink-0 ml-1">
                 ⚠️ Saldo insuficiente proyectado
               </span>
@@ -179,10 +184,21 @@ export default function ProjectionSimulatorPanel({
           </div>
         </div>
 
+        {projectionError && (
+          <p role="alert" className="text-[11px] font-medium text-rose-700">
+            {projectionError}
+          </p>
+        )}
+        {isPastDate && (
+          <p className="text-[10px] text-zinc-500">
+            Los días pasados se calculan con tu saldo de hoy: el Saldo Libre ya incluye lo que ocurrió.
+          </p>
+        )}
+
         {/* Pie del panel */}
         <div className="flex items-center justify-between pt-1 border-t border-zinc-100 mt-0.5">
           <p className="text-[9px] text-zinc-400">
-            Proyección temporal en memoria. No altera cuentas bancarias.
+            Proyección temporal. No altera tus cuentas.
           </p>
           <button
             type="button"

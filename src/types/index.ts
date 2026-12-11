@@ -83,6 +83,11 @@ export interface BankCard {
   diaLimitePago?: number;
   banco?: string;
   terminacion?: string;
+  /** Datos del API: la cuenta de la tarjeta y sus próximas fechas. */
+  accountId?: string;
+  nextCutoffDate?: string | null;
+  nextDueDate?: string | null;
+  paymentToAvoidInterest?: number | null;
 }
 
 export type EventKind = 'pago' | 'ingreso' | 'corte';

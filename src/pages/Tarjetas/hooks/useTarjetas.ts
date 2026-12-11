@@ -1,91 +1,95 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { cardToBankCard } from '../../../lib/api/view-models';
 import { formatMXN } from '../../../lib/utils';
+import { cardSchema, positiveMoneySchema, type CardSchemaValues } from '../../../schemas/finance.schema';
 import {
-  cardSchema,
-  payCardSchema,
-  type CardSchemaValues,
-  type PayCardSchemaValues,
-} from '../../../schemas/finance.schema';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import {
-  addCard,
-  payCreditCard,
-  removeCard,
-  selectCards,
-  selectCardsOverview,
-  selectLiquidAccounts,
-  updateCard,
-} from '../../../store/slices/financeSlice';
+  apiErrorMessage,
+  useCreateCardMutation,
+  useDeleteCardMutation,
+  useGetAccountsQuery,
+  useGetCardsQuery,
+  usePayCardMutation,
+  useUpdateCardMutation,
+} from '../../../store/api';
 import type { BankCard } from '../../../types';
-import { buildUpcomingCardDates } from '../functions/tarjetasHelpers';
+import { buildUpcomingCardDates, getCreditUsagePercentage } from '../functions/tarjetasHelpers';
+import type {
+  CardsOverviewMetrics,
+  CardsToast,
+  PayCardPayload,
+  PaymentSourceAccount,
+} from '../types/tarjetas.types';
 
-/** Hook controlador del módulo Mis Tarjetas (RF6 / RNF3) conectado a Redux y Zod. */
+/** Mis Tarjetas (RF6 / RNF3): `GET /cards` y `/accounts`; alta, edición, baja y pago contra el API. */
 export function useTarjetas() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-
-  const cards = useAppSelector(selectCards);
-  const liquidAccounts = useAppSelector(selectLiquidAccounts);
-  const overview = useAppSelector(selectCardsOverview);
+  const cardsQuery = useGetCardsQuery();
+  const accountsQuery = useGetAccountsQuery();
+  const [createCard] = useCreateCardMutation();
+  const [updateCard] = useUpdateCardMutation();
+  const [deleteCard, { isLoading: isDeleting }] = useDeleteCardMutation();
+  const [payCard] = usePayCardMutation();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [payingCardId, setPayingCardId] = useState<string | null>(null);
   const [detailCardId, setDetailCardId] = useState<string | null>(null);
   const [editingCardId, setEditingCardId] = useState<string | null>(null);
   const [deletingCardId, setDeletingCardId] = useState<string | null>(null);
-
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<CardsToast | null>(null);
 
-  const creditCards = useMemo(
-    () => cards.filter((c) => c.kind === 'Crédito'),
-    [cards],
+  const cards = useMemo(
+    () => (cardsQuery.data ?? []).filter((c) => c.isActive).map(cardToBankCard),
+    [cardsQuery.data],
   );
-  const debitCards = useMemo(
-    () => cards.filter((c) => c.kind === 'Débito'),
-    [cards],
+  const accounts = useMemo(() => (accountsQuery.data ?? []).filter((a) => a.isActive), [accountsQuery.data]);
+  const creditCards = useMemo(() => cards.filter((c) => c.kind === 'Crédito'), [cards]);
+  const debitCards = useMemo(() => cards.filter((c) => c.kind === 'Débito'), [cards]);
+
+  const cashBalance = accounts.filter((a) => a.type === 'cash').reduce((sum, a) => sum + a.balance, 0);
+  const debitBalance = accounts.filter((a) => a.type === 'debit').reduce((sum, a) => sum + a.balance, 0);
+
+  /** Efectivo y cuentas de débito: de ahí puede salir el pago de una tarjeta. */
+  const paymentSources: PaymentSourceAccount[] = useMemo(
+    () =>
+      accounts
+        .filter((a) => a.type !== 'credit')
+        .map((a) => ({ id: a.id, label: a.type === 'cash' ? a.name : `${a.name} (Débito)`, balance: a.balance }))
+        .sort((a, b) => b.balance - a.balance),
+    [accounts],
   );
 
-  const cashBalance = liquidAccounts.find((a) => a.id === 'cash')?.amount ?? 0;
-  const debitBalance = liquidAccounts.find((a) => a.id === 'debit')?.amount ?? 0;
+  const overview: CardsOverviewMetrics = useMemo(() => {
+    const creditUsed = creditCards.reduce((sum, c) => sum + c.used, 0);
+    const creditLimit = creditCards.reduce((sum, c) => sum + c.limit, 0);
+    return {
+      creditUsed,
+      creditLimit,
+      creditAvailable: Math.max(0, creditLimit - creditUsed),
+      utilizationPct: getCreditUsagePercentage(creditUsed, creditLimit),
+      liquidBalance: cashBalance + debitBalance,
+      creditCount: creditCards.length,
+      debitCount: debitCards.length,
+    };
+  }, [creditCards, debitCards, cashBalance, debitBalance]);
 
-  const upcomingDates = useMemo(
-    () => buildUpcomingCardDates(creditCards),
-    [creditCards],
-  );
+  const upcomingDates = useMemo(() => buildUpcomingCardDates(creditCards), [creditCards]);
 
-  const payingCard = useMemo(
-    () => cards.find((c) => c.id === payingCardId) ?? null,
-    [cards, payingCardId],
-  );
-  const detailCard = useMemo(
-    () => cards.find((c) => c.id === detailCardId) ?? null,
-    [cards, detailCardId],
-  );
-  const editingCard = useMemo(
-    () => cards.find((c) => c.id === editingCardId) ?? null,
-    [cards, editingCardId],
-  );
-  const deletingCard = useMemo(
-    () => cards.find((c) => c.id === deletingCardId) ?? null,
-    [cards, deletingCardId],
-  );
+  const findCard = (id: string | null) => cards.find((c) => c.id === id) ?? null;
+  const payingCard = findCard(payingCardId);
+  const detailCard = findCard(detailCardId);
+  const editingCard = findCard(editingCardId);
+  const deletingCard = findCard(deletingCardId);
 
   // Bloqueo global de scroll cuando cualquier modal esté activo
+  const isAnyModalOpen = isAddModalOpen || Boolean(payingCard || detailCard || editingCard || deletingCard);
   useEffect(() => {
-    const isAnyModalOpen =
-      isAddModalOpen ||
-      Boolean(payingCard) ||
-      Boolean(detailCard) ||
-      Boolean(editingCard) ||
-      Boolean(deletingCard);
-
     document.body.style.overflow = isAnyModalOpen ? 'hidden' : 'unset';
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [isAddModalOpen, payingCard, detailCard, editingCard, deletingCard]);
+  }, [isAnyModalOpen]);
 
   // Cerrar menú contextual flotante al hacer clic fuera
   useEffect(() => {
@@ -95,54 +99,37 @@ export function useTarjetas() {
     return () => window.removeEventListener('click', handleClose);
   }, [menuOpenId]);
 
-  // Auto-dismiss toast
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(null), 4000);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const validateUniqueCard = (
-    data: CardSchemaValues,
-    excludeId?: string,
-  ): string | null => {
-    const aliasLower = data.alias.trim().toLowerCase();
-    const bankLower = data.bank.trim().toLowerCase();
-
-    if (
-      cards.some(
-        (c) => c.id !== excludeId && c.alias.trim().toLowerCase() === aliasLower,
-      )
-    ) {
-      return 'Ya existe una tarjeta registrada con ese alias.';
-    }
-
-    if (
-      cards.some(
-        (c) =>
-          c.id !== excludeId &&
-          c.bank.trim().toLowerCase() === bankLower &&
-          c.last4 === data.last4,
-      )
-    ) {
-      return 'Ya existe una tarjeta registrada con ese banco y terminación.';
-    }
-
-    return null;
-  };
-
-  const handleSaveNewCard = (candidate: CardSchemaValues): string | null => {
+  const handleSaveNewCard = async (candidate: CardSchemaValues): Promise<string | null> => {
     const parsed = cardSchema.safeParse(candidate);
-    if (!parsed.success) {
-      return parsed.error.issues[0]?.message ?? 'Revisa los datos de la tarjeta.';
+    if (!parsed.success) return parsed.error.issues[0]?.message ?? 'Revisa los datos de la tarjeta.';
+    const card = parsed.data;
+    try {
+      await createCard(
+        card.kind === 'Crédito'
+          ? {
+              type: 'credit',
+              alias: card.alias,
+              bank: card.bank,
+              last4: card.last4,
+              creditLimit: card.limit,
+              cutoffDay: card.cutDay,
+              dueDay: card.dueDay,
+              initialDebt: card.used,
+            }
+          : // Una tarjeta de débito nueva crea su propia cuenta con el saldo que se capturó.
+            { type: 'debit', alias: card.alias, bank: card.bank, last4: card.last4, accountId: null, initialBalance: card.balance ?? 0 },
+      ).unwrap();
+    } catch (error) {
+      return apiErrorMessage(error, 'No pudimos agregar la tarjeta.');
     }
-
-    const duplicateError = validateUniqueCard(parsed.data);
-    if (duplicateError) return duplicateError;
-
-    dispatch(addCard(parsed.data));
     setIsAddModalOpen(false);
-    setToast(`Tarjeta ${parsed.data.alias} agregada con éxito.`);
+    setToast({ text: `Tarjeta ${card.alias} agregada con éxito.`, tone: 'success' });
     return null;
   };
 
@@ -156,73 +143,68 @@ export function useTarjetas() {
     setDeletingCardId(card.id);
   };
 
-  const handleSaveEditCard = (
-    cardId: string,
-    candidate: CardSchemaValues,
-  ): string | null => {
+  const handleSaveEditCard = async (cardId: string, candidate: CardSchemaValues): Promise<string | null> => {
     const parsed = cardSchema.safeParse(candidate);
-    if (!parsed.success) {
-      return parsed.error.issues[0]?.message ?? 'Revisa los datos de la tarjeta.';
+    if (!parsed.success) return parsed.error.issues[0]?.message ?? 'Revisa los datos de la tarjeta.';
+    const card = parsed.data;
+    try {
+      await updateCard({
+        id: cardId,
+        changes:
+          card.kind === 'Crédito'
+            ? { alias: card.alias, bank: card.bank, last4: card.last4, creditLimit: card.limit, cutoffDay: card.cutDay, dueDay: card.dueDay }
+            : { alias: card.alias, bank: card.bank, last4: card.last4 },
+      }).unwrap();
+    } catch (error) {
+      return apiErrorMessage(error, 'No pudimos guardar los cambios.');
     }
-
-    const duplicateError = validateUniqueCard(parsed.data, cardId);
-    if (duplicateError) return duplicateError;
-
-    dispatch(updateCard({ id: cardId, changes: parsed.data }));
     setEditingCardId(null);
-    setToast(`Tarjeta ${parsed.data.alias} actualizada.`);
+    setToast({ text: `Tarjeta ${card.alias} actualizada.`, tone: 'success' });
     return null;
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deletingCard) return;
     const alias = deletingCard.alias;
-    dispatch(removeCard(deletingCard.id));
+    try {
+      await deleteCard(deletingCard.id).unwrap();
+      setToast({ text: `Tarjeta ${alias} eliminada.`, tone: 'success' });
+    } catch (error) {
+      setToast({ text: apiErrorMessage(error, 'No pudimos eliminar la tarjeta.'), tone: 'error' });
+    }
     setDeletingCardId(null);
-    setToast(`Tarjeta ${alias} eliminada.`);
   };
 
-  const handleConfirmPay = (payload: PayCardSchemaValues): string | null => {
-    const parsed = payCardSchema.safeParse(payload);
-    if (!parsed.success) {
-      return parsed.error.issues[0]?.message ?? 'Datos de pago inválidos.';
+  const handleConfirmPay = async (payload: PayCardPayload): Promise<string | null> => {
+    const amount = positiveMoneySchema.safeParse(payload.amount);
+    if (!amount.success) return amount.error.issues[0]?.message ?? 'Monto inválido.';
+    const target = cards.find((c) => c.id === payload.cardId);
+    if (!target || target.kind !== 'Crédito') return 'Tarjeta de crédito no encontrada.';
+    const source = paymentSources.find((s) => s.id === payload.sourceAccountId);
+    if (!source) return 'Elige de qué cuenta sale el pago.';
+    try {
+      await payCard(payload).unwrap();
+    } catch (error) {
+      return apiErrorMessage(error, 'No pudimos registrar el pago.');
     }
-
-    const targetCard = cards.find((c) => c.id === parsed.data.cardId);
-    if (!targetCard || targetCard.kind !== 'Crédito') {
-      return 'Tarjeta de crédito no encontrada.';
-    }
-
-    if (parsed.data.amount > targetCard.used) {
-      return `El monto excede la deuda actual (${formatMXN(targetCard.used)}).`;
-    }
-
-    const available =
-      parsed.data.sourceMethod === 'Efectivo' ? cashBalance : debitBalance;
-    if (parsed.data.amount > available) {
-      return 'Saldo insuficiente en la cuenta seleccionada';
-    }
-
-    dispatch(payCreditCard(parsed.data));
     setPayingCardId(null);
-    const originName =
-      parsed.data.sourceMethod === 'Efectivo' ? 'Efectivo' : 'Débito Nómina';
-    setToast(
-      `Pago exitoso de ${formatMXN(parsed.data.amount)} a ${targetCard.alias} aplicado desde ${originName}.`,
-    );
+    setToast({
+      text: `Pago de ${formatMXN(payload.amount)} a ${target.alias} aplicado desde ${source.label}.`,
+      tone: 'success',
+    });
     return null;
   };
 
+  /** "Agregar fondos" a una de débito es un ingreso a su cuenta. */
   const handleAddFunds = (card: BankCard) => {
-    navigate(
-      '/movimientos/nueva-operacion?tipo=ingreso&cuenta=' +
-        encodeURIComponent(card.alias),
-    );
+    navigate(`/movimientos/nuevo?tipo=ingreso&cuenta=${encodeURIComponent(card.accountId ?? card.alias)}`);
   };
 
-  const handleViewMovements = () => {
-    navigate('/movimientos');
+  const handleViewMovements = (card: BankCard) => {
+    navigate(`/historial?cardId=${encodeURIComponent(card.id)}&cuenta=${encodeURIComponent(card.alias)}`);
   };
+
+  const loadError = cardsQuery.error ?? accountsQuery.error;
 
   return {
     cards,
@@ -231,12 +213,20 @@ export function useTarjetas() {
     overview,
     cashBalance,
     debitBalance,
+    paymentSources,
     upcomingDates,
+    isLoading: cardsQuery.isLoading || accountsQuery.isLoading,
+    loadError: loadError ? apiErrorMessage(loadError, 'No pudimos cargar tus tarjetas.') : null,
+    retry: () => {
+      void cardsQuery.refetch();
+      void accountsQuery.refetch();
+    },
     isAddModalOpen,
     payingCard,
     detailCard,
     editingCard,
     deletingCard,
+    isDeleting,
     menuOpenId,
     toast,
     setIsAddModalOpen,

@@ -15,7 +15,7 @@ interface EditCardModalProps {
   isOpen: boolean;
   card: BankCard | null;
   onClose: () => void;
-  onSaveEdit: (cardId: string, candidate: CardSchemaValues) => string | null;
+  onSaveEdit: (cardId: string, candidate: CardSchemaValues) => Promise<string | null>;
 }
 
 interface EditFormProps extends Omit<EditCardModalProps, 'isOpen' | 'card'> {
@@ -45,8 +45,9 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
   }));
 
   const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleSaveEdit = (e: FormEvent) => {
+  const handleSaveEdit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -77,7 +78,9 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
           dueDay: card.dueDay || 1,
         };
 
-    const validationError = onSaveEdit(card.id, candidate);
+    setIsSaving(true);
+    const validationError = await onSaveEdit(card.id, candidate);
+    setIsSaving(false);
     if (validationError) {
       setError(validationError);
     }
@@ -86,7 +89,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
   return createPortal(
     <div className={CARD_MODAL_BACKDROP_CLASS}>
       <form
-        onSubmit={handleSaveEdit}
+        onSubmit={(e) => void handleSaveEdit(e)}
         noValidate
         role="dialog"
         aria-modal="true"
@@ -277,9 +280,10 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
           </button>
           <button
             type="submit"
-            className="flex-1 rounded-xl bg-[#202B33] py-2.5 text-xs font-semibold text-white transition hover:bg-[#141A29] cursor-pointer"
+            disabled={isSaving}
+            className="flex-1 rounded-xl bg-[#202B33] py-2.5 text-xs font-semibold text-white transition hover:bg-[#141A29] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Guardar cambios
+            {isSaving ? 'Guardando…' : 'Guardar cambios'}
           </button>
         </div>
       </form>

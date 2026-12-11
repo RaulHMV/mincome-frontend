@@ -41,3 +41,20 @@ export function monthRange(month: string): { from: string; to: string } {
   const [year, monthNumber] = month.split('-').map(Number);
   return { from: `${month}-01`, to: toIsoDate(new Date(year, monthNumber, 0)) };
 }
+
+/** Días de hoy a una fecha AAAA-MM-DD (0 si es hoy, negativo si ya pasó). */
+export function daysUntil(iso: string): number {
+  const [y, m, d] = iso.split('-').map(Number);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((new Date(y, m - 1, d).getTime() - today.getTime()) / 86_400_000);
+}
+
+/** Días hasta la próxima vez que llegue ese día del mes (hoy cuenta como 0). */
+export function daysUntilDayOfMonth(day: number): number {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let target = new Date(now.getFullYear(), now.getMonth(), day);
+  if (target < today) target = new Date(now.getFullYear(), now.getMonth() + 1, day);
+  return Math.round((target.getTime() - today.getTime()) / 86_400_000);
+}

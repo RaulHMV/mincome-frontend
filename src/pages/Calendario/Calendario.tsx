@@ -1,3 +1,4 @@
+import { ErrorState, LoadingState } from '../../components/common/PageState';
 import CalendarGrid from './Components/CalendarGrid';
 import DayDetailMobileSheet from './Components/DayDetailMobileSheet';
 import MobileTabSwitcher from './Components/MobileTabSwitcher';
@@ -18,6 +19,12 @@ export default function Calendario() {
     simulation,
     projectedSummary,
     fieldErrors,
+    isPastDate,
+    isLoading,
+    loadError,
+    retry,
+    isCalculating,
+    projectionError,
     setActiveTab,
     handleSelectDay,
     handleCloseDetail,
@@ -27,7 +34,7 @@ export default function Calendario() {
     handleResetSimulation,
   } = useCalendarSimulator();
 
-  const selectedDayEvents = getEventsForDay(events, selectedDate.getDate());
+  const selectedDayEvents = getEventsForDay(events, selectedDate);
 
   return (
     <div className="py-2.5 px-4 sm:px-6 max-w-7xl mx-auto">
@@ -41,8 +48,12 @@ export default function Calendario() {
         </div>
       </div>
 
+      {loadError && <ErrorState message={loadError} onRetry={retry} className="mb-4" />}
+
       {/* SEGMENTED CONTROL EXCLUSIVO MÓVIL (< sm) */}
       <MobileTabSwitcher activeTab={activeTab} onTabChange={setActiveTab} />
+
+      {isLoading && <LoadingState label="Cargando tu calendario…" />}
 
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
         {/* 2. COLUMNA IZQUIERDA: CALENDARIO */}
@@ -70,8 +81,12 @@ export default function Calendario() {
           cuotaDiaria={projectedSummary.cuotaDiaria}
           alcanciaProyectada={projectedSummary.alcanciaProyectada}
           libreParaGastar={projectedSummary.libreParaGastar}
+          diasHastaFecha={projectedSummary.diasHastaFecha}
           diaSeleccionado={projectedSummary.diaSeleccionado}
           mesNombre={mesNombre}
+          isCalculating={isCalculating}
+          projectionError={projectionError}
+          isPastDate={isPastDate}
           fieldErrors={fieldErrors}
           onFieldChange={handleSimulationFieldChange}
           onReset={handleResetSimulation}

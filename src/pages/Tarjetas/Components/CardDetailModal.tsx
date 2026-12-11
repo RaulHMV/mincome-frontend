@@ -18,7 +18,7 @@ interface CardDetailModalProps {
   onOpenEdit: (card: BankCard) => void;
   onOpenPay: (card: BankCard) => void;
   onAddFunds: (card: BankCard) => void;
-  onViewMovements: () => void;
+  onViewMovements: (card: BankCard) => void;
 }
 
 /** Modal de detalle completo de tarjeta (Crédito o Débito) cumpliendo RNF3. */
@@ -262,7 +262,7 @@ export default function CardDetailModal({
               <>
                 <button
                   type="button"
-                  onClick={onViewMovements}
+                  onClick={() => onViewMovements(card)}
                   className="flex-1 rounded-xl border border-zinc-200 py-2.5 px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition-colors cursor-pointer"
                 >
                   Ver movimientos

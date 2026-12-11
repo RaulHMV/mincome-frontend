@@ -1,22 +1,26 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import type { Pocket } from '../../../lib/api/schemas';
 import { formatMXN } from '../../../lib/utils';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import {
-  abonarGoal,
-  addGoal,
-  clearFinanceError,
-  releaseGoal,
-  retirarGoal,
-  selectGoals,
-  selectGoalsSummary,
-  selectLiquidBalance,
-  selectTotalNetWorth,
-  updateGoal,
-} from '../../../store/slices/financeSlice';
+  apiErrorMessage,
+  useCreatePocketMutation,
+  useGetAccountsQuery,
+  useGetDashboardQuery,
+  useGetPocketsQuery,
+  useMovePocketMutation,
+  useReleasePocketMutation,
+  useUpdatePocketMutation,
+} from '../../../store/api';
 import type { Goal, GoalIcon } from '../../../types';
-import { MAX_GOAL_NAME_LENGTH, MAX_GOALS } from '../Constants/apartadosConstants';
-import type { TransferDialogState, TransferMode } from '../types/apartados.types';
+import { GOAL_ICON_MAP, MAX_GOAL_NAME_LENGTH, MAX_GOALS } from '../Constants/apartadosConstants';
+import type { AccountOption, TransferDialogState, TransferMode } from '../types/apartados.types';
+
+/** Un apartado de la API como lo pintan las tarjetas de metas. */
+function pocketToGoal(pocket: Pocket): Goal {
+  const icon = pocket.icon && pocket.icon in GOAL_ICON_MAP ? (pocket.icon as GoalIcon) : 'ahorro';
+  return { id: pocket.id, name: pocket.name, saved: pocket.balance, target: pocket.targetAmount ?? 0, icon };
+}
 
 function parseNumericInput(raw: string): number {
   const parsed = Number.parseFloat(raw);
@@ -36,12 +40,38 @@ interface EditGoalDraft {
   error: string | null;
 }
 
+/** Apartados: `GET /pockets` y `/accounts`; crear, editar, abonar, retirar y liberar contra el API. */
 export function useApartados() {
-  const dispatch = useAppDispatch();
-  const goals = useAppSelector(selectGoals);
-  const freeBalance = useAppSelector(selectLiquidBalance);
-  const goalsSummary = useAppSelector(selectGoalsSummary);
-  const totalNetWorth = useAppSelector(selectTotalNetWorth);
+  const pocketsQuery = useGetPocketsQuery();
+  const accountsQuery = useGetAccountsQuery();
+  const dashboardQuery = useGetDashboardQuery();
+  const [createPocket, { isLoading: isCreating }] = useCreatePocketMutation();
+  const [updatePocket, { isLoading: isUpdating }] = useUpdatePocketMutation();
+  const [movePocket, { isLoading: isMoving }] = useMovePocketMutation();
+  const [releasePocket, { isLoading: isReleasing }] = useReleasePocketMutation();
+
+  const goals = useMemo(() => (pocketsQuery.data ?? []).map(pocketToGoal), [pocketsQuery.data]);
+
+  /** Efectivo y cuentas de débito: de ahí sale o ahí llega el dinero de un apartado. */
+  const accounts: AccountOption[] = useMemo(
+    () =>
+      (accountsQuery.data ?? [])
+        .filter((a) => a.isActive && a.type !== 'credit')
+        .map((a) => ({ id: a.id, label: a.type === 'cash' ? a.name : `${a.name} (Débito)`, balance: a.balance }))
+        .sort((a, b) => b.balance - a.balance),
+    [accountsQuery.data],
+  );
+  const [chosenAccountId, setChosenAccountId] = useState<string | null>(null);
+  const accountId = accounts.find((a) => a.id === chosenAccountId)?.id ?? accounts[0]?.id ?? '';
+  const selectedAccount = accounts.find((a) => a.id === accountId);
+
+  const summary = dashboardQuery.data?.summary;
+  const freeBalance = summary?.freeBalance ?? accounts.reduce((sum, a) => sum + a.balance, 0);
+  const totalSaved = summary?.pocketsBalance ?? goals.reduce((sum, g) => sum + g.saved, 0);
+  const totalNetWorth = summary?.netWorth ?? freeBalance + totalSaved;
+
+  const isLoading = pocketsQuery.isLoading || accountsQuery.isLoading;
+  const loadError = pocketsQuery.error ?? accountsQuery.error;
 
   const [searchParams, setSearchParams] = useSearchParams();
   const editMetaParam = searchParams.get('editMeta');
@@ -121,7 +151,6 @@ export function useApartados() {
   };
 
   const openEditModal = (goalToEdit: Goal) => {
-    dispatch(clearFinanceError());
     setManualEditingGoalId(goalToEdit.id);
     setEditDraft({
       goalId: goalToEdit.id,
@@ -158,7 +187,7 @@ export function useApartados() {
     });
   };
 
-  const handleSaveEdit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSaveEdit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingGoal) return;
 
@@ -182,15 +211,15 @@ export function useApartados() {
       return;
     }
 
-    dispatch(
-      updateGoal({
+    try {
+      await updatePocket({
         id: editingGoal.id,
-        name: cleanName,
-        target: editTargetNum,
-        icon: editIcon,
-      }),
-    );
-
+        changes: { name: cleanName, targetAmount: editTargetNum, icon: editIcon },
+      }).unwrap();
+    } catch (error) {
+      updateEditDraft({ error: apiErrorMessage(error, 'No pudimos guardar la meta.') });
+      return;
+    }
     closeEditModal();
   };
 
@@ -198,11 +227,13 @@ export function useApartados() {
   const activeTransferGoal = dialog ? goals.find((g) => g.id === dialog.goalId) : undefined;
   const transferValue = parseNumericInput(transferAmount);
   const transferMax =
-    dialog?.mode === 'abonar' ? freeBalance : (activeTransferGoal?.saved ?? 0);
-  const isTransferInvalid = transferValue <= 0 || transferValue > transferMax;
+    dialog?.mode === 'abonar' ? (selectedAccount?.balance ?? 0) : (activeTransferGoal?.saved ?? 0);
+  // Liberar devuelve todo el saldo: no se captura un monto.
+  const isTransferInvalid =
+    !selectedAccount ||
+    (dialog?.mode === 'liberar' ? transferMax <= 0 : transferValue <= 0 || transferValue > transferMax);
 
   const openTransferDialog = (goalId: string, mode: TransferMode) => {
-    dispatch(clearFinanceError());
     setDialog({ goalId, mode });
     setTransferAmount('');
     setTransferError(null);
@@ -219,41 +250,47 @@ export function useApartados() {
     setTransferError(null);
   };
 
-  const confirmTransfer = () => {
+  const confirmTransfer = async () => {
     if (!dialog || !activeTransferGoal) return;
-
-    if (transferValue <= 0) {
-      setTransferError('Ingresa un monto mayor a 0.');
-      return;
-    }
-    if (transferValue > transferMax) {
-      setTransferError(
-        dialog.mode === 'abonar'
-          ? `El monto excede tu Saldo Libre (${formatMXN(transferMax)})`
-          : `El monto excede el capital acumulado (${formatMXN(transferMax)})`,
-      );
+    if (!selectedAccount) {
+      setTransferError('Elige una cuenta.');
       return;
     }
 
-    if (dialog.mode === 'abonar') {
-      dispatch(abonarGoal({ goalId: activeTransferGoal.id, amount: transferValue }));
-    } else {
-      dispatch(retirarGoal({ goalId: activeTransferGoal.id, amount: transferValue }));
-    }
+    try {
+      if (dialog.mode === 'liberar') {
+        await releasePocket({ id: activeTransferGoal.id, destinationAccountId: selectedAccount.id }).unwrap();
+        closeTransferDialog();
+        if (editingGoal?.id === activeTransferGoal.id) closeEditModal();
+        return;
+      }
 
-    closeTransferDialog();
-  };
-
-  // Liberar y completar meta
-  const handleReleaseGoal = (goalToRelease: Goal) => {
-    dispatch(releaseGoal(goalToRelease.id));
-    if (dialog?.goalId === goalToRelease.id) {
+      if (transferValue <= 0) {
+        setTransferError('Ingresa un monto mayor a 0.');
+        return;
+      }
+      if (transferValue > transferMax) {
+        setTransferError(
+          dialog.mode === 'abonar'
+            ? `El monto excede el saldo de ${selectedAccount.label} (${formatMXN(transferMax)})`
+            : `El monto excede el capital acumulado (${formatMXN(transferMax)})`,
+        );
+        return;
+      }
+      await movePocket({
+        id: activeTransferGoal.id,
+        type: dialog.mode === 'abonar' ? 'deposit' : 'withdrawal',
+        amount: transferValue,
+        accountId: selectedAccount.id,
+      }).unwrap();
       closeTransferDialog();
-    }
-    if (editingGoal?.id === goalToRelease.id) {
-      closeEditModal();
+    } catch (error) {
+      setTransferError(apiErrorMessage(error, 'No pudimos completar la operación.'));
     }
   };
+
+  /** "Liberar y completar meta": primero se elige a qué cuenta regresa el dinero. */
+  const handleReleaseGoal = (goalToRelease: Goal) => openTransferDialog(goalToRelease.id, 'liberar');
 
   // Crear nueva meta de ahorro
   const isLimitReached = goals.length >= MAX_GOALS;
@@ -261,7 +298,6 @@ export function useApartados() {
   const createInitialNum = parseNumericInput(createInitial);
 
   const openCreateModal = () => {
-    dispatch(clearFinanceError());
     setCreateName('');
     setCreateTarget('');
     setCreateInitial('');
@@ -275,7 +311,7 @@ export function useApartados() {
     setCreateError(null);
   };
 
-  const handleCreateGoal = (e: FormEvent<HTMLFormElement>) => {
+  const handleCreateGoal = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (goals.length >= MAX_GOALS) {
       setCreateError(`Puedes mantener un máximo de ${MAX_GOALS} apartados activos.`);
@@ -303,9 +339,13 @@ export function useApartados() {
       setCreateError('La asignación inicial no puede ser negativa.');
       return;
     }
-    if (createInitialNum > freeBalance) {
+    if (createInitialNum > 0 && !selectedAccount) {
+      setCreateError('Elige de qué cuenta sale la asignación inicial.');
+      return;
+    }
+    if (selectedAccount && createInitialNum > selectedAccount.balance) {
       setCreateError(
-        `La asignación inicial no puede superar el Saldo Libre (${formatMXN(freeBalance)}).`,
+        `La asignación inicial no puede superar el saldo de ${selectedAccount.label} (${formatMXN(selectedAccount.balance)}).`,
       );
       return;
     }
@@ -314,14 +354,18 @@ export function useApartados() {
       return;
     }
 
-    dispatch(
-      addGoal({
+    try {
+      await createPocket({
         name: cleanName,
-        target: createTargetNum,
-        initialAmount: createInitialNum,
+        targetAmount: createTargetNum,
         icon: selectedIcon,
-      }),
-    );
+        initialAmount: createInitialNum,
+        sourceAccountId: createInitialNum > 0 ? accountId : null,
+      }).unwrap();
+    } catch (error) {
+      setCreateError(apiErrorMessage(error, 'No pudimos crear el apartado.'));
+      return;
+    }
 
     setCreateName('');
     setCreateTarget('');
@@ -334,9 +378,21 @@ export function useApartados() {
   return {
     goals,
     freeBalance,
-    totalSaved: goalsSummary.totalSaved,
+    totalSaved,
     totalNetWorth,
     isLimitReached,
+    isLoading,
+    loadError: loadError ? apiErrorMessage(loadError, 'No pudimos cargar tus apartados.') : null,
+    retry: () => {
+      void pocketsQuery.refetch();
+      void accountsQuery.refetch();
+    },
+    accounts,
+    accountId,
+    setAccountId: setChosenAccountId,
+    isSavingTransfer: isMoving || isReleasing,
+    isCreating,
+    isUpdating,
     // Transfer modal
     dialog,
     activeTransferGoal,

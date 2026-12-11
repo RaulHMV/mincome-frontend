@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TODAY } from '../../../data/mockData';
+import { daysUntil, todayIso } from '../../../lib/dates';
+import { useDebouncedValue } from '../../../lib/hooks/useDebouncedValue';
 import { simulationInputsSchema } from '../../../schemas/calendar.schema';
+import { apiErrorMessage, useGetBalanceProjectionQuery, useGetCalendarQuery } from '../../../store/api';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import {
   goToToday,
   resetSimulation,
   selectCalendarCursor,
-  selectCalendarEvents,
   selectDate,
-  selectProjectedSummary,
   selectSelectedDateIso,
   selectSimulationState,
   setCursor,
@@ -20,17 +20,22 @@ import {
   parseIsoDate,
   sameDay,
   sanitizeDecimalInput,
+  toDisplayEvent,
   toIsoDate,
 } from '../functions/calendarHelpers';
 import type { CalendarMobileTab, SimulationFieldErrors } from '../types/calendar.types';
 
+const toAmount = (raw: string): number => {
+  const value = Number(raw.trim() === '' ? 0 : raw);
+  return Number.isFinite(value) && value >= 0 ? value : 0;
+};
+
+/** Calendario: eventos de `GET /calendar` y "Libre para gastar" de `GET /balance-projections`. */
 export function useCalendarSimulator() {
   const dispatch = useAppDispatch();
   const cursor = useAppSelector(selectCalendarCursor);
   const selectedDateIso = useAppSelector(selectSelectedDateIso);
-  const events = useAppSelector(selectCalendarEvents);
   const simulation = useAppSelector(selectSimulationState);
-  const projectedSummary = useAppSelector(selectProjectedSummary);
 
   const [verDetalleDia, setVerDetalleDia] = useState(false);
   const [activeTab, setActiveTab] = useState<CalendarMobileTab>('calendario');
@@ -48,25 +53,17 @@ export function useCalendarSimulator() {
   }, [verDetalleDia]);
 
   const selectedDate = useMemo(() => parseIsoDate(selectedDateIso), [selectedDateIso]);
+  const monthKey = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`;
 
   const monthLabel = useMemo(
-    () =>
-      new Date(cursor.year, cursor.month, 1).toLocaleDateString('es-MX', {
-        month: 'long',
-        year: 'numeric',
-      }),
+    () => new Date(cursor.year, cursor.month, 1).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }),
     [cursor.year, cursor.month],
   );
+  const mesNombre = useMemo(() => selectedDate.toLocaleDateString('es-MX', { month: 'long' }), [selectedDate]);
+  const cells = useMemo(() => buildMonthCells(cursor.year, cursor.month), [cursor.year, cursor.month]);
 
-  const mesNombre = useMemo(
-    () => selectedDate.toLocaleDateString('es-MX', { month: 'long' }),
-    [selectedDate],
-  );
-
-  const cells = useMemo(
-    () => buildMonthCells(cursor.year, cursor.month),
-    [cursor.year, cursor.month],
-  );
+  const calendarQuery = useGetCalendarQuery(monthKey);
+  const events = useMemo(() => (calendarQuery.data?.events ?? []).map(toDisplayEvent), [calendarQuery.data]);
 
   const fieldErrors: SimulationFieldErrors = useMemo(() => {
     const parsed = simulationInputsSchema.safeParse({
@@ -88,6 +85,34 @@ export function useCalendarSimulator() {
     }
     return errors;
   }, [simulation.dineroExtra, simulation.gastoImprevisto, simulation.ahorroDiario]);
+  const hasFieldErrors = Object.keys(fieldErrors).length > 0;
+
+  // El Saldo Libre ya incluye lo que pasó hasta hoy: un día pasado se calcula como "hoy".
+  const today = todayIso();
+  const isPastDate = selectedDateIso < today;
+  const projectionDate = isPastDate ? today : selectedDateIso;
+  const diasHastaFecha = Math.max(0, daysUntil(projectionDate));
+
+  const debouncedSimulation = useDebouncedValue(simulation);
+  const projectionQuery = useGetBalanceProjectionQuery(
+    {
+      date: projectionDate,
+      extraIncome: toAmount(debouncedSimulation.dineroExtra),
+      extraExpense: toAmount(debouncedSimulation.gastoImprevisto),
+      dailySaving: toAmount(debouncedSimulation.ahorroDiario),
+    },
+    { skip: hasFieldErrors },
+  );
+  const projection = projectionQuery.data;
+
+  const projectedSummary = {
+    saldoBaseFecha: projection ? projection.freeBalance + projection.incomeUntilDate - projection.paymentsUntilDate : 0,
+    cuotaDiaria: toAmount(simulation.ahorroDiario),
+    alcanciaProyectada: projection?.savingsUntilDate ?? 0,
+    libreParaGastar: projection?.projectedFreeBalance ?? 0,
+    diaSeleccionado: selectedDate.getDate(),
+    diasHastaFecha,
+  };
 
   const handleSelectDay = (date: Date) => {
     if (sameDay(date, selectedDate)) {
@@ -98,9 +123,7 @@ export function useCalendarSimulator() {
     setVerDetalleDia(true);
   };
 
-  const handleCloseDetail = () => {
-    setVerDetalleDia(false);
-  };
+  const handleCloseDetail = () => setVerDetalleDia(false);
 
   const handleGoToToday = () => {
     dispatch(goToToday());
@@ -113,16 +136,13 @@ export function useCalendarSimulator() {
   };
 
   const handleSimulationFieldChange = (field: CalendarSimulationField, rawValue: string) => {
-    const sanitized = sanitizeDecimalInput(rawValue);
-    dispatch(updateSimulationField({ field, value: sanitized }));
+    dispatch(updateSimulationField({ field, value: sanitizeDecimalInput(rawValue) }));
   };
 
-  const handleResetSimulation = () => {
-    dispatch(resetSimulation());
-  };
+  const handleResetSimulation = () => dispatch(resetSimulation());
 
   return {
-    today: TODAY,
+    today: parseIsoDate(todayIso()),
     monthLabel,
     mesNombre,
     cells,
@@ -133,6 +153,15 @@ export function useCalendarSimulator() {
     simulation,
     projectedSummary,
     fieldErrors,
+    isPastDate,
+    isLoading: calendarQuery.isLoading,
+    loadError: calendarQuery.error ? apiErrorMessage(calendarQuery.error, 'No pudimos cargar tu calendario.') : null,
+    retry: () => void calendarQuery.refetch(),
+    isCalculating: projectionQuery.isFetching || simulation !== debouncedSimulation,
+    projectionError:
+      projectionQuery.error && !hasFieldErrors
+        ? apiErrorMessage(projectionQuery.error, 'No pudimos calcular la proyección.')
+        : null,
     setActiveTab,
     handleSelectDay,
     handleCloseDetail,

@@ -102,7 +102,7 @@ export default function CalendarGrid({
               );
             }
 
-            const evs = getEventsForDay(events, cell.date.getDate());
+            const evs = getEventsForDay(events, cell.date);
             const isSel = sameDay(cell.date, selectedDate);
             const isToday = sameDay(cell.date, today);
 

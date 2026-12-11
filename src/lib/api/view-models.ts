@@ -69,6 +69,10 @@ export function cardToBankCard(card: ApiCard): BankCard {
     balance: card.balance ?? undefined,
     cutDay: card.cutoffDay ?? 1,
     dueDay: card.dueDay ?? 1,
+    accountId: card.accountId,
+    nextCutoffDate: card.nextCutoffDate,
+    nextDueDate: card.nextDueDate,
+    paymentToAvoidInterest: card.paymentToAvoidInterest,
   };
 }
 

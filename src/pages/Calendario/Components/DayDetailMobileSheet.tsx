@@ -100,7 +100,6 @@ export default function DayDetailMobileSheet({
                         : isCorte
                           ? 'Corte de tarjeta'
                           : 'Gasto / Pago recurrente'}
-                      {ev.isSimulated ? ' · Simulado' : ''}
                     </p>
                   </div>
                   <span

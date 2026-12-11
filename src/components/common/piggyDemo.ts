@@ -2,7 +2,7 @@ import type { PiggyBlock } from './piggyBlockTypes';
 
 /*
  * Respuestas de ejemplo para ver el chat sin back (VITE_PIGGY_DEMO=true).
- * Los datos son de octubre de 2026, como los de src/data/mockData.ts.
+ * Los datos son de octubre de 2026 y solo se usan en el modo demo.
  */
 
 export interface DemoReply {

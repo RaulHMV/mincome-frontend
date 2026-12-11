@@ -14,7 +14,7 @@ import type { AddCardFormState } from '../types/tarjetas.types';
 interface AddCardModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (payload: CardSchemaValues) => string | null;
+  onSave: (payload: CardSchemaValues) => Promise<string | null>;
 }
 
 const initialFormState: AddCardFormState = {
@@ -41,10 +41,11 @@ function AddCardForm({
 }: Omit<AddCardModalProps, 'isOpen'>) {
   const [form, setForm] = useState<AddCardFormState>(initialFormState);
   const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const isCredit = form.kind === 'Crédito';
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -76,7 +77,9 @@ function AddCardForm({
           dueDay: 20,
         };
 
-    const validationError = onSave(candidate);
+    setIsSaving(true);
+    const validationError = await onSave(candidate);
+    setIsSaving(false);
     if (validationError) {
       setError(validationError);
     }
@@ -110,7 +113,7 @@ function AddCardForm({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
+        <form onSubmit={(e) => void handleSubmit(e)} noValidate className="mt-4 space-y-4">
           {/* Selector de Tipo */}
           <div>
             <label className="mb-1.5 block text-xs font-medium text-slate-600">
@@ -343,9 +346,10 @@ function AddCardForm({
             </button>
             <button
               type="submit"
-              className="flex-1 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white font-semibold py-2.5 px-4 transition-colors text-xs cursor-pointer"
+              disabled={isSaving}
+              className="flex-1 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white font-semibold py-2.5 px-4 transition-colors text-xs cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Guardar tarjeta
+              {isSaving ? 'Guardando…' : 'Guardar tarjeta'}
             </button>
           </div>
         </form>

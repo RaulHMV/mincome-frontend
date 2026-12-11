@@ -1,7 +1,6 @@
-import { TODAY } from '../../../data/mockData';
+import type { ApiCalendarEvent } from '../../../lib/api/schemas';
 import { formatMXN } from '../../../lib/utils';
-import type { CalendarDisplayEvent } from '../../../store/slices/calendarSlice';
-import type { CalendarCellData } from '../types/calendar.types';
+import type { CalendarCellData, CalendarDisplayEvent } from '../types/calendar.types';
 
 export function sameDay(a: Date, b: Date): boolean {
   return (
@@ -19,11 +18,11 @@ export function toIsoDate(date: Date): string {
 }
 
 export function parseIsoDate(iso: string): Date {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return TODAY;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return new Date();
   const [y, m, d] = iso.split('-').map(Number);
   const parsed = new Date(y, m - 1, d);
   if (parsed.getFullYear() !== y || parsed.getMonth() !== m - 1 || parsed.getDate() !== d) {
-    return TODAY;
+    return new Date();
   }
   return parsed;
 }
@@ -60,11 +59,30 @@ export function sanitizeDecimalInput(rawValue: string): string {
   return parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : sanitized;
 }
 
+/** Los eventos de un día exacto (solo hay eventos del mes que se pidió al API). */
 export function getEventsForDay(
   events: CalendarDisplayEvent[],
-  day: number,
+  date: Date,
 ): CalendarDisplayEvent[] {
-  return events.filter((ev) => ev.day === day);
+  const iso = toIsoDate(date);
+  return events.filter((ev) => ev.date === iso);
+}
+
+/** Un evento de `GET /calendar` como lo pintan la cuadrícula y el detalle del día. */
+export function toDisplayEvent(event: ApiCalendarEvent): CalendarDisplayEvent {
+  const kind = event.type === 'income' ? 'ingreso' : event.type === 'cutoff' ? 'corte' : 'pago';
+  const fromCard = event.source.type === 'card';
+  const title =
+    kind === 'corte' ? `Corte ${event.title}` : kind === 'pago' && fromCard ? `Pago tarjeta ${event.title}` : event.title;
+  return {
+    id: `${event.date}:${event.type}:${event.source.id}`,
+    date: event.date,
+    day: Number(event.date.slice(8, 10)),
+    title,
+    amount: event.amount ?? 0,
+    kind,
+    type: kind,
+  };
 }
 
 export function resolveEventKind(ev: CalendarDisplayEvent): 'ingreso' | 'corte' | 'pago' {

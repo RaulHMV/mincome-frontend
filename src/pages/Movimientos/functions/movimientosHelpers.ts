@@ -20,8 +20,4 @@ export function cardExpenseOptionLabel(card: ApiCard): string {
   return `${name}${digits} (Débito - Disp: ${formatCurrencyMXN(Math.max(0, card.balance ?? 0))})`;
 }
 
-/** Extrae el nombre de la meta eliminando prefijos de abono o retiro para redirigir a Apartados. */
-export function extractMetaNameFromSavingsConcept(concept: string): string {
-  return concept.replace(/^(Abono a|Retiro de)\s+/i, '').trim();
-}
 

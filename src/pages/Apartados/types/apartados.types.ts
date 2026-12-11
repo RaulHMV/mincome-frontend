@@ -2,7 +2,14 @@ import type { FormEvent } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { Goal, GoalIcon } from '../../../types';
 
-export type TransferMode = 'abonar' | 'retirar';
+export type TransferMode = 'abonar' | 'retirar' | 'liberar';
+
+/** Cuenta de efectivo o débito de la que sale (o a la que llega) el dinero de un apartado. */
+export interface AccountOption {
+  id: string;
+  label: string;
+  balance: number;
+}
 
 export type TransferDialogState = {
   goalId: string;
@@ -44,11 +51,14 @@ export interface GoalIconPickerProps {
 export interface GoalTransferModalProps {
   dialog: TransferDialogState;
   goal: Goal | undefined;
-  freeBalance: number;
+  accounts: AccountOption[];
+  accountId: string;
+  onAccountChange: (id: string) => void;
   amount: string;
   amountValue: number;
   maxAmount: number;
   isInvalid: boolean;
+  isSaving: boolean;
   error: string | null;
   onAmountChange: (value: string) => void;
   onClose: () => void;
@@ -60,7 +70,10 @@ export interface CreateGoalModalProps {
   goalsCount: number;
   maxGoals: number;
   isLimitReached: boolean;
-  freeBalance: number;
+  accounts: AccountOption[];
+  accountId: string;
+  onAccountChange: (id: string) => void;
+  isSaving: boolean;
   name: string;
   target: string;
   initialAmount: string;
@@ -82,6 +95,7 @@ export interface EditGoalModalProps {
   target: string;
   targetNum: number;
   selectedIcon: GoalIcon;
+  isSaving: boolean;
   error: string | null;
   onNameChange: (value: string) => void;
   onTargetChange: (value: string) => void;

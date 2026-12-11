@@ -1,4 +1,11 @@
-import type { CalendarDisplayEvent, CalendarSimulationField } from '../../../store/slices/calendarSlice';
+import type { CalendarEvent } from '../../../types';
+import type { CalendarSimulationField } from '../../../store/slices/calendarSlice';
+
+/** Un evento del calendario con su fecha completa (`GET /calendar`). */
+export type CalendarDisplayEvent = CalendarEvent & {
+  /** AAAA-MM-DD */
+  date: string;
+};
 
 export type CalendarMobileTab = 'calendario' | 'proyecciones';
 
@@ -54,8 +61,13 @@ export interface ProjectionSimulatorPanelProps {
   cuotaDiaria: number;
   alcanciaProyectada: number;
   libreParaGastar: number;
+  /** Días de hoy a la fecha elegida: los que dura el ahorro diario. */
+  diasHastaFecha: number;
   diaSeleccionado: number;
   mesNombre: string;
+  isCalculating: boolean;
+  projectionError: string | null;
+  isPastDate: boolean;
   fieldErrors: SimulationFieldErrors;
   onFieldChange: (field: CalendarSimulationField, value: string) => void;
   onReset: () => void;

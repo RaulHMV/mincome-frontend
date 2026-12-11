@@ -4,22 +4,29 @@ import { ApiError, apiFetch, readError } from '../lib/api-client';
 import {
   accountSchema,
   alertListSchema,
+  balanceProjectionSchema,
   budgetSchema,
+  calendarSchema,
   cardSchema,
   categorySchema,
   dashboardSchema,
   movementPageSchema,
+  pocketMovementResultSchema,
+  pocketSchema,
   recurringTransactionResultSchema,
   transactionResultSchema,
   transactionSchema,
   type Account,
   type ApiAlert,
   type ApiBudget,
+  type ApiCalendar,
+  type BalanceProjection,
   type ApiCard,
   type Category,
   type Dashboard,
   type MovementKind,
   type MovementPage,
+  type Pocket,
   type Transaction,
   type TransactionResult,
 } from '../lib/api/schemas';
@@ -80,7 +87,7 @@ const baseQuery: BaseQueryFn<string | RequestArgs, unknown, ApiQueryError, { sch
     if (!extraOptions?.schema) return { data: json };
     const parsed = extraOptions.schema.safeParse(json);
     if (!parsed.success) {
-      console.error('La API respondió algo que no esperábamos', url, parsed.error.issues);
+      console.error('La API respondió algo que no esperábamos', url, JSON.stringify(parsed.error.issues));
       return {
         error: { status: response.status, code: 'bad_response', message: 'El servidor respondió algo que no esperábamos.', fields: null },
       };
@@ -145,6 +152,49 @@ export interface RecurringTransactionInput extends Omit<TransactionInput, 'date'
   endDate: string | null;
 }
 
+export type CardInput =
+  | {
+      type: 'credit';
+      alias: string;
+      bank: string;
+      last4: string;
+      creditLimit: number;
+      cutoffDay: number;
+      dueDay: number;
+      initialDebt?: number;
+    }
+  | { type: 'debit'; alias: string; bank: string; last4: string; accountId: string | null; initialBalance?: number };
+
+export interface CardChanges {
+  alias?: string;
+  bank?: string;
+  last4?: string;
+  creditLimit?: number;
+  cutoffDay?: number;
+  dueDay?: number;
+}
+
+export interface ProjectionParams {
+  date: string;
+  extraIncome: number;
+  extraExpense: number;
+  dailySaving: number;
+}
+
+export interface PocketInput {
+  name: string;
+  targetAmount: number;
+  icon: string | null;
+  initialAmount: number;
+  sourceAccountId: string | null;
+}
+
+export interface PocketChanges {
+  name?: string;
+  targetAmount?: number;
+  icon?: string | null;
+}
+
 export interface BudgetChange {
   categoryId: number;
   limit?: number;
@@ -191,6 +241,21 @@ export const api = createApi({
       extraOptions: { schema: z.array(cardSchema) },
       providesTags: ['Finance'],
     }),
+    getPockets: build.query<Pocket[], void>({
+      query: () => ({ url: '/pockets', params: { isActive: true } }),
+      extraOptions: { schema: z.array(pocketSchema) },
+      providesTags: ['Finance'],
+    }),
+    getCalendar: build.query<ApiCalendar, string>({
+      query: (month) => ({ url: '/calendar', params: { month } }),
+      extraOptions: { schema: calendarSchema },
+      providesTags: ['Finance'],
+    }),
+    getBalanceProjection: build.query<BalanceProjection, ProjectionParams>({
+      query: (params) => ({ url: '/balance-projections', params: { ...params } }),
+      extraOptions: { schema: balanceProjectionSchema },
+      providesTags: ['Finance'],
+    }),
     getBudgets: build.query<ApiBudget[], string | void>({
       query: (month) => ({ url: '/budgets', params: { month: month ?? undefined } }),
       extraOptions: { schema: z.array(budgetSchema) },
@@ -220,6 +285,47 @@ export const api = createApi({
       query: (id) => ({ url: `/transactions/${id}`, method: 'DELETE' }),
       invalidatesTags: ['Finance'],
     }),
+    createCard: build.mutation<ApiCard, CardInput>({
+      query: (body) => ({ url: '/cards', method: 'POST', body }),
+      extraOptions: { schema: cardSchema },
+      invalidatesTags: ['Finance'],
+    }),
+    updateCard: build.mutation<ApiCard, { id: string; changes: CardChanges }>({
+      query: ({ id, changes }) => ({ url: `/cards/${id}`, method: 'PATCH', body: changes }),
+      extraOptions: { schema: cardSchema },
+      invalidatesTags: ['Finance'],
+    }),
+    deleteCard: build.mutation<null, string>({
+      query: (id) => ({ url: `/cards/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['Finance'],
+    }),
+    payCard: build.mutation<unknown, { cardId: string; amount: number; sourceAccountId: string }>({
+      query: ({ cardId, ...body }) => ({ url: `/cards/${cardId}/payments`, method: 'POST', body, idempotent: true }),
+      invalidatesTags: ['Finance'],
+    }),
+    createPocket: build.mutation<Pocket, PocketInput>({
+      query: (body) => ({ url: '/pockets', method: 'POST', body }),
+      extraOptions: { schema: pocketSchema },
+      invalidatesTags: ['Finance'],
+    }),
+    updatePocket: build.mutation<Pocket, { id: string; changes: PocketChanges }>({
+      query: ({ id, changes }) => ({ url: `/pockets/${id}`, method: 'PATCH', body: changes }),
+      extraOptions: { schema: pocketSchema },
+      invalidatesTags: ['Finance'],
+    }),
+    movePocket: build.mutation<
+      { pocket: Pocket },
+      { id: string; type: 'deposit' | 'withdrawal'; amount: number; accountId: string }
+    >({
+      query: ({ id, ...body }) => ({ url: `/pockets/${id}/movements`, method: 'POST', body, idempotent: true }),
+      extraOptions: { schema: pocketMovementResultSchema },
+      invalidatesTags: ['Finance'],
+    }),
+    releasePocket: build.mutation<Pocket, { id: string; destinationAccountId: string }>({
+      query: ({ id, ...body }) => ({ url: `/pockets/${id}/release`, method: 'POST', body }),
+      extraOptions: { schema: pocketSchema },
+      invalidatesTags: ['Finance'],
+    }),
     createRecurringTransaction: build.mutation<unknown, RecurringTransactionInput>({
       query: (body) => ({ url: '/recurring-transactions', method: 'POST', body, idempotent: true }),
       extraOptions: { schema: recurringTransactionResultSchema },
@@ -236,10 +342,21 @@ export const {
   useGetAccountsQuery,
   useGetCardsQuery,
   useGetBudgetsQuery,
+  useGetPocketsQuery,
+  useGetCalendarQuery,
+  useGetBalanceProjectionQuery,
   useGetAlertsQuery,
   usePutBudgetsMutation,
   useCreateTransactionMutation,
   useUpdateTransactionMutation,
   useDeleteTransactionMutation,
   useCreateRecurringTransactionMutation,
+  useCreateCardMutation,
+  useUpdateCardMutation,
+  useDeleteCardMutation,
+  usePayCardMutation,
+  useCreatePocketMutation,
+  useUpdatePocketMutation,
+  useMovePocketMutation,
+  useReleasePocketMutation,
 } = api;

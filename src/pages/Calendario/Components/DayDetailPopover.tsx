@@ -85,7 +85,6 @@ export default function DayDetailPopover({
                       : isCorte
                         ? 'Corte de tarjeta'
                         : 'Gasto recurrente'}
-                    {ev.isSimulated ? ' · Simulado' : ''}
                   </p>
                 </div>
                 <span
