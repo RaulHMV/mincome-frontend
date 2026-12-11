@@ -5,7 +5,9 @@ name: Deploy
 #      Cognito, bucket y distribución de CloudFront);
 #   2. construye la app de Vite con esos valores;
 #   3. sube los archivos al bucket e invalida CloudFront;
-#   4. revisa que la URL pública conteste.
+#   4. revisa que la URL pública conteste;
+#   5. (job android) arma el APK con la misma web, lo firma con la llave que
+#      Terraform guardó en Secrets Manager y lo publica en /downloads/mincome.apk.
 # Sin llaves de AWS: GitHub entrega un token OIDC y AWS lo cambia por el rol
 # mincome-frontend-deploy, que solo puede tocar ese bucket.
 on:
@@ -78,7 +80,7 @@ jobs:
           aws s3 sync dist/assets "s3://$WEB_BUCKET/assets" \
             --cache-control "public,max-age=31536000,immutable"
           aws s3 sync dist "s3://$WEB_BUCKET" --delete \
-            --exclude "assets/*" --exclude "index.html" \
+            --exclude "assets/*" --exclude "index.html" --exclude "downloads/*" \
             --cache-control "public,max-age=300"
           aws s3 cp dist/index.html "s3://$WEB_BUCKET/index.html" \
             --cache-control "no-cache"
@@ -93,3 +95,101 @@ jobs:
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 5 \
             -o /dev/null "$WEB_URL/"
           echo "### Front desplegado: $WEB_URL" >>"$GITHUB_STEP_SUMMARY"
+
+  # El APK de Android: la misma web empaquetada con Capacitor, firmada siempre
+  # con la misma llave (terraform/frontend.tf en mincome-backend) para que cada
+  # versión se instale encima de la anterior. versionCode = número de corrida.
+  android:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+      AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+      APP_VERSION: 1.0.${{ github.run_number }}
+      APP_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cuenta y región de production
+        run: bash scripts/load-deploy-config.sh deploy/production.env AWS_REGION AWS_ACCOUNT_ID
+      - name: Rol de despliegue
+        run: |
+          if [ -z "$AWS_DEPLOY_ROLE_ARN" ]; then
+            echo "AWS_DEPLOY_ROLE_ARN=arn:aws:iam::${AWS_ACCOUNT_ID}:role/mincome-frontend-deploy" >>"$GITHUB_ENV"
+          fi
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      # Capacitor 9 pide JDK 21. El runner ya trae el SDK de Android
+      # (ANDROID_HOME); Gradle baja la plataforma que falte.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ env.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: mincome-frontend-android-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Valores de la infraestructura (SSM)
+        run: >-
+          bash scripts/load-ssm-config.sh
+          BACKEND_API_ENDPOINT COGNITO_USER_POOL_ID COGNITO_CLIENT_ID
+          WEB_BUCKET WEB_URL
+
+      - name: Build de la web y cap sync
+        env:
+          VITE_API_URL: ${{ env.BACKEND_API_ENDPOINT }}
+          VITE_COGNITO_REGION: ${{ env.AWS_REGION }}
+          VITE_COGNITO_USER_POOL_ID: ${{ env.COGNITO_USER_POOL_ID }}
+          VITE_COGNITO_CLIENT_ID: ${{ env.COGNITO_CLIENT_ID }}
+          VITE_PIGGY_DEMO: 'false'
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: APK release (sin firmar)
+        working-directory: android
+        run: >-
+          ./gradlew assembleRelease --no-daemon --console=plain
+          -PversionCode="$APP_VERSION_CODE" -PversionName="$APP_VERSION"
+
+      # La llave solo existe en el disco del runner mientras se firma.
+      - name: Firmar
+        run: |
+          umask 077
+          secret=$(aws secretsmanager get-secret-value \
+            --secret-id mincome/frontend/android-signing --query SecretString --output text)
+          jq -r .privateKeyPem <<<"$secret" >"$RUNNER_TEMP/key.pem"
+          jq -r .certificatePem <<<"$secret" >"$RUNNER_TEMP/cert.pem"
+          unset secret
+          KS_PASS=$(openssl rand -hex 16)
+          export KS_PASS
+          openssl pkcs12 -export -name mincome \
+            -inkey "$RUNNER_TEMP/key.pem" -in "$RUNNER_TEMP/cert.pem" \
+            -out "$RUNNER_TEMP/signing.p12" -passout env:KS_PASS
+          rm -f "$RUNNER_TEMP/key.pem"
+          bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          "$bt/zipalign" -f -p 4 \
+            android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$bt/apksigner" sign --ks "$RUNNER_TEMP/signing.p12" --ks-type PKCS12 \
+            --ks-pass env:KS_PASS --out "$RUNNER_TEMP/mincome.apk" "$RUNNER_TEMP/aligned.apk"
+          rm -f "$RUNNER_TEMP/signing.p12"
+          "$bt/apksigner" verify --print-certs "$RUNNER_TEMP/mincome.apk"
+
+      - name: Publicar el APK
+        run: |
+          aws s3 cp "$RUNNER_TEMP/mincome.apk" "s3://$WEB_BUCKET/downloads/mincome.apk" \
+            --content-type application/vnd.android.package-archive \
+            --content-disposition 'attachment; filename="Mincome.apk"' \
+            --cache-control no-cache
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 5 \
+            -o /dev/null "$WEB_URL/downloads/mincome.apk"
+          echo "### APK de Android $APP_VERSION: $WEB_URL/downloads/mincome.apk" >>"$GITHUB_STEP_SUMMARY"

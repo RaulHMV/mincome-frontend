@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import MincomePiggyLogo from './MincomePiggyLogo';
+import DownloadAppLink from '../common/DownloadAppLink';
 
 interface AuthLayoutProps {
   title: string;
@@ -71,6 +72,8 @@ export default function AuthLayout({
             <ShieldCheck className="w-3.5 h-3.5 text-slate-400 stroke-[1.75]" />
             <span>Tus datos financieros están protegidos</span>
           </div>
+
+          <DownloadAppLink variant="auth" />
         </div>
       </div>
 

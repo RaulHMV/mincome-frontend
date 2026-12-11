@@ -20,6 +20,8 @@ El front vive en un bucket S3 privado detrás de CloudFront, con HTTPS. La infra
 
 De la cuenta solo hay que llenar `AWS_ACCOUNT_ID` en [`deploy/production.env`](deploy/production.env). El rol `mincome-frontend-deploy` (lo crea `terraform/bootstrap` en `mincome-backend`) se asume por OIDC y solo puede escribir en ese bucket e invalidar la caché.
 
+**APK de Android.** El job `android` del mismo workflow empaqueta la web con Capacitor (`npx cap sync android` y `./gradlew assembleRelease`, con `versionCode` = número de corrida), lo firma con la llave que Terraform guardó en Secrets Manager (`mincome/frontend/android-signing`) y lo publica en `<URL del front>/downloads/mincome.apk`. La pantalla de login y la barra lateral tienen el botón de descarga (`src/components/common/DownloadAppLink.tsx`), que no aparece dentro de la app. Siempre se firma con la misma llave, así que cada versión se instala encima de la anterior. Android pide permitir "instalar apps de origen desconocido".
+
 En local sigue igual: `npm run dev` con tu `.env`; Vite reenvía `/api` al API (`vite.config.ts`).
 
 ## React Compiler
