@@ -12,6 +12,10 @@ name: Deploy
 # mincome-frontend-deploy, que solo puede tocar ese bucket.
 on:
   workflow_dispatch:
+  # GitHub solo deja lanzarlo a mano cuando el workflow ya está en main; hasta
+  # entonces despliega cada push a la rama de despliegue. En main, cada merge.
+  push:
+    branches: [main, victor/feat/deploy-nueva-cuenta]
 
 permissions:
   contents: read
