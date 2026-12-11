@@ -6,6 +6,10 @@ export default function Login() {
   const {
     values,
     errors,
+    formError,
+    notice,
+    noticeTone,
+    isSubmitting,
     lockRemainingSeconds,
     recovery,
     updateField,
@@ -24,6 +28,10 @@ export default function Login() {
       <LoginForm
         values={values}
         errors={errors}
+        formError={formError}
+        notice={notice}
+        noticeTone={noticeTone}
+        isSubmitting={isSubmitting}
         lockRemainingSeconds={lockRemainingSeconds}
         recovery={recovery}
         onFieldChange={updateField}

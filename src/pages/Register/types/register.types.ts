@@ -10,6 +10,7 @@ export type RegisterFormErrors = Partial<Record<keyof RegisterFormValues, string
 export interface RegisterFormProps {
   values: RegisterFormValues;
   errors?: RegisterFormErrors;
+  formError?: string;
   isSubmitting?: boolean;
   onFieldChange: <K extends keyof RegisterFormValues>(
     field: K,

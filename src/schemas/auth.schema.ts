@@ -106,6 +106,7 @@ export const emailSchema = z
   )
   .transform((val) => val.toLowerCase());
 
+/** Las reglas de Cognito (8 caracteres, mayúscula, minúscula y número) más algunas del equipo. */
 export const passwordRulesSchema = z
   .string({ message: 'La contraseña es obligatoria' })
   .min(8, 'Mínimo 8 caracteres')
@@ -118,7 +119,6 @@ export const passwordRulesSchema = z
   .regex(/[A-Z]/, 'Incluye al menos una letra mayúscula (A-Z)')
   .regex(/[a-z]/, 'Incluye al menos una letra minúscula (a-z)')
   .regex(/[0-9]/, 'Incluye al menos un número (0-9)')
-  .regex(/[^A-Za-z0-9]/, 'Incluye al menos un símbolo especial (@, #, $, %, !, &, *)')
   .refine(hasNoRepeatedChars, 'No repitas el mismo carácter 3 o más veces seguidas')
   .refine((val) => !hasSequentialPattern(val), 'Evita secuencias obvias (ej. 1234, abcd, qwer)')
   .refine(
@@ -126,12 +126,23 @@ export const passwordRulesSchema = z
     'Contraseña demasiado común o predecible',
   );
 
+/** Al iniciar sesión solo se pide que no esté vacía: Cognito decide si es correcta. */
+export const loginPasswordSchema = z
+  .string({ message: 'Escribe tu contraseña' })
+  .min(1, 'Escribe tu contraseña');
+
 export const loginSchema = z
   .object({
     email: emailSchema,
-    password: passwordRulesSchema,
+    password: loginPasswordSchema,
   })
   .strict();
+
+/** El código de 6 dígitos que manda Cognito por correo. */
+export const confirmationCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, 'El código tiene 6 dígitos');
 
 export const registerSchema = z
   .object({
@@ -193,11 +204,6 @@ export function evaluatePasswordChecklist(password: string): PasswordChecklistIt
       id: 'number',
       label: 'Al menos un número',
       met: /[0-9]/.test(password),
-    },
-    {
-      id: 'special-char',
-      label: 'Al menos un símbolo especial',
-      met: /[^A-Za-z0-9\s]/.test(password),
     },
     {
       id: 'no-patterns',

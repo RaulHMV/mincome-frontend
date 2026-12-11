@@ -3,7 +3,8 @@ import RegisterForm from './Components/RegisterForm';
 import { useRegisterForm } from './hooks/useRegisterForm';
 
 export default function Register() {
-  const { values, errors, isSubmitting, updateField, validateField, handleSubmit } = useRegisterForm();
+  const { values, errors, formError, isSubmitting, updateField, validateField, handleSubmit } =
+    useRegisterForm();
 
   return (
     <AuthLayout
@@ -16,6 +17,7 @@ export default function Register() {
       <RegisterForm
         values={values}
         errors={errors}
+        formError={formError}
         isSubmitting={isSubmitting}
         onFieldChange={updateField}
         onFieldBlur={validateField}

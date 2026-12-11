@@ -12,7 +12,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { logout as logoutAction, selectCurrentUser } from '../../store/slices/authSlice';
+import { selectCurrentUser, signOutUser } from '../../store/slices/authSlice';
 
 export const navItems = [
   { to: '/', label: 'Dashboard', short: 'Inicio', icon: LayoutGrid },
@@ -32,7 +32,7 @@ export default function SidebarNav() {
 
   const logout = () => {
     setMenuOpen(false);
-    dispatch(logoutAction());
+    void dispatch(signOutUser());
     navigate('/login');
   };
 
