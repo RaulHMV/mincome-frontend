@@ -1,13 +1,9 @@
-import { ArrowLeft, Banknote, CreditCard, MoreHorizontal } from 'lucide-react';
-import { expenseCategories } from '../../data/mockData';
+import { ArrowLeft, Banknote, CreditCard, Loader2 } from 'lucide-react';
+import { ErrorState, LoadingState } from '../../components/common/PageState';
+import { iconFor } from '../../lib/category-icons';
 import { cn, formatMXN } from '../../lib/utils';
 import BudgetImpactPreview from './Components/BudgetImpactPreview';
-import {
-  EXPENSE_CATEGORY_ICONS,
-  INCOME_SOURCES,
-  NEW_OPERATION_TABS,
-  RECURRENCE_OPTIONS,
-} from './Constants/movimientosConstants';
+import { NEW_OPERATION_TABS, RECURRENCE_OPTIONS } from './Constants/movimientosConstants';
 import { cardExpenseOptionLabel, formatCurrencyMXN } from './functions/movimientosHelpers';
 import { useNuevaOperacion } from './hooks/useNuevaOperacion';
 
@@ -19,24 +15,31 @@ export default function NuevaOperacion() {
     amount,
     concept,
     date,
-    incomeSource,
+    incomeCategories,
+    expenseCategories,
+    incomeCategoryId,
+    expenseCategoryId,
     depositMethod,
-    debitCardId,
-    debitCards,
-    category,
+    debitAccountId,
+    debitAccounts,
+    cashBalance,
     payment,
     cardId,
     cards,
     recurrence,
     selectedBudget,
-    fondosEfectivo,
     isSelectedCardCredit,
     error,
+    fieldErrors,
+    isSaving,
+    isLoading,
+    loadError,
+    retry,
     navigate,
-    setIncomeSource,
+    setIncomeCategoryId,
+    setExpenseCategoryId,
     setDepositMethod,
-    setDebitCardId,
-    setCategory,
+    setDebitAccountId,
     setRecurrence,
     handleTypeChange,
     onAmountChange,
@@ -69,9 +72,13 @@ export default function NuevaOperacion() {
         </div>
       </div>
 
+      {isLoading && <LoadingState label="Cargando tus categorías y cuentas…" />}
+      {!isLoading && loadError && <ErrorState message={loadError} onRetry={retry} />}
+
       {/* 2. Tarjeta principal del formulario */}
+      {!isLoading && !loadError && (
       <form
-        onSubmit={submit}
+        onSubmit={(e) => void submit(e)}
         noValidate
         className="w-full bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-7 space-y-6"
       >
@@ -128,9 +135,11 @@ export default function NuevaOperacion() {
                 }
                 onChange={(e) => onAmountChange(e.target.value)}
                 placeholder="100.00"
-                className="w-full h-11 pl-8 pr-3.5 rounded-lg border border-slate-200 bg-white text-sm text-[#202B33] outline-none transition placeholder:text-slate-400 focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33]/10"
+                aria-invalid={Boolean(fieldErrors.amount)}
+                className={cn('w-full h-11 pl-8 pr-3.5 rounded-lg border bg-white text-sm text-[#202B33] outline-none transition placeholder:text-slate-400 focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33]/10', fieldErrors.amount ? 'border-rose-400' : 'border-slate-200')}
               />
             </div>
+            {fieldErrors.amount && <p className="mt-1 text-[11px] font-medium text-rose-600">{fieldErrors.amount}</p>}
           </div>
 
           {/* Concepto */}
@@ -143,8 +152,11 @@ export default function NuevaOperacion() {
               value={concept}
               onChange={(e) => handleConceptChange(e.target.value)}
               placeholder={type === 'ingreso' ? 'Ej. Nómina, Freelance' : 'Ej. Supermercado, Uber'}
-              className="w-full h-11 px-3.5 rounded-lg border border-slate-200 bg-white text-sm text-[#202B33] outline-none transition placeholder:text-slate-400 focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33]/10"
+              maxLength={120}
+              aria-invalid={Boolean(fieldErrors.concept)}
+              className={cn('w-full h-11 px-3.5 rounded-lg border bg-white text-sm text-[#202B33] outline-none transition placeholder:text-slate-400 focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33]/10', fieldErrors.concept ? 'border-rose-400' : 'border-slate-200')}
             />
+            {fieldErrors.concept && <p className="mt-1 text-[11px] font-medium text-rose-600">{fieldErrors.concept}</p>}
           </div>
 
           {/* Fecha */}
@@ -157,8 +169,10 @@ export default function NuevaOperacion() {
               type="date"
               value={date}
               onChange={(e) => handleDateChange(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-lg border border-slate-200 bg-white text-sm text-[#202B33] outline-none transition focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33]/10"
+              aria-invalid={Boolean(fieldErrors.date)}
+              className={cn('w-full h-11 px-3.5 rounded-lg border bg-white text-sm text-[#202B33] outline-none transition focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33]/10', fieldErrors.date ? 'border-rose-400' : 'border-slate-200')}
             />
+            {fieldErrors.date && <p className="mt-1 text-[11px] font-medium text-rose-600">{fieldErrors.date}</p>}
           </div>
         </div>
 
@@ -168,14 +182,14 @@ export default function NuevaOperacion() {
             <span className="mb-2 block text-xs font-semibold text-slate-600">Categoría</span>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {expenseCategories.map((c) => {
-                const Icon = EXPENSE_CATEGORY_ICONS[c] ?? MoreHorizontal;
-                const active = category === c;
+                const Icon = iconFor(c.icon);
+                const active = expenseCategoryId === c.id;
                 return (
                   <button
-                    key={c}
+                    key={c.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setCategory(c)}
+                    onClick={() => setExpenseCategoryId(c.id)}
                     className={cn(
                       'h-11 px-3 rounded-lg flex items-center justify-center gap-2 text-xs transition cursor-pointer select-none whitespace-nowrap font-medium',
                       active
@@ -184,7 +198,7 @@ export default function NuevaOperacion() {
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0 text-slate-500" />
-                    <span>{c}</span>
+                    <span className="truncate">{c.name}</span>
                   </button>
                 );
               })}
@@ -196,15 +210,15 @@ export default function NuevaOperacion() {
           <div>
             <span className="mb-2 block text-xs font-semibold text-slate-600">Fuente del ingreso</span>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {INCOME_SOURCES.map((item) => {
-                const Icon = item.icon;
-                const isSelected = incomeSource === item.id;
+              {incomeCategories.map((item) => {
+                const Icon = iconFor(item.icon);
+                const isSelected = incomeCategoryId === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() => setIncomeSource(item.id)}
+                    onClick={() => setIncomeCategoryId(item.id)}
                     className={cn(
                       'h-11 px-3 rounded-lg flex items-center justify-center gap-2 text-xs transition cursor-pointer select-none whitespace-nowrap font-medium',
                       isSelected
@@ -213,7 +227,7 @@ export default function NuevaOperacion() {
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0 text-slate-500" />
-                    <span>{item.label}</span>
+                    <span className="truncate">{item.name}</span>
                   </button>
                 );
               })}
@@ -261,11 +275,17 @@ export default function NuevaOperacion() {
                 <label htmlFor="account" className="mb-1.5 block text-xs font-semibold text-slate-600">
                   Cuenta o Tarjeta
                 </label>
+                {cards.length === 0 && (
+                  <p className="mb-2 text-[11px] text-amber-700">
+                    Aún no tienes tarjetas registradas. Por ahora registra el gasto en efectivo.
+                  </p>
+                )}
                 <select
                   id="account"
                   value={cardId}
+                  disabled={cards.length === 0}
                   onChange={(e) => handleCardIdChange(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-[#202B33] outline-none focus:border-[#202B33]"
+                  className="w-full h-11 px-3.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-[#202B33] outline-none focus:border-[#202B33] disabled:bg-slate-50"
                 >
                   {cards.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -289,7 +309,7 @@ export default function NuevaOperacion() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-slate-500">Efectivo líquido disponible</span>
                     <span className="font-semibold text-[#202B33] tabular-nums">
-                      {formatCurrencyMXN(fondosEfectivo)}
+                      {formatCurrencyMXN(cashBalance)}
                     </span>
                   </div>
                 </div>
@@ -335,15 +355,21 @@ export default function NuevaOperacion() {
                 <label htmlFor="debit-account" className="mb-1.5 block text-xs font-semibold text-slate-600">
                   Cuenta receptora de débito
                 </label>
+                {debitAccounts.length === 0 && (
+                  <p className="mb-2 text-[11px] text-amber-700">
+                    Aún no tienes cuentas de débito. Por ahora registra el ingreso en efectivo.
+                  </p>
+                )}
                 <select
                   id="debit-account"
-                  value={debitCardId}
-                  onChange={(e) => setDebitCardId(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-[#202B33] outline-none focus:border-[#202B33]"
+                  value={debitAccountId}
+                  disabled={debitAccounts.length === 0}
+                  onChange={(e) => setDebitAccountId(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-[#202B33] outline-none focus:border-[#202B33] disabled:bg-slate-50"
                 >
-                  {debitCards.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.bank} · {c.alias} •••• {c.last4} (Disp: {formatMXN(c.balance ?? 0)})
+                  {debitAccounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name} (Disp: {formatMXN(a.balance)})
                     </option>
                   ))}
                 </select>
@@ -408,13 +434,16 @@ export default function NuevaOperacion() {
             </button>
             <button
               type="submit"
+              disabled={isSaving}
               className="h-10 px-5 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] select-none cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
             >
-              Registrar {type === 'gasto' ? 'gasto' : 'ingreso'}
+              {isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {isSaving ? 'Guardando…' : `Registrar ${type === 'gasto' ? 'gasto' : 'ingreso'}`}
             </button>
           </div>
         </div>
       </form>
+      )}
     </div>
   );
 }

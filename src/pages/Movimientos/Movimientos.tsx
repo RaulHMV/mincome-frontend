@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ErrorState, LoadingState } from '../../components/common/PageState';
 import TransactionsTable from '../../components/common/TransactionsTable';
 import DeleteTransactionModal from './Components/DeleteTransactionModal';
 import EditTransactionModal from './Components/EditTransactionModal';
@@ -15,8 +16,16 @@ export default function Movimientos() {
     current,
     pages,
     visible,
+    isLoading,
+    isFetching,
+    loadError,
+    retry,
     editingTx,
     deletingTx,
+    actionError,
+    editFieldErrors,
+    isSavingEdit,
+    isDeleting,
     setPage,
     setEditingTx,
     setDeletingTx,
@@ -80,12 +89,21 @@ export default function Movimientos() {
         </div>
 
         {/* Componente compartido con Historial */}
-        <TransactionsTable
-          items={visible}
-          showActions
-          onEdit={handleEdit}
-          onDelete={handleDeleteRequest}
-        />
+        {isLoading ? (
+          <LoadingState label="Cargando movimientos…" />
+        ) : loadError ? (
+          <ErrorState message={loadError} onRetry={retry} className="m-4" />
+        ) : (
+          <div className={isFetching ? 'opacity-60 transition-opacity' : undefined} aria-busy={isFetching}>
+            <TransactionsTable
+              items={visible}
+              showActions
+              onEdit={handleEdit}
+              onDelete={handleDeleteRequest}
+              emptyMessage="Todavía no tienes movimientos aquí. Registra uno con «Nuevo Movimiento»."
+            />
+          </div>
+        )}
 
         {/* Paginación */}
         <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3.5 bg-white">
@@ -120,7 +138,10 @@ export default function Movimientos() {
         <EditTransactionModal
           tx={editingTx}
           onClose={() => setEditingTx(null)}
-          onSave={handleSaveEdit}
+          onSave={(changes) => void handleSaveEdit(changes)}
+          isSaving={isSavingEdit}
+          serverError={actionError}
+          serverFieldErrors={editFieldErrors}
         />
       )}
 
@@ -129,7 +150,9 @@ export default function Movimientos() {
         <DeleteTransactionModal
           tx={deletingTx}
           onClose={() => setDeletingTx(null)}
-          onConfirm={handleConfirmDelete}
+          onConfirm={() => void handleConfirmDelete()}
+          isDeleting={isDeleting}
+          error={actionError}
         />
       )}
     </div>

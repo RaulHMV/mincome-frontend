@@ -1,4 +1,5 @@
 import { AlertCircle, AlertTriangle, Check, Pencil } from 'lucide-react';
+import { EmptyState } from '../../../components/common/PageState';
 import { formatBudgetAmount, getBudgetBarColor } from '../functions/dashboardHelpers';
 import type { BudgetItem } from '../types/dashboard.types';
 
@@ -24,6 +25,9 @@ export default function BudgetMonitor({ budgets, onAdjustLimits }: BudgetMonitor
 
       {/* Lista con scroll vertical limpio para las 10 categorías */}
       <div className="flex-1 overflow-y-auto pr-1.5 space-y-3 pt-2.5">
+        {budgets.length === 0 && (
+          <EmptyState title="Aún no tienes presupuestos" hint="Usa «Ajustar límites» para ponerle un tope mensual a tus categorías." />
+        )}
         {budgets.map((b) => {
           const Icon = b.icon;
           const barColor = getBudgetBarColor(b.status);

@@ -1,6 +1,5 @@
 import type { KeyboardEvent } from 'react';
 import { CreditCard, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
-import { allCategories } from '../../../data/mockData';
 import { cn } from '../../../lib/utils';
 import type { PaymentMethod, TxType } from '../../../types';
 import {
@@ -21,6 +20,8 @@ interface HistorialFiltersBarProps {
   periodo: HistorialPeriodo;
   showFilters: boolean;
   filters: HistorialAdvancedFilters;
+  /** Categorías del usuario (`GET /categories`); el valor es el id. */
+  categories: Array<{ id: string; name: string }>;
   onSearchChange: (value: string) => void;
   onPeriodoChange: (periodo: HistorialPeriodo) => void;
   onToggleFilters: () => void;
@@ -42,6 +43,7 @@ export default function HistorialFiltersBar({
   periodo,
   showFilters,
   filters,
+  categories,
   onSearchChange,
   onPeriodoChange,
   onToggleFilters,
@@ -165,9 +167,9 @@ export default function HistorialFiltersBar({
                 className={HISTORIAL_INPUT_CLS}
               >
                 <option value="todas">Todas</option>
-                {allCategories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
                   </option>
                 ))}
               </select>

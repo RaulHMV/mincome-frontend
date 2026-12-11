@@ -1,4 +1,5 @@
-import { ArrowDownRight, ArrowUpRight, Pencil, PiggyBank, Trash2 } from 'lucide-react';
+import { ArrowDownRight, ArrowLeftRight, ArrowUpRight, Pencil, PiggyBank, Trash2 } from 'lucide-react';
+import { isEditableTransaction } from '../../lib/api/view-models';
 import { cn, formatDate } from '../../lib/utils';
 import type { Transaction, TxType } from '../../types';
 
@@ -28,6 +29,12 @@ const retiroAhorroStyle: TypeStyleMeta = {
   Icon: ArrowUpRight,
 };
 
+const traspasoStyle: TypeStyleMeta = {
+  label: 'Traspaso',
+  badge: 'bg-slate-100 text-slate-600 border border-slate-200/60',
+  Icon: ArrowLeftRight,
+};
+
 function formatCurrency(val: number): string {
   return new Intl.NumberFormat('es-MX', {
     minimumFractionDigits: 2,
@@ -37,6 +44,7 @@ function formatCurrency(val: number): string {
 
 function getTypeStyle(tx: Transaction): TypeStyleMeta {
   if (tx.tipo === 'Retiro Ahorro') return retiroAhorroStyle;
+  if (tx.tipo === 'Traspaso') return traspasoStyle;
   return typeStyle[tx.type] ?? typeStyle.gasto;
 }
 
@@ -50,6 +58,7 @@ function isSavingsTx(tx: Transaction): boolean {
 
 function amountText(tx: Transaction): string {
   const raw = tx.amount ?? tx.monto ?? 0;
+  if (tx.tipo === 'Traspaso') return `$${formatCurrency(raw)}`;
   if (isIncomeTx(tx) || isSavingsTx(tx)) {
     return `+$${formatCurrency(raw)}`;
   }
@@ -57,6 +66,7 @@ function amountText(tx: Transaction): string {
 }
 
 function amountClass(tx: Transaction): string {
+  if (tx.tipo === 'Traspaso') return 'text-slate-500';
   if (isIncomeTx(tx)) return 'text-emerald-600';
   if (isSavingsTx(tx)) return 'text-[#315B50]';
   return 'text-[#202B33]';
@@ -76,6 +86,8 @@ interface TransactionsTableProps {
   showActions?: boolean;
   onEdit?: (tx: Transaction) => void;
   onDelete?: (id: string) => void;
+  /** Texto cuando no hay filas. */
+  emptyMessage?: string;
 }
 
 interface RowActionsProps {
@@ -85,6 +97,8 @@ interface RowActionsProps {
 }
 
 function RowActions({ tx, onEdit, onDelete }: RowActionsProps) {
+  // Los movimientos de apartado y los traspasos no son transacciones: aquí no se editan.
+  if (!isEditableTransaction(tx)) return <div aria-hidden="true" className="w-[60px]" />;
   const conceptLabel = tx.concept || tx.concepto || '';
 
   return (
@@ -117,11 +131,12 @@ export default function TransactionsTable({
   showActions = false,
   onEdit,
   onDelete,
+  emptyMessage = 'No hay movimientos que coincidan con la búsqueda.',
 }: TransactionsTableProps) {
   if (items.length === 0) {
     return (
       <div className="px-6 py-14 text-center text-sm text-slate-500 bg-white">
-        No hay movimientos que coincidan con la búsqueda.
+        {emptyMessage}
       </div>
     );
   }

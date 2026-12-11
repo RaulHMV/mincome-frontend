@@ -1,63 +1,55 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useAppSelector } from '../../../store/hooks';
-import { selectAllTransactions } from '../../../store/slices/financeSlice';
-import {
-  EMPTY_HISTORIAL_FILTERS,
-  HISTORIAL_PAGE_SIZE,
-} from '../Constants/historialConstants';
-import {
-  calculateHistorialMetrics,
-  filterHistorialTransactions,
-} from '../functions/historialHelpers';
-import type {
-  HistorialAdvancedFilters,
-  HistorialPeriodo,
-} from '../types/historial.types';
+import { movementToTransaction } from '../../../lib/api/view-models';
+import { useDebouncedValue } from '../../../lib/hooks/useDebouncedValue';
+import { apiErrorMessage, useGetCategoriesQuery, useGetMovementsQuery } from '../../../store/api';
+import { EMPTY_HISTORIAL_FILTERS, HISTORIAL_PAGE_SIZE } from '../Constants/historialConstants';
+import { buildMovementFilters } from '../functions/historialHelpers';
+import type { HistorialAdvancedFilters, HistorialMetrics, HistorialPeriodo } from '../types/historial.types';
 
-/** Hook de estado, búsqueda, filtros avanzados, métricas y paginación para Historial (RF8). */
+/** Historial (RF8): búsqueda, periodo y filtros avanzados resueltos por `GET /movements`. */
 export function useHistorial() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const transactions = useAppSelector(selectAllTransactions);
-
+  const cardId = searchParams.get('cardId');
+  const accountId = searchParams.get('accountId');
   const cuentaFiltro = searchParams.get('cuenta') || searchParams.get('medio');
 
   const [searchTerm, setSearchTerm] = useState('');
   const [periodo, setPeriodo] = useState<HistorialPeriodo>('todo');
   const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState<HistorialAdvancedFilters>(
-    EMPTY_HISTORIAL_FILTERS,
-  );
+  const [filters, setFilters] = useState<HistorialAdvancedFilters>(EMPTY_HISTORIAL_FILTERS);
   const [page, setPage] = useState(1);
 
-  const filteredTransactions = useMemo(
-    () =>
-      filterHistorialTransactions(transactions, {
-        cuentaFiltro,
-        searchTerm,
-        periodo,
-        filters,
-      }),
-    [transactions, cuentaFiltro, searchTerm, periodo, filters],
+  const debouncedSearch = useDebouncedValue(searchTerm);
+  const debouncedFilters = useDebouncedValue(filters);
+
+  const movementFilters = buildMovementFilters({
+    searchTerm: debouncedSearch,
+    periodo,
+    filters: debouncedFilters,
+    cardId,
+    accountId,
+    cuentaFiltro,
+    page,
+    pageSize: HISTORIAL_PAGE_SIZE,
+  });
+  const invalidRange = Boolean(movementFilters.from && movementFilters.to && movementFilters.from > movementFilters.to);
+  const query = useGetMovementsQuery(movementFilters, { skip: invalidRange });
+  const { data: categoryList = [] } = useGetCategoriesQuery();
+  const categories = useMemo(
+    () => categoryList.map((c) => ({ id: String(c.id), name: c.name })).sort((a, b) => a.name.localeCompare(b.name, 'es')),
+    [categoryList],
   );
 
-  const metrics = useMemo(
-    () => calculateHistorialMetrics(filteredTransactions),
-    [filteredTransactions],
-  );
-
-  const totalResults = filteredTransactions.length;
+  const paginatedItems = useMemo(() => (query.data?.items ?? []).map(movementToTransaction), [query.data]);
+  const totalResults = query.data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalResults / HISTORIAL_PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-
-  const paginatedItems = useMemo(
-    () =>
-      filteredTransactions.slice(
-        (currentPage - 1) * HISTORIAL_PAGE_SIZE,
-        currentPage * HISTORIAL_PAGE_SIZE,
-      ),
-    [filteredTransactions, currentPage],
-  );
+  const metrics: HistorialMetrics = {
+    ingresos: query.data?.summary.income ?? 0,
+    gastos: query.data?.summary.expense ?? 0,
+    balance: query.data?.summary.balance ?? 0,
+  };
 
   const handleSearchChange = (value: string) => {
     setSearchTerm(value);
@@ -69,9 +61,7 @@ export function useHistorial() {
     setPage(1);
   };
 
-  const toggleShowFilters = () => {
-    setShowFilters((prev) => !prev);
-  };
+  const toggleShowFilters = () => setShowFilters((prev) => !prev);
 
   const updateFilters = (patch: Partial<HistorialAdvancedFilters>) => {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -92,16 +82,25 @@ export function useHistorial() {
   };
 
   return {
-    cuentaFiltro,
+    cuentaFiltro: cuentaFiltro ?? (cardId || accountId ? 'seleccionada' : null),
     searchTerm,
     periodo,
     showFilters,
     filters,
+    categories,
     metrics,
     totalResults,
     paginatedItems,
     currentPage,
     totalPages,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    loadError: invalidRange
+      ? 'La fecha «Hasta» debe ser igual o posterior a «Desde» (y caer dentro del periodo elegido).'
+      : query.error
+        ? apiErrorMessage(query.error, 'No pudimos cargar tu historial.')
+        : null,
+    retry: () => void query.refetch(),
     handleSearchChange,
     handlePeriodoChange,
     toggleShowFilters,

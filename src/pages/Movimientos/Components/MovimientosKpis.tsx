@@ -24,7 +24,7 @@ export default function MovimientosKpis({
         <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold tracking-tight text-emerald-600 tabular-nums truncate">
           {formatCurrencyMXN(totalIngreso)}
         </p>
-        <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">Nómina y depósitos del mes</p>
+        <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">Lo que entró este mes</p>
       </div>
 
       {/* Tarjeta 2: Gastos registrados */}
@@ -36,7 +36,7 @@ export default function MovimientosKpis({
         <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold tracking-tight text-[#202B33] tabular-nums truncate">
           {formatCurrencyMXN(totalGasto)}
         </p>
-        <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">Consumo acumulado del período</p>
+        <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">Lo que salió este mes</p>
       </div>
 
       {/* Tarjeta 3: Enviado a apartados (col-span-2 en móvil) */}
@@ -48,7 +48,7 @@ export default function MovimientosKpis({
         <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-bold tracking-tight text-[#315B50] tabular-nums truncate">
           {formatCurrencyMXN(totalAhorro)}
         </p>
-        <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">Metas y fondos en progreso</p>
+        <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">Abonos a tus metas este mes</p>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { ApiError, apiRequest } from '../../lib/api-client';
 import { authErrorMessage, authErrorName } from '../../lib/auth/auth-errors';
 import { getIdToken } from '../../lib/auth/session';
 import { TERMS_VERSION } from '../../lib/auth/terms';
+import { api } from '../api';
 import type { RootState } from '../store';
 
 /** `GET /me` del contrato; solo se validan los campos que usa el front. */
@@ -157,13 +158,16 @@ export const completeAutoSignIn = createAsyncThunk<void, void, { rejectValue: st
   },
 );
 
-export const signOutUser = createAsyncThunk('auth/signOut', async () => {
+/** Al cerrar sesión se borra lo que guardó RTK Query, para que el siguiente usuario no vea datos ajenos. */
+export const signOutUser = createAsyncThunk('auth/signOut', async (_, { dispatch }) => {
   await signOut().catch(() => undefined);
+  dispatch(api.util.resetApiState());
 });
 
 /** La sesión ya no sirve (ni renovando el token): se cierra y se avisa en el login. */
-export const endSession = createAsyncThunk('auth/endSession', async (_message: string) => {
+export const endSession = createAsyncThunk('auth/endSession', async (_message: string, { dispatch }) => {
   await signOut().catch(() => undefined);
+  dispatch(api.util.resetApiState());
 });
 
 /** Acepta la versión vigente de los términos. */

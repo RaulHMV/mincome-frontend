@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Info, Send, X } from 'lucide-react';
 import type { ChatMessage } from '../../types';
 import { cn } from '../../lib/utils';
+import { api } from '../../store/api';
+import { useAppDispatch } from '../../store/hooks';
 import PiggyBlockView, { TypingDots } from './PiggyBlocks';
 import PiggyWelcome from './PiggyWelcome';
 import { FOLLOW_UPS, STARTERS } from './piggyFollowUps';
@@ -14,6 +16,9 @@ interface AIChatDrawerProps {
 
 const suggestions = STARTERS.slice(0, 3).map((s) => s.question);
 
+/** Cuando Piggy pregunta si registra algo, la respuesta va como un mensaje normal. */
+const CONFIRM_CHIPS = ['Sí, regístralo', 'No'];
+
 export default function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -23,10 +28,16 @@ export default function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const conversationId = useRef<string | null>(null);
-  const lastBlock = messages.at(-1)?.blocks?.at(-1);
+  const dispatch = useAppDispatch();
+  const lastMessage = messages.at(-1);
+  const lastBlock = lastMessage?.blocks?.at(-1);
   const isWelcome = messages.length === 0;
   const lastQuestion = messages.findLast((m) => m.role === 'user')?.text;
-  const chips = ((lastBlock && FOLLOW_UPS[lastBlock.type]) ?? suggestions).filter((q) => q !== lastQuestion);
+  const asksToRegister =
+    lastMessage?.role === 'assistant' && !lastMessage.isError && lastMessage.text.includes('¿Lo registro');
+  const chips = asksToRegister
+    ? CONFIRM_CHIPS
+    : ((lastBlock && FOLLOW_UPS[lastBlock.type]) ?? suggestions).filter((q) => q !== lastQuestion);
 
   useEffect(() => {
     if (isOpen) {
@@ -66,6 +77,8 @@ export default function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
         ...m,
         { id: `a${Date.now()}`, role: 'assistant', text: reply.content, blocks: reply.blocks },
       ]);
+      // Piggy pudo registrar un gasto o ingreso: las pantallas vuelven a pedir movimientos y saldos.
+      dispatch(api.util.invalidateTags(['Finance']));
     } catch (error) {
       const text = error instanceof PiggyError ? error.message : 'Algo salió mal. Inténtalo de nuevo en un momento.';
       setMessages((m) => [...m, { id: `e${Date.now()}`, role: 'assistant', text, isError: true }]);

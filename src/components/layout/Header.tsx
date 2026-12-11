@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Bell, LogOut, User } from 'lucide-react';
 import { navItems } from './SidebarNav';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectCurrentUser, signOutUser } from '../../store/slices/authSlice';
-import { selectPreventiveAlerts } from '../../store/slices/financeSlice';
+import { alertToMessage } from '../../lib/api/view-models';
+import { useGetAlertsQuery } from '../../store/api';
 
 interface HeaderProps {
   onOpenChat: () => void;
@@ -15,7 +16,9 @@ export default function Header({ onOpenChat }: HeaderProps) {
   const dispatch = useAppDispatch();
   const { pathname } = useLocation();
   const user = useAppSelector(selectCurrentUser);
-  const alerts = useAppSelector(selectPreventiveAlerts);
+  const { data: apiAlerts, isError: alertsFailed } = useGetAlertsQuery(undefined, { pollingInterval: 5 * 60_000 });
+  const alerts = useMemo(() => (apiAlerts ?? []).map(alertToMessage), [apiAlerts]);
+  const hasUnread = alerts.some((a) => !a.isRead);
   const [open, setOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const current = navItems.find((n) => (n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)));
@@ -56,7 +59,7 @@ export default function Header({ onOpenChat }: HeaderProps) {
             className="h-10 w-10 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#E8EBED] text-[#778089] flex items-center justify-center transition-colors relative shrink-0 shadow-2xs cursor-pointer"
           >
             <Bell className="w-4 h-4 stroke-[1.75]" />
-            {alerts.length > 0 && (
+            {hasUnread && (
               <span className="w-2 h-2 bg-rose-500 rounded-full absolute top-2 right-2 border-2 border-white" />
             )}
           </button>
@@ -72,7 +75,9 @@ export default function Header({ onOpenChat }: HeaderProps) {
                 <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Alertas preventivas
                 </p>
-                {alerts.length === 0 ? (
+                {alertsFailed ? (
+                  <p className="px-3 py-3 text-xs text-rose-700">No pudimos cargar tus alertas.</p>
+                ) : alerts.length === 0 ? (
                   <p className="px-3 py-3 text-xs text-[#778089]">
                     No hay alertas pendientes.
                   </p>

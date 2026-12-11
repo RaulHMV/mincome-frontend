@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
+import { EmptyState } from '../../../components/common/PageState';
 import type { RecentTransactionItem } from '../types/dashboard.types';
 
 interface RecentMovementsProps {
@@ -16,6 +17,9 @@ export default function RecentMovements({ transactions }: RecentMovementsProps) 
           <ChevronRight className="w-3.5 h-3.5 stroke-[1.5]" />
         </Link>
       </div>
+      {transactions.length === 0 && (
+        <EmptyState title="Todavía no hay movimientos" hint="Registra tu primer ingreso o gasto con «Nuevo Movimiento»." />
+      )}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {transactions.map((tx) => {
           const Icon = tx.icon;

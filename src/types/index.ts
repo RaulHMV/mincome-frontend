@@ -13,6 +13,11 @@ export interface Transaction {
   amount: number;
   recurring: boolean;
   cuenta?: string;
+  /** Movimientos del API: de dónde viene la fila y a qué apartado pertenece. */
+  kind?: 'income' | 'expense' | 'pocketDeposit' | 'pocketWithdrawal' | 'transfer';
+  categoryId?: number;
+  pocketId?: string;
+  pocketName?: string;
   // Campos de trazabilidad contable
   fecha?: string;
   fechaRaw?: string;

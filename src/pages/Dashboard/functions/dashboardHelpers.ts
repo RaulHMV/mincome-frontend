@@ -22,13 +22,42 @@ export function getBudgetBarColor(status: BudgetStatus): string {
   return status === 'danger' ? 'bg-rose-500' : status === 'warning' ? 'bg-amber-500' : 'bg-emerald-500';
 }
 
-/** Selecciona la serie de barras correspondiente al periodo elegido. */
-export function getChartBarsByPeriod(
+/** "$16k", "$1.2M": etiquetas cortas para el eje de la gráfica. */
+export function formatCompactMXN(value: number): string {
+  const abs = Math.abs(value);
+  const sign = value < 0 ? '-' : '';
+  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
+  return `${sign}$${Math.round(abs)}`;
+}
+
+/** Redondea hacia arriba a un número "bonito" (1, 2, 2.5, 5 × 10^n) para el tope del eje. */
+function niceCeil(value: number): number {
+  if (value <= 0) return 1000;
+  const magnitude = 10 ** Math.floor(Math.log10(value));
+  const step = [1, 2, 2.5, 5, 10].find((m) => m * magnitude >= value) ?? 10;
+  return step * magnitude;
+}
+
+/**
+ * Barras de la gráfica de patrimonio a partir de `netWorthHistory` (del más viejo al más
+ * nuevo): los últimos 6 o 12 meses, con el eje escalado al mayor valor.
+ */
+export function buildNetWorthChart(
+  history: Array<{ month: string; netWorth: number }>,
   period: ChartPeriod,
-  sixMonths: ChartBarItem[],
-  oneYear: ChartBarItem[],
-): ChartBarItem[] {
-  return period === '6m' ? sixMonths : oneYear;
+  shortLabel: (month: string) => string,
+): { bars: ChartBarItem[]; levels: string[] } {
+  const points = history.slice(period === '6m' ? -6 : -12);
+  const top = niceCeil(Math.max(0, ...points.map((p) => p.netWorth)));
+  const levels = [1, 2 / 3, 1 / 3, 0].map((f) => formatCompactMXN(top * f));
+  const bars = points.map((p, index) => ({
+    month: shortLabel(p.month),
+    heightPct: p.netWorth > 0 ? Math.max(2, Math.min(100, (p.netWorth / top) * 100)) : 0,
+    active: index === points.length - 1,
+    amount: `$${Math.round(p.netWorth).toLocaleString('es-MX')}`,
+  }));
+  return { bars, levels };
 }
 
 /** Formatea montos numéricos al formato local mexicano. */

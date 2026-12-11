@@ -1,4 +1,4 @@
-import type { BankCard } from '../../../types';
+import type { ApiCard } from '../../../lib/api/schemas';
 
 const mxnNumberFormatter = new Intl.NumberFormat('es-MX', {
   minimumFractionDigits: 2,
@@ -10,22 +10,14 @@ export function formatCurrencyMXN(value: number): string {
   return `$${mxnNumberFormatter.format(value)}`;
 }
 
-/** Construye la etiqueta descriptiva de tarjeta o cuenta débito para selectores de gasto. */
-export function cardExpenseOptionLabel(card: BankCard): string {
-  const banco = card.banco || card.bank;
-  const alias = card.alias;
-  const terminacion = card.terminacion || card.last4;
-  const isCredit = card.kind === 'Crédito' || card.tipo === 'Crédito';
-
-  if (isCredit) {
-    const limite = card.limiteCredito ?? card.limit ?? 0;
-    const utilizado = card.used ?? 0;
-    const disp = Math.max(0, limite - utilizado);
-    return `${banco} · ${alias} •••• ${terminacion} (Crédito - Disp: $${disp.toLocaleString('es-MX')})`;
+/** Etiqueta de una tarjeta en el selector de gasto, con lo que tiene disponible. */
+export function cardExpenseOptionLabel(card: ApiCard): string {
+  const name = [card.bank, card.alias].filter(Boolean).join(' · ');
+  const digits = card.last4 ? ` •••• ${card.last4}` : '';
+  if (card.type === 'credit') {
+    return `${name}${digits} (Crédito - Disp: ${formatCurrencyMXN(Math.max(0, card.availableCredit ?? 0))})`;
   }
-
-  const saldo = Math.max(0, card.balance ?? 0);
-  return `${banco} · ${alias} •••• ${terminacion} (Débito - Disp: $${saldo.toLocaleString('es-MX')})`;
+  return `${name}${digits} (Débito - Disp: ${formatCurrencyMXN(Math.max(0, card.balance ?? 0))})`;
 }
 
 /** Extrae el nombre de la meta eliminando prefijos de abono o retiro para redirigir a Apartados. */

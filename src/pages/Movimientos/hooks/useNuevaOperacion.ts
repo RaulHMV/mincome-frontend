@@ -1,28 +1,20 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { TODAY } from '../../../data/mockData';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { addTransaction, selectBudgets } from '../../../store/slices/financeSlice';
-import type { BankCard, PaymentMethod } from '../../../types';
-import { formatCurrencyMXN } from '../functions/movimientosHelpers';
+import type { Account, ApiCard, Category } from '../../../lib/api/schemas';
+import { apiBudgetToBudget } from '../../../lib/api/view-models';
+import { todayIso } from '../../../lib/dates';
+import {
+  apiErrorMessage,
+  apiFieldErrors,
+  useCreateRecurringTransactionMutation,
+  useCreateTransactionMutation,
+  useGetAccountsQuery,
+  useGetBudgetsQuery,
+  useGetCardsQuery,
+  useGetCategoriesQuery,
+  type TransactionInput,
+} from '../../../store/api';
 import type { NewOperationFlowType, RecurrenceOption } from '../types/movimientos.types';
-
-const DEFAULT_TX_DATE = `${TODAY.getFullYear()}-${String(TODAY.getMonth() + 1).padStart(2, '0')}-${String(TODAY.getDate()).padStart(2, '0')}`;
-
-function findMatchingDebitCard(debitCards: BankCard[], cuentaParam: string | null): BankCard | undefined {
-  if (!cuentaParam) return debitCards[0];
-  const normalized = cuentaParam.toLowerCase();
-  return (
-    debitCards.find(
-      (c) =>
-        c.alias.toLowerCase() === normalized ||
-        c.bank.toLowerCase() === normalized ||
-        c.id === cuentaParam ||
-        c.alias.toLowerCase().includes(normalized) ||
-        normalized.includes(c.alias.toLowerCase()),
-    ) ?? debitCards[0]
-  );
-}
 
 function isValidCalendarDate(iso: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
@@ -31,210 +23,181 @@ function isValidCalendarDate(iso: string): boolean {
   return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
 }
 
-/** Hook de estado, validaciones operativas y despacho Redux para registrar ingresos o gastos. */
+function matchDebitAccount(accounts: Account[], cuentaParam: string | null): Account | undefined {
+  if (!cuentaParam) return accounts[0];
+  const wanted = cuentaParam.toLowerCase();
+  return accounts.find((a) => a.id === cuentaParam || a.name.toLowerCase().includes(wanted)) ?? accounts[0];
+}
+
+const appliesTo = (type: 'income' | 'expense') => (c: Category) =>
+  c.isActive && (c.appliesTo === type || c.appliesTo === 'both');
+
+/** Registrar un ingreso o gasto: categorías, cuentas y tarjetas del API; guarda con POST. */
 export function useNuevaOperacion() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const dispatch = useAppDispatch();
 
-  const cards = useAppSelector((state) => state.finance.cards);
-  const liquidAccounts = useAppSelector((state) => state.finance.liquidAccounts);
-  const budgets = useAppSelector(selectBudgets);
-
-  const debitCards = useMemo(() => cards.filter((c) => c.kind === 'Débito'), [cards]);
+  const categoriesQuery = useGetCategoriesQuery();
+  const accountsQuery = useGetAccountsQuery();
+  const cardsQuery = useGetCardsQuery();
+  const [createTransaction, { isLoading: isSavingOne }] = useCreateTransactionMutation();
+  const [createRecurring, { isLoading: isSavingRecurring }] = useCreateRecurringTransactionMutation();
 
   const [type, setType] = useState<NewOperationFlowType>(() =>
     searchParams.get('tipo') === 'ingreso' ? 'ingreso' : 'gasto',
   );
   const [cents, setCents] = useState(0);
   const [concept, setConcept] = useState('');
-  const [date, setDate] = useState(DEFAULT_TX_DATE);
-
-  const [incomeSource, setIncomeSource] = useState('Nómina');
-  const [depositMethod, setDepositMethod] = useState<'efectivo' | 'debito'>('debito');
-  const [debitCardId, setDebitCardId] = useState<string>(
-    () => findMatchingDebitCard(debitCards, searchParams.get('cuenta'))?.id ?? debitCards[0]?.id ?? '',
+  const [date, setDate] = useState(todayIso);
+  const [incomeCategoryId, setIncomeCategoryId] = useState<number | null>(null);
+  const [expenseCategoryId, setExpenseCategoryId] = useState<number | null>(null);
+  const [depositMethod, setDepositMethod] = useState<'efectivo' | 'debito'>(() =>
+    searchParams.get('cuenta') ? 'debito' : 'efectivo',
   );
-
-  const [category, setCategory] = useState<string>('Comida');
-  const [payment, setPayment] = useState<'Efectivo' | 'Tarjeta'>('Tarjeta');
-  const [cardId, setCardId] = useState<string>(() => cards[0]?.id ?? '');
+  const [debitAccountId, setDebitAccountId] = useState<string | null>(null);
+  const [payment, setPayment] = useState<'Efectivo' | 'Tarjeta'>('Efectivo');
+  const [cardId, setCardId] = useState<string | null>(null);
   const [recurrence, setRecurrence] = useState<RecurrenceOption>('Puntual');
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const queryKey = `${searchParams.get('tipo') ?? ''}|${searchParams.get('cuenta') ?? ''}`;
-  const [prevQueryKey, setPrevQueryKey] = useState(queryKey);
+  const categories = useMemo(() => categoriesQuery.data ?? [], [categoriesQuery.data]);
+  const incomeCategories = useMemo(() => categories.filter(appliesTo('income')), [categories]);
+  const expenseCategories = useMemo(() => categories.filter(appliesTo('expense')), [categories]);
+  const accounts = useMemo(() => (accountsQuery.data ?? []).filter((a) => a.isActive), [accountsQuery.data]);
+  const cashAccount = accounts.find((a) => a.type === 'cash');
+  const debitAccounts = useMemo(() => accounts.filter((a) => a.type === 'debit'), [accounts]);
+  const cards: ApiCard[] = useMemo(() => (cardsQuery.data ?? []).filter((c) => c.isActive), [cardsQuery.data]);
 
-  if (queryKey !== prevQueryKey) {
-    setPrevQueryKey(queryKey);
-    const tipoParam = searchParams.get('tipo');
-    const cuentaParam = searchParams.get('cuenta');
+  // Selecciones por defecto (la primera opción) mientras el usuario no elija otra.
+  const incomeCategory = incomeCategories.find((c) => c.id === incomeCategoryId) ?? incomeCategories[0];
+  const expenseCategory = expenseCategories.find((c) => c.id === expenseCategoryId) ?? expenseCategories[0];
+  const debitAccount =
+    debitAccounts.find((a) => a.id === debitAccountId) ?? matchDebitAccount(debitAccounts, searchParams.get('cuenta'));
+  const selectedCard = cards.find((c) => c.id === cardId) ?? cards[0];
 
-    if (tipoParam === 'ingreso' || tipoParam === 'gasto') {
-      setType(tipoParam);
-    }
-    if (tipoParam === 'ingreso' || cuentaParam) {
-      setDepositMethod('debito');
-    }
-    if (cuentaParam) {
-      const match = findMatchingDebitCard(debitCards, cuentaParam);
-      if (match) setDebitCardId(match.id);
-    }
-  }
+  const budgetsQuery = useGetBudgetsQuery(isValidCalendarDate(date) ? date.slice(0, 7) : undefined, {
+    skip: type !== 'gasto',
+  });
+  const selectedBudget = useMemo(() => {
+    const budget = budgetsQuery.data?.find((b) => b.isActive && b.category.id === expenseCategory?.id);
+    return budget ? apiBudgetToBudget(budget) : undefined;
+  }, [budgetsQuery.data, expenseCategory]);
 
   const amount = cents / 100;
+  const isSaving = isSavingOne || isSavingRecurring;
+  const isLoading = categoriesQuery.isLoading || accountsQuery.isLoading || cardsQuery.isLoading;
+  const loadError = categoriesQuery.error ?? accountsQuery.error ?? cardsQuery.error;
 
-  const selectedBudget = useMemo(
-    () => budgets.find((b) => b.category === category),
-    [budgets, category],
-  );
-
-  const fondosEfectivo = liquidAccounts.find((a) => a.id === 'cash')?.amount ?? 0;
-  const fondosDebito = liquidAccounts.find((a) => a.id === 'debit')?.amount ?? 0;
-
-  const selectedCard = useMemo(
-    () => cards.find((c) => c.id === cardId) ?? cards[0],
-    [cards, cardId],
-  );
-
-  const isSelectedCardCredit = selectedCard
-    ? selectedCard.kind === 'Crédito' || selectedCard.tipo === 'Crédito'
-    : false;
-
-  const maxDisponible = useMemo(() => {
-    if (payment === 'Efectivo') return Math.max(0, fondosEfectivo);
-    if (!selectedCard) return 0;
-    const isCredit = selectedCard.kind === 'Crédito' || selectedCard.tipo === 'Crédito';
-    if (isCredit) {
-      return Math.max(0, (selectedCard.limit ?? 0) - (selectedCard.used ?? 0));
-    }
-    return Math.max(0, selectedCard.balance ?? fondosDebito);
-  }, [payment, fondosEfectivo, fondosDebito, selectedCard]);
+  const clearErrors = () => {
+    setError(null);
+    setFieldErrors({});
+  };
 
   const handleTypeChange = (nextType: NewOperationFlowType) => {
     setType(nextType);
-    setError(null);
+    clearErrors();
   };
 
   const onAmountChange = (raw: string) => {
     const digits = raw.replace(/\D/g, '').slice(0, 10);
     setCents(digits ? parseInt(digits, 10) : 0);
-    setError(null);
+    clearErrors();
   };
 
   const handleConceptChange = (value: string) => {
     setConcept(value);
-    setError(null);
+    clearErrors();
   };
 
   const handleDateChange = (value: string) => {
     setDate(value);
-    setError(null);
+    clearErrors();
   };
 
   const handlePaymentChange = (nextPayment: 'Efectivo' | 'Tarjeta') => {
     setPayment(nextPayment);
-    setError(null);
+    clearErrors();
   };
 
   const handleCardIdChange = (nextCardId: string) => {
     setCardId(nextCardId);
-    setError(null);
+    clearErrors();
   };
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-
-    if (amount <= 0) {
-      setError('Ingresa un monto mayor a cero.');
-      return;
-    }
-
-    if (!isValidCalendarDate(date)) {
-      setError('Selecciona una fecha válida.');
-      return;
-    }
-
+  /** Arma el body del POST, o regresa el error a mostrar. */
+  const buildInput = (): TransactionInput | string => {
+    if (amount <= 0) return 'Ingresa un monto mayor a cero.';
+    if (!isValidCalendarDate(date)) return 'Selecciona una fecha válida.';
     const trimmedConcept = concept.trim();
-    if (trimmedConcept.length > 120) {
-      setError('El concepto no puede exceder 120 caracteres.');
-      return;
-    }
+    if (trimmedConcept.length > 120) return 'El concepto no puede exceder 120 caracteres.';
 
     if (type === 'ingreso') {
-      if (!trimmedConcept) {
-        setError('El concepto es obligatorio para registrar un ingreso.');
-        return;
+      if (!trimmedConcept) return 'El concepto es obligatorio para registrar un ingreso.';
+      if (!incomeCategory) return 'Selecciona la fuente del ingreso.';
+      const account = depositMethod === 'efectivo' ? cashAccount : debitAccount;
+      if (!account) {
+        return depositMethod === 'efectivo'
+          ? 'No encontramos tu cuenta de efectivo.'
+          : 'No tienes una cuenta de débito para recibir el ingreso.';
       }
-
-      const selectedDebitCard = debitCards.find((c) => c.id === debitCardId) ?? debitCards[0];
-      if (depositMethod === 'debito' && !selectedDebitCard) {
-        setError('No hay una cuenta de débito disponible para recibir el ingreso.');
-        return;
-      }
-
-      const cuentaName =
-        depositMethod === 'efectivo'
-          ? 'Efectivo'
-          : `${selectedDebitCard.bank} · ${selectedDebitCard.alias} ••${selectedDebitCard.last4}`;
-
-      dispatch(
-        addTransaction({
-          date,
-          concept: trimmedConcept,
-          category: incomeSource,
-          type: 'ingreso',
-          method: depositMethod === 'efectivo' ? 'Efectivo' : 'Débito',
-          amount: Math.abs(amount),
-          recurring: recurrence !== 'Puntual',
-          cuenta: cuentaName,
-        }),
-      );
-
-      navigate('/movimientos');
-      return;
-    }
-
-    if (!category) {
-      setError('Selecciona una categoría para el gasto.');
-      return;
-    }
-
-    if (payment === 'Tarjeta' && !selectedCard) {
-      setError('Selecciona una tarjeta o cuenta válida.');
-      return;
-    }
-
-    if (Math.round(amount * 100) > Math.round(maxDisponible * 100)) {
-      setError(
-        `El monto excede el saldo disponible (${formatCurrencyMXN(maxDisponible)}).`,
-      );
-      return;
-    }
-
-    let method: PaymentMethod = 'Efectivo';
-    let cuentaName = 'Efectivo';
-
-    if (payment === 'Tarjeta' && selectedCard) {
-      method = selectedCard.kind;
-      cuentaName = `${selectedCard.bank} · ${selectedCard.alias} ••${selectedCard.last4}`;
-    }
-
-    dispatch(
-      addTransaction({
+      return {
+        type: 'income',
+        subtype: recurrence === 'Puntual' ? 'variable' : 'recurring',
+        categoryId: incomeCategory.id,
+        amount,
         date,
-        concept: trimmedConcept || category,
-        category,
-        type: 'gasto',
-        method,
-        amount: Math.abs(amount),
-        recurring: recurrence !== 'Puntual',
-        cuenta: cuentaName,
-      }),
-    );
+        concept: trimmedConcept,
+        paymentMethod: depositMethod === 'efectivo' ? 'cash' : 'transfer',
+        accountId: account.id,
+        cardId: null,
+      };
+    }
 
-    navigate('/movimientos');
+    if (!expenseCategory) return 'Selecciona una categoría para el gasto.';
+    if (payment === 'Tarjeta' && !selectedCard) return 'Selecciona una tarjeta.';
+    if (payment === 'Efectivo' && !cashAccount) return 'No encontramos tu cuenta de efectivo.';
+    return {
+      type: 'expense',
+      subtype: recurrence === 'Puntual' ? 'variable' : 'fixed',
+      categoryId: expenseCategory.id,
+      amount,
+      date,
+      // En gastos el concepto es opcional para el usuario: se manda el nombre de la categoría.
+      concept: trimmedConcept || expenseCategory.name,
+      paymentMethod: payment === 'Tarjeta' ? 'card' : 'cash',
+      cardId: payment === 'Tarjeta' ? selectedCard!.id : null,
+      accountId: payment === 'Tarjeta' ? null : cashAccount!.id,
+    };
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    clearErrors();
+    const input = buildInput();
+    if (typeof input === 'string') {
+      setError(input);
+      return;
+    }
+    try {
+      if (recurrence === 'Puntual') {
+        await createTransaction(input).unwrap();
+      } else {
+        const { date: startDate, ...rest } = input;
+        const monthly = recurrence === 'Mensual';
+        await createRecurring({
+          ...rest,
+          frequency: monthly ? 'monthly' : 'semimonthly',
+          dayOfMonth: monthly ? Number(startDate.slice(8, 10)) : null,
+          startDate,
+          endDate: null,
+        }).unwrap();
+      }
+      navigate('/movimientos');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'No pudimos registrar el movimiento.'));
+      setFieldErrors(apiFieldErrors(err));
+    }
   };
 
   return {
@@ -243,24 +206,35 @@ export function useNuevaOperacion() {
     amount,
     concept,
     date,
-    incomeSource,
+    incomeCategories,
+    expenseCategories,
+    incomeCategoryId: incomeCategory?.id ?? null,
+    expenseCategoryId: expenseCategory?.id ?? null,
     depositMethod,
-    debitCardId,
-    debitCards,
-    category,
+    debitAccountId: debitAccount?.id ?? '',
+    debitAccounts,
+    cashBalance: cashAccount?.balance ?? 0,
     payment,
-    cardId,
+    cardId: selectedCard?.id ?? '',
     cards,
+    isSelectedCardCredit: selectedCard?.type === 'credit',
     recurrence,
     selectedBudget,
-    fondosEfectivo,
-    isSelectedCardCredit,
     error,
+    fieldErrors,
+    isSaving,
+    isLoading,
+    loadError: loadError ? apiErrorMessage(loadError, 'No pudimos cargar tus categorías y cuentas.') : null,
+    retry: () => {
+      void categoriesQuery.refetch();
+      void accountsQuery.refetch();
+      void cardsQuery.refetch();
+    },
     navigate,
-    setIncomeSource,
+    setIncomeCategoryId,
+    setExpenseCategoryId,
     setDepositMethod,
-    setDebitCardId,
-    setCategory,
+    setDebitAccountId,
     setRecurrence,
     handleTypeChange,
     onAmountChange,
