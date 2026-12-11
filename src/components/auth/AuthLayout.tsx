@@ -2,13 +2,15 @@ import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import MincomePiggyLogo from './MincomePiggyLogo';
+import DownloadAppLink from '../common/DownloadAppLink';
 
 interface AuthLayoutProps {
   title: string;
   subtitle: string;
-  switchPrompt: string;
-  switchLinkLabel: string;
-  switchTo: string;
+  /** Liga a la otra pantalla ("¿No tienes una cuenta? Regístrate"); opcional. */
+  switchPrompt?: string;
+  switchLinkLabel?: string;
+  switchTo?: string;
   children: ReactNode;
 }
 
@@ -18,7 +20,7 @@ const FOOTER_LINKS = [
   { href: '#seguridad', label: 'Seguridad' },
 ] as const;
 
-/** Contenedor visual compartido para las pantallas de autenticación (Login y Registro). */
+/** Contenedor visual compartido para las pantallas de autenticación (Login, Registro, código y términos). */
 export default function AuthLayout({
   title,
   subtitle,
@@ -51,23 +53,27 @@ export default function AuthLayout({
           {children}
 
           {/* Navegación entre Login y Registro */}
-          <div className="mt-4 text-center text-xs text-[#778089]">
-            <span>
-              {switchPrompt}{' '}
-              <Link
-                to={switchTo}
-                className="font-semibold text-[#202B33] underline hover:text-slate-600 transition-colors cursor-pointer"
-              >
-                {switchLinkLabel}
-              </Link>
-            </span>
-          </div>
+          {switchTo && (
+            <div className="mt-4 text-center text-xs text-[#778089]">
+              <span>
+                {switchPrompt}{' '}
+                <Link
+                  to={switchTo}
+                  className="font-semibold text-[#202B33] underline hover:text-slate-600 transition-colors cursor-pointer"
+                >
+                  {switchLinkLabel}
+                </Link>
+              </span>
+            </div>
+          )}
 
           {/* Sello de Seguridad */}
           <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-xs text-[#778089]">
             <ShieldCheck className="w-3.5 h-3.5 text-slate-400 stroke-[1.75]" />
             <span>Tus datos financieros están protegidos</span>
           </div>
+
+          <DownloadAppLink variant="auth" />
         </div>
       </div>
 

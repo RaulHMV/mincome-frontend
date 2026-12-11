@@ -16,6 +16,8 @@ interface AuthInputProps {
   disabled?: boolean;
   error?: string;
   rightSlot?: ReactNode;
+  inputMode?: 'text' | 'numeric' | 'email';
+  maxLength?: number;
 }
 
 /** Campo de entrada estilizado compartido por los formularios de autenticación. */
@@ -33,6 +35,8 @@ export default function AuthInput({
   disabled = false,
   error,
   rightSlot,
+  inputMode,
+  maxLength,
 }: AuthInputProps) {
   const paddingClasses = rightSlot ? 'pl-3.5 pr-10' : 'px-3.5';
   const borderClasses = error
@@ -60,6 +64,8 @@ export default function AuthInput({
       onBlur={onBlur}
       placeholder={placeholder}
       autoComplete={autoComplete}
+      inputMode={inputMode}
+      maxLength={maxLength}
       aria-invalid={error ? true : undefined}
       className={`w-full h-11 ${paddingClasses} rounded-xl border ${borderClasses} bg-white text-sm text-[#202B33] placeholder:text-slate-400 outline-none focus:ring-1 transition-all disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed [&::-ms-reveal]:hidden [&::-ms-clear]:hidden`}
     />

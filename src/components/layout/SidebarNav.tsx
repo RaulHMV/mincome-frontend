@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import DownloadAppLink from '../common/DownloadAppLink';
 import {
   LayoutGrid,
   ArrowLeftRight,
@@ -12,7 +13,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { logout as logoutAction, selectCurrentUser } from '../../store/slices/authSlice';
+import { selectCurrentUser, signOutUser } from '../../store/slices/authSlice';
 
 export const navItems = [
   { to: '/', label: 'Dashboard', short: 'Inicio', icon: LayoutGrid },
@@ -32,7 +33,7 @@ export default function SidebarNav() {
 
   const logout = () => {
     setMenuOpen(false);
-    dispatch(logoutAction());
+    void dispatch(signOutUser());
     navigate('/login');
   };
 
@@ -83,6 +84,10 @@ export default function SidebarNav() {
             </NavLink>
           ))}
         </nav>
+
+        <div className="pb-2">
+          <DownloadAppLink variant="sidebar" />
+        </div>
 
         {/* Perfil en la parte inferior con avatar SVG genérico */}
         <div className="relative pt-3 border-t border-[#EBE7E0]">
