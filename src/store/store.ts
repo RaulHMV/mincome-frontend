@@ -3,14 +3,20 @@ import { api } from './api';
 import authReducer from './slices/authSlice';
 import calendarReducer from './slices/calendarSlice';
 
-export const store = configureStore({
-  reducer: {
-    auth: authReducer,
-    calendar: calendarReducer,
-    [api.reducerPath]: api.reducer,
-  },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(api.middleware),
-});
+/** Crea el store; las pruebas usan uno nuevo cada vez para no compartir estado. */
+export function makeStore() {
+  return configureStore({
+    reducer: {
+      auth: authReducer,
+      calendar: calendarReducer,
+      [api.reducerPath]: api.reducer,
+    },
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(api.middleware),
+  });
+}
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export const store = makeStore();
+
+export type AppStore = ReturnType<typeof makeStore>;
+export type RootState = ReturnType<AppStore['getState']>;
+export type AppDispatch = AppStore['dispatch'];

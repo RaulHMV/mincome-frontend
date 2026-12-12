@@ -13,6 +13,7 @@ import {
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { clearAuthNotice, selectAuthNotice, signInWithPassword } from '../../../store/slices/authSlice';
 import type { LoginFormErrors, LoginFormValues, LoginRecoveryState } from '../types/login.types';
+import { useLoginMfa } from './useLoginMfa';
 
 const INITIAL_LOGIN_VALUES: LoginFormValues = {
   email: '',
@@ -63,6 +64,14 @@ export function useLoginForm() {
   const [isRecoverySubmitting, setIsRecoverySubmitting] = useState(false);
   const resendCooldown = useCooldown();
   const [submitFocusTick, setSubmitFocusTick] = useState(0);
+
+  // Si el reto del código vence o se cancela, se regresa al formulario sin la contraseña.
+  const { mfa, openMfa } = useLoginMfa({
+    onBackToLogin: (error) => {
+      setValues((prev) => ({ ...prev, password: '' }));
+      setFormError(error);
+    },
+  });
 
   useEffect(() => {
     if (submitFocusTick === 0) return;
@@ -180,6 +189,8 @@ export function useLoginForm() {
     const email = result.data.email;
     if (outcome.payload === 'confirmSignUp') {
       navigate(`/confirm-account?email=${encodeURIComponent(email)}`, { state: { fromLogin: true } });
+    } else if (outcome.payload === 'mfaTotp') {
+      openMfa();
     } else if (outcome.payload === 'resetPassword') {
       openRecovery(email);
       setRecoveryNotice('Necesitas crear una contraseña nueva. Te mandaremos un código a tu correo.');
@@ -327,6 +338,7 @@ export function useLoginForm() {
     isSubmitting,
     lockRemainingSeconds,
     recovery,
+    mfa,
     updateField,
     validateField,
     handleSubmit: (e: FormEvent<HTMLFormElement>) => void handleSubmit(e),

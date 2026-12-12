@@ -12,18 +12,21 @@ export default function Login() {
     isSubmitting,
     lockRemainingSeconds,
     recovery,
+    mfa,
     updateField,
     validateField,
     handleSubmit,
   } = useLoginForm();
 
+  const inMfa = mfa.step !== 'closed';
+
   return (
     <AuthLayout
-      title="Bienvenido de nuevo"
-      subtitle="Inicia sesión para gestionar tus finanzas"
-      switchPrompt="¿No tienes una cuenta?"
-      switchLinkLabel="Regístrate"
-      switchTo="/register"
+      title={inMfa ? 'Verificación en dos pasos' : 'Bienvenido de nuevo'}
+      subtitle={inMfa ? 'Un paso más para proteger tu cuenta' : 'Inicia sesión para gestionar tus finanzas'}
+      switchPrompt={inMfa ? undefined : '¿No tienes una cuenta?'}
+      switchLinkLabel={inMfa ? undefined : 'Regístrate'}
+      switchTo={inMfa ? undefined : '/register'}
     >
       <LoginForm
         values={values}
@@ -34,6 +37,7 @@ export default function Login() {
         isSubmitting={isSubmitting}
         lockRemainingSeconds={lockRemainingSeconds}
         recovery={recovery}
+        mfa={mfa}
         onFieldChange={updateField}
         onFieldBlur={validateField}
         onSubmit={handleSubmit}

@@ -30,6 +30,22 @@ export interface LoginRecoveryState {
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
 }
 
+/** El login con verificación en dos pasos: `code` pide el código; `remember`, si recordar el dispositivo. */
+export type LoginMfaStep = 'closed' | 'code' | 'remember';
+
+export interface LoginMfaState {
+  step: LoginMfaStep;
+  code: string;
+  codeError?: string;
+  formError?: string;
+  isSubmitting: boolean;
+  onCodeChange: (value: string) => void;
+  onSubmitCode: (e: FormEvent<HTMLFormElement>) => void;
+  onRemember: () => void;
+  onSkipRemember: () => void;
+  onCancel: () => void;
+}
+
 export interface LoginFormProps {
   values: LoginFormValues;
   errors?: LoginFormErrors;
@@ -39,6 +55,7 @@ export interface LoginFormProps {
   isSubmitting?: boolean;
   lockRemainingSeconds?: number;
   recovery: LoginRecoveryState;
+  mfa: LoginMfaState;
   onFieldChange: <K extends keyof LoginFormValues>(
     field: K,
     value: LoginFormValues[K],

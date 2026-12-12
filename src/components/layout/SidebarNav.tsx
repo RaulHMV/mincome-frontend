@@ -11,6 +11,7 @@ import {
   User,
   ChevronsUpDown,
   LogOut,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectCurrentUser, signOutUser } from '../../store/slices/authSlice';
@@ -100,6 +101,17 @@ export default function SidebarNav() {
                 className="fixed inset-0 z-40 cursor-default"
               />
               <div className="absolute inset-x-0 bottom-full z-50 mb-2 rounded-2xl border border-[#EBE7E0] bg-[#FAF9F6] p-1.5 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    navigate('/perfil');
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-[#202B33] transition hover:bg-[#E8EBED]/70 cursor-pointer"
+                >
+                  <ShieldCheck className="h-4 w-4 stroke-[1.5]" />
+                  Perfil y seguridad
+                </button>
                 <button
                   type="button"
                   onClick={logout}

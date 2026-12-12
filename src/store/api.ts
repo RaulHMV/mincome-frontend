@@ -209,7 +209,7 @@ export interface BudgetChange {
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['Finance', 'Categories'],
+  tagTypes: ['Finance', 'Categories', 'Mfa', 'Devices'],
   endpoints: (build) => ({
     getDashboard: build.query<Dashboard, string | void>({
       query: (month) => ({ url: '/dashboard', params: { month: month ?? undefined } }),

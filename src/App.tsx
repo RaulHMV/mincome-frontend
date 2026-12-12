@@ -12,6 +12,7 @@ import Historial from './pages/Historial/Historial';
 import Login from './pages/Login/Login';
 import Movimientos from './pages/Movimientos/Movimientos';
 import NuevaOperacion from './pages/Movimientos/NuevaOperacion';
+import Profile from './pages/Profile/Profile';
 import Register from './pages/Register/Register';
 import Tarjetas from './pages/Tarjetas/Tarjetas';
 import { TERMS_VERSION } from './lib/auth/terms';
@@ -71,6 +72,7 @@ export default function App() {
           <Route path="tarjetas" element={<Tarjetas />} />
           <Route path="calendario" element={<Calendario />} />
           <Route path="historial" element={<Historial />} />
+          <Route path="perfil" element={<Profile />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
