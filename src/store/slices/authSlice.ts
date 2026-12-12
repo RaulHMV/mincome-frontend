@@ -2,7 +2,8 @@ import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit'
 import { autoSignIn, signIn, signOut } from 'aws-amplify/auth';
 import { z } from 'zod';
 import { ApiError, apiRequest } from '../../lib/api-client';
-import { authErrorMessage, authErrorName } from '../../lib/auth/auth-errors';
+import { authErrorMessage, authErrorName, isExpiredSignInSession } from '../../lib/auth/auth-errors';
+import { answerTotpChallenge, rememberThisDevice } from '../../lib/auth/mfa';
 import { getIdToken } from '../../lib/auth/session';
 import { TERMS_VERSION } from '../../lib/auth/terms';
 import { api } from '../api';
@@ -98,8 +99,8 @@ export const restoreSession = createAsyncThunk<string | null>('auth/restoreSessi
   return loadProfile.rejected.match(result) ? (result.payload ?? PROFILE_ERROR) : null;
 });
 
-/** Qué sigue después de mandar correo y contraseña. */
-export type SignInOutcome = 'done' | 'confirmSignUp' | 'resetPassword';
+/** Qué sigue después de mandar correo y contraseña. `mfaTotp`: falta el código de la app. */
+export type SignInOutcome = 'done' | 'confirmSignUp' | 'resetPassword' | 'mfaTotp';
 
 export const signInWithPassword = createAsyncThunk<
   SignInOutcome,
@@ -124,6 +125,9 @@ export const signInWithPassword = createAsyncThunk<
         return 'confirmSignUp';
       case 'RESET_PASSWORD':
         return 'resetPassword';
+      case 'CONFIRM_SIGN_IN_WITH_TOTP_CODE':
+        // Cognito ya validó la contraseña; el perfil se carga después del código.
+        return 'mfaTotp';
       default:
         await signOut().catch(() => undefined);
         return rejectWithValue('Tu cuenta necesita un paso que la app todavía no soporta. Escríbele al equipo.');
@@ -139,6 +143,43 @@ export const signInWithPassword = createAsyncThunk<
   }
   return 'done';
 });
+
+/** Por qué falló el código de la app: `expired` = hay que volver a escribir la contraseña. */
+export interface MfaCodeRejection {
+  message: string;
+  expired: boolean;
+}
+
+/** El segundo paso del login con verificación en dos pasos: el código de la app. */
+export const confirmMfaCode = createAsyncThunk<void, string, { rejectValue: MfaCodeRejection }>(
+  'auth/confirmMfaCode',
+  async (code, { rejectWithValue }) => {
+    try {
+      if ((await answerTotpChallenge(code)) !== 'done') {
+        return rejectWithValue({ message: 'Tu cuenta necesita un paso que la app todavía no soporta.', expired: true });
+      }
+    } catch (error) {
+      return rejectWithValue({ message: authErrorMessage(error), expired: isExpiredSignInSession(error) });
+    }
+  },
+);
+
+/**
+ * Termina un login con verificación en dos pasos: si el usuario quiso, recuerda el dispositivo
+ * (para no pedirle el código aquí otra vez) y carga su perfil.
+ */
+export const finishMfaSignIn = createAsyncThunk<void, { remember: boolean }, { rejectValue: string }>(
+  'auth/finishMfaSignIn',
+  async ({ remember }, { dispatch, rejectWithValue }) => {
+    // Si no se pudo recordar, la sesión sigue: solo se le volverá a pedir el código.
+    if (remember) await rememberThisDevice().catch(() => undefined);
+    const profile = await dispatch(loadProfile());
+    if (loadProfile.rejected.match(profile)) {
+      await signOut().catch(() => undefined);
+      return rejectWithValue(profile.payload ?? PROFILE_ERROR);
+    }
+  },
+);
 
 /** Termina el inicio de sesión automático después de confirmar el correo con el código. */
 export const completeAutoSignIn = createAsyncThunk<void, void, { rejectValue: string }>(
@@ -158,11 +199,18 @@ export const completeAutoSignIn = createAsyncThunk<void, void, { rejectValue: st
   },
 );
 
-/** Al cerrar sesión se borra lo que guardó RTK Query, para que el siguiente usuario no vea datos ajenos. */
-export const signOutUser = createAsyncThunk('auth/signOut', async (_, { dispatch }) => {
-  await signOut().catch(() => undefined);
-  dispatch(api.util.resetApiState());
-});
+/**
+ * Al cerrar sesión se borra lo que guardó RTK Query, para que el siguiente usuario no vea datos
+ * ajenos. Con `global`, Cognito invalida la sesión en todos los dispositivos (los tokens que ya
+ * se emitieron siguen sirviendo hasta que vencen, máximo una hora).
+ */
+export const signOutUser = createAsyncThunk<void, { global?: boolean } | void>(
+  'auth/signOut',
+  async (options, { dispatch }) => {
+    await signOut({ global: Boolean(options && options.global) }).catch(() => undefined);
+    dispatch(api.util.resetApiState());
+  },
+);
 
 /** La sesión ya no sirve (ni renovando el token): se cierra y se avisa en el login. */
 export const endSession = createAsyncThunk('auth/endSession', async (_message: string, { dispatch }) => {

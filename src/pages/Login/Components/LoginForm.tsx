@@ -3,6 +3,7 @@ import AuthPasswordInput from '../../../components/auth/AuthPasswordInput';
 import AuthNotice from '../../../components/auth/AuthNotice';
 import AuthSubmitButton from '../../../components/auth/AuthSubmitButton';
 import type { LoginFormProps } from '../types/login.types';
+import LoginMfaStep from './LoginMfaStep';
 
 /** Formulario de acceso con validación Zod, bloqueo temporal y panel de recuperación CU-06. */
 export default function LoginForm({
@@ -14,11 +15,14 @@ export default function LoginForm({
   isSubmitting = false,
   lockRemainingSeconds = 0,
   recovery,
+  mfa,
   onFieldChange,
   onFieldBlur,
   onSubmit,
 }: LoginFormProps) {
   const isLocked = lockRemainingSeconds > 0;
+
+  if (mfa.step !== 'closed') return <LoginMfaStep mfa={mfa} />;
 
   if (recovery.isOpen) {
     const isCodeStep = recovery.step === 'code';

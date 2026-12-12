@@ -13,6 +13,10 @@ const MESSAGES: Record<string, string> = {
   CodeDeliveryFailureException: 'No pudimos enviar el código a tu correo. Inténtalo de nuevo en un momento.',
   InvalidParameterException: 'Revisa los datos e inténtalo de nuevo.',
   NetworkError: 'No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.',
+  EnableSoftwareTokenMFAException: 'El código no es correcto. Revisa que la hora de tu teléfono esté bien y usa el código más reciente.',
+  SoftwareTokenMFANotFoundException: 'Primero escanea el código QR con tu app de autenticación.',
+  InvalidUserPoolConfigurationException: 'La verificación en dos pasos no está disponible en este momento.',
+  ResourceNotFoundException: 'Ese dispositivo ya no está registrado.',
 };
 
 /** El nombre del error de Cognito (`NotAuthorizedException`, …), si lo tiene. */
@@ -20,8 +24,20 @@ export function authErrorName(error: unknown): string | undefined {
   return error instanceof Error ? error.name : undefined;
 }
 
+/** Cognito expiró el reto del login (pasan ~3 minutos sin escribir el código). */
+export function isExpiredSignInSession(error: unknown): boolean {
+  return (
+    authErrorName(error) === 'NotAuthorizedException' &&
+    error instanceof Error &&
+    /session (is )?expired|invalid session/i.test(error.message)
+  );
+}
+
 export function authErrorMessage(error: unknown): string {
   const name = authErrorName(error);
+  if (isExpiredSignInSession(error)) {
+    return 'Pasó mucho tiempo. Vuelve a escribir tu correo y contraseña.';
+  }
   // Cognito usa NotAuthorizedException también para "ya confirmado" o "intentos excedidos".
   if (name === 'NotAuthorizedException' && error instanceof Error && /attempts exceeded/i.test(error.message)) {
     return MESSAGES.LimitExceededException;
