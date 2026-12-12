@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Bell, LogOut, User } from 'lucide-react';
+import { AlertTriangle, Bell, LogOut, ShieldCheck, User } from 'lucide-react';
 import { navItems } from './SidebarNav';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectCurrentUser, signOutUser } from '../../store/slices/authSlice';
@@ -24,6 +24,7 @@ export default function Header({ onOpenChat }: HeaderProps) {
   const current = navItems.find((n) => (n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)));
   const isDashboard = pathname === '/' || pathname === '/dashboard';
   const isNewMovement = pathname === '/movimientos/nuevo' || pathname === '/movimientos/nueva-operacion';
+  const isProfile = pathname === '/perfil';
 
   return (
     <header className="sticky top-0 z-20 h-20 sm:h-[84px] px-4 sm:px-8 bg-[#FAF9F6] border-b border-[#EBE7E0] flex items-center justify-between transition-all">
@@ -40,7 +41,13 @@ export default function Header({ onOpenChat }: HeaderProps) {
           <span className="hidden md:inline text-xs font-medium text-[#778089]">Mi espacio</span>
           <span className="hidden md:inline text-xs text-[#A0AAB2]">/</span>
           <span className="text-xs sm:text-sm font-semibold text-[#202B33] truncate">
-            {isDashboard ? 'Resumen general' : isNewMovement ? 'Nuevo movimiento' : current?.label ?? 'Dashboard'}
+            {isDashboard
+              ? 'Resumen general'
+              : isNewMovement
+                ? 'Nuevo movimiento'
+                : isProfile
+                  ? 'Perfil y seguridad'
+                  : current?.label ?? 'Dashboard'}
           </span>
         </div>
       </div>
@@ -137,6 +144,17 @@ export default function Header({ onOpenChat }: HeaderProps) {
                   <p className="text-xs font-semibold text-[#202B33] truncate">{user?.name ?? 'Usuario'}</p>
                   <p className="text-[11px] text-[#778089] truncate">Usuario activo</p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserMenuOpen(false);
+                    navigate('/perfil');
+                  }}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#202B33] transition hover:bg-[#E8EBED]/70 cursor-pointer"
+                >
+                  <ShieldCheck className="h-4 w-4 stroke-[1.5]" />
+                  <span>Perfil y seguridad</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {
