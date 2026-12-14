@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Info, Send, X } from 'lucide-react';
+import { Info, RotateCcw, Send, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { ChatMessage } from '../../types';
 import { cn } from '../../lib/utils';
 import { api } from '../../store/api';
@@ -14,12 +15,10 @@ interface AIChatDrawerProps {
   onClose: () => void;
 }
 
-const suggestions = STARTERS.slice(0, 3).map((s) => s.question);
-
-/** Cuando Piggy pregunta si registra algo, la respuesta va como un mensaje normal. */
-const CONFIRM_CHIPS = ['Sí, regístralo', 'No'];
+const suggestionKeys = STARTERS.slice(0, 3).map((s) => s.key);
 
 export default function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
+  const { t } = useTranslation('piggy');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
@@ -34,10 +33,22 @@ export default function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
   const isWelcome = messages.length === 0;
   const lastQuestion = messages.findLast((m) => m.role === 'user')?.text;
   const asksToRegister =
-    lastMessage?.role === 'assistant' && !lastMessage.isError && lastMessage.text.includes('¿Lo registro');
+    lastMessage?.role === 'assistant' &&
+    !lastMessage.isError &&
+    (lastMessage.text.includes('¿Lo registro') || /should i record|want me to record|shall i record/i.test(lastMessage.text));
+  const confirmChips = [t('drawer.confirmYes'), t('drawer.confirmNo')];
   const chips = asksToRegister
-    ? CONFIRM_CHIPS
-    : ((lastBlock && FOLLOW_UPS[lastBlock.type]) ?? suggestions).filter((q) => q !== lastQuestion);
+    ? confirmChips
+    : ((lastBlock && FOLLOW_UPS[lastBlock.type]) ?? suggestionKeys)
+        .map((key) => t(key))
+        .filter((q) => q !== lastQuestion);
+
+  const resetChat = () => {
+    if (typing) return;
+    conversationId.current = null;
+    setMessages([]);
+    setInput('');
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -80,7 +91,7 @@ export default function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
       // Piggy pudo registrar un gasto o ingreso: las pantallas vuelven a pedir movimientos y saldos.
       dispatch(api.util.invalidateTags(['Finance']));
     } catch (error) {
-      const text = error instanceof PiggyError ? error.message : 'Algo salió mal. Inténtalo de nuevo en un momento.';
+      const text = error instanceof PiggyError ? error.message : t('drawer.genericError');
       setMessages((m) => [...m, { id: `e${Date.now()}`, role: 'assistant', text, isError: true }]);
     } finally {
       setTyping(false);
@@ -114,7 +125,7 @@ export default function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Asistente Piggy"
+        aria-label={t('drawer.ariaLabel')}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         className={cn(
@@ -129,28 +140,40 @@ export default function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
               <img src="/piggy.png" alt="Piggy" className="w-full h-full object-contain" />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#202B33]">Asistente Piggy</p>
+              <p className="text-sm font-bold text-[#202B33]">{t('drawer.title')}</p>
               <p className="text-xs text-emerald-600 flex items-center gap-1.5 font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                En línea
+                {t('drawer.status')}
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar Asistente Piggy"
-            className="rounded-xl p-1.5 text-[#778089] hover:bg-slate-100 hover:text-[#202B33] transition cursor-pointer"
-          >
-            <X className="w-5 h-5 stroke-[1.5]" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={resetChat}
+              disabled={typing}
+              aria-label={t('drawer.refreshAriaLabel')}
+              title={t('drawer.refreshTitle')}
+              className="rounded-xl p-1.5 text-[#778089] hover:bg-slate-100 hover:text-[#202B33] transition cursor-pointer disabled:opacity-40"
+            >
+              <RotateCcw className="w-4 h-4 stroke-[1.75]" />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t('drawer.closeAriaLabel')}
+              className="rounded-xl p-1.5 text-[#778089] hover:bg-slate-100 hover:text-[#202B33] transition cursor-pointer"
+            >
+              <X className="w-5 h-5 stroke-[1.5]" />
+            </button>
+          </div>
         </div>
 
         {/* Historial de conversación */}
         <div
           ref={logRef}
           role="log"
-          aria-label="Conversación con Piggy"
+          aria-label={t('drawer.logAriaLabel')}
           tabIndex={0}
           className="flex-1 overflow-y-auto px-5 py-4 space-y-4 bg-[#FAF9F6]/60 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#DDE8E2]"
         >
@@ -218,16 +241,16 @@ export default function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
             <input
               ref={inputRef}
               type="text"
-              aria-label="Escribe tu pregunta a Piggy"
+              aria-label={t('drawer.inputAriaLabel')}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Escribe tu pregunta..."
+              placeholder={t('drawer.inputPlaceholder')}
               className="flex-1 h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-[#202B33] placeholder:text-slate-400 outline-none focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33] transition"
             />
             <button
               type="submit"
               disabled={!input.trim() || typing}
-              aria-label="Enviar mensaje"
+              aria-label={t('drawer.sendAriaLabel')}
               className="h-10 w-10 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white flex items-center justify-center shrink-0 transition cursor-pointer disabled:opacity-40"
             >
               <Send className="w-4 h-4 stroke-[1.75]" />
@@ -236,7 +259,7 @@ export default function AIChatDrawer({ isOpen, onClose }: AIChatDrawerProps) {
 
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#778089] pt-0.5">
             <Info className="w-3.5 h-3.5 shrink-0 text-slate-400 stroke-[1.75]" />
-            <span>El chatbot es una IA y puede equivocarse</span>
+            <span>{t('drawer.disclaimer')}</span>
           </div>
         </div>
       </aside>

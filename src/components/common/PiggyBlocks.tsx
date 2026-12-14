@@ -1,29 +1,34 @@
 import { useState, type ReactNode } from 'react';
 import { AlertCircle, AlertTriangle, ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { getLocale } from '../../i18n';
 import { cn, formatMXN } from '../../lib/utils';
 import type { AlertLevel, PiggyBlock } from './piggyBlockTypes';
 
-const SCREENS: Partial<Record<PiggyBlock['type'], [path: string, label: string]>> = {
-  movements: ['/movimientos', 'Ver en Movimientos'],
-  spendingByCategory: ['/historial', 'Ver en Historial'],
-  cards: ['/tarjetas', 'Ver Mis Tarjetas'],
-  pockets: ['/apartados', 'Ver Apartados'],
-  calendarEvents: ['/calendario', 'Ver Calendario'],
-  balanceProjection: ['/calendario', 'Abrir simulador'],
-  budgets: ['/', 'Ver Dashboard'],
+type Translate = ReturnType<typeof useTranslation<'piggy'>>['t'];
+
+const SCREEN_PATHS: Partial<Record<PiggyBlock['type'], string>> = {
+  movements: '/movimientos',
+  spendingByCategory: '/historial',
+  cards: '/tarjetas',
+  pockets: '/apartados',
+  calendarEvents: '/calendario',
+  balanceProjection: '/calendario',
+  budgets: '/',
 };
 
 const toDate = (iso: string) => new Date(`${iso.length === 7 ? `${iso}-01` : iso}T00:00:00`);
-const day = (iso: string) => toDate(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
-const month = (iso: string) => toDate(iso).toLocaleDateString('es-MX', { month: 'short' });
+const day = (iso: string) => toDate(iso).toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
+const month = (iso: string) => toDate(iso).toLocaleDateString(getLocale(), { month: 'short' });
 
 /** Pinta un bloque. Un `type` que el front todavía no conoce no muestra nada. */
 export default function PiggyBlockView({ block, onNavigate }: { block: PiggyBlock; onNavigate?: () => void }) {
-  const view = renderBlock(block);
+  const { t } = useTranslation('piggy');
+  const view = renderBlock(block, t);
   if (!view) return null;
-  const screen = SCREENS[block.type];
+  const screenPath = SCREEN_PATHS[block.type];
   return (
     <section className="w-full rounded-2xl border border-[#EBE7E0] bg-white p-3.5 shadow-2xs">
       <header className="mb-2.5 flex items-baseline justify-between gap-3">
@@ -31,31 +36,31 @@ export default function PiggyBlockView({ block, onNavigate }: { block: PiggyBloc
         {view.detail && <span className="text-[11px] text-[#64748B]">{view.detail}</span>}
       </header>
       {view.body}
-      {screen && (
+      {screenPath && (
         <Link
-          to={screen[0]}
+          to={screenPath}
           onClick={onNavigate}
           className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#315B50] hover:underline"
         >
-          {screen[1]} <ArrowRight className="h-3 w-3" />
+          {t(`blocks.screens.${block.type}`)} <ArrowRight className="h-3 w-3" />
         </Link>
       )}
     </section>
   );
 }
 
-function renderBlock(block: PiggyBlock): { title: string; detail?: string; body: ReactNode } | null {
+function renderBlock(block: PiggyBlock, t: Translate): { title: string; detail?: string; body: ReactNode } | null {
   switch (block.type) {
     case 'monthSummary': {
       const { monthIncome, monthExpense } = block.data.summary;
       return {
-        title: 'Tu mes',
-        detail: toDate(block.data.month).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }),
+        title: t('blocks.monthSummary.title'),
+        detail: toDate(block.data.month).toLocaleDateString(getLocale(), { month: 'long', year: 'numeric' }),
         body: (
           <div className="grid grid-cols-3 gap-2">
-            <Tile label="Ingresos" value={monthIncome} />
-            <Tile label="Gastos" value={monthExpense} />
-            <Tile label="Te queda" value={monthIncome - monthExpense} strong />
+            <Tile label={t('blocks.monthSummary.income')} value={monthIncome} />
+            <Tile label={t('blocks.monthSummary.expenses')} value={monthExpense} />
+            <Tile label={t('blocks.monthSummary.remaining')} value={monthIncome - monthExpense} strong />
           </div>
         ),
       };
@@ -65,17 +70,21 @@ function renderBlock(block: PiggyBlock): { title: string; detail?: string; body:
       const top = block.data.categories.slice(0, visible);
       const rest = block.data.categories.slice(visible);
       const rows = top.map((c) => ({
-        label: c.category?.name ?? 'Sin categoría',
+        label: c.category?.name ?? t('blocks.spendingByCategory.uncategorized'),
         amount: c.amount,
-        hint: `${c.percentage}% · ${c.movements} movimiento${c.movements === 1 ? '' : 's'}`,
+        hint: t('blocks.spendingByCategory.movement', { count: c.movements, percentage: c.percentage }),
       }));
       if (rest.length > 0) {
         const amount = rest.reduce((sum, c) => sum + c.amount, 0);
-        rows.push({ label: `Otras ${rest.length}`, amount, hint: rest.map((c) => c.category?.name).join(', ') });
+        rows.push({
+          label: t('blocks.spendingByCategory.others', { count: rest.length }),
+          amount,
+          hint: rest.map((c) => c.category?.name).join(', '),
+        });
       }
       const max = Math.max(...rows.map((r) => r.amount));
       return {
-        title: `Gastaste ${formatMXN(block.data.total)}`,
+        title: t('blocks.spendingByCategory.title', { total: formatMXN(block.data.total) }),
         detail: `${day(block.data.from)} – ${day(block.data.to)}`,
         body: (
           <ul className="space-y-2.5">
@@ -93,11 +102,15 @@ function renderBlock(block: PiggyBlock): { title: string; detail?: string; body:
     }
     case 'movements':
       return {
-        title: 'Movimientos',
-        detail: block.data.total > block.data.items.length ? `${block.data.items.length} de ${block.data.total}` : undefined,
+        title: t('blocks.movements.title'),
+        detail:
+          block.data.total > block.data.items.length
+            ? t('blocks.movements.detail', { shown: block.data.items.length, total: block.data.total })
+            : undefined,
         body: (
           <Table
-            headers={['Fecha', 'Concepto', 'Monto']}
+            headers={[t('blocks.movements.date'), t('blocks.movements.concept'), t('blocks.movements.amount')]}
+            firstColumnCompact
             rows={block.data.items.map((m) => ({
               key: m.id,
               cells: [
@@ -114,24 +127,28 @@ function renderBlock(block: PiggyBlock): { title: string; detail?: string; body:
       };
     case 'accounts':
       return {
-        title: 'Tus cuentas',
+        title: t('blocks.accounts.title'),
         body: (
           <Table
-            headers={['Cuenta', 'Saldo']}
+            headers={[t('blocks.accounts.account'), t('blocks.accounts.balance')]}
             rows={block.data.map((a) => ({ key: a.id, cells: [a.name, formatMXN(a.balance)] }))}
           />
         ),
       };
     case 'cards':
       return {
-        title: 'Tus tarjetas',
+        title: t('blocks.cards.title'),
         body: (
           <Table
-            headers={['Tarjeta', 'Fecha límite', 'Por pagar']}
+            headers={[t('blocks.cards.card'), t('blocks.cards.dueDate'), t('blocks.cards.amountDue')]}
             rows={block.data.map((c) => ({
               key: c.id,
               cells: [
-                <TwoLines key="tarjeta" top={c.alias} bottom={c.last4 ? `•••• ${c.last4}` : c.type === 'credit' ? 'Crédito' : 'Débito'} />,
+                <TwoLines
+                  key="tarjeta"
+                  top={c.alias}
+                  bottom={c.last4 ? `•••• ${c.last4}` : c.type === 'credit' ? t('blocks.cards.credit') : t('blocks.cards.debit')}
+                />,
                 c.nextDueDate ? day(c.nextDueDate) : '—',
                 c.paymentToAvoidInterest === null ? '—' : formatMXN(c.paymentToAvoidInterest),
               ],
@@ -141,15 +158,20 @@ function renderBlock(block: PiggyBlock): { title: string; detail?: string; body:
       };
     case 'calendarEvents':
       return {
-        title: 'En tu calendario',
+        title: t('blocks.calendarEvents.title'),
         body: (
           <Table
-            headers={['Fecha', 'Concepto', 'Monto']}
+            headers={[t('blocks.calendarEvents.date'), t('blocks.calendarEvents.concept'), t('blocks.calendarEvents.amount')]}
+            firstColumnCompact
             rows={block.data.map((e, i) => ({
               key: `${e.date}-${i}`,
               cells: [
                 day(e.date),
-                e.type === 'cutoff' ? `Corte ${e.title}` : e.source.type === 'card' ? `Pago ${e.title}` : e.title,
+                e.type === 'cutoff'
+                  ? t('blocks.calendarEvents.cutoff', { title: e.title })
+                  : e.source.type === 'card'
+                    ? t('blocks.calendarEvents.payment', { title: e.title })
+                    : e.title,
                 e.amount === null ? '—' : `${e.type === 'income' ? '+' : '−'}${formatMXN(e.amount)}`,
               ],
             }))}
@@ -158,12 +180,15 @@ function renderBlock(block: PiggyBlock): { title: string; detail?: string; body:
       };
     case 'budgets':
       return {
-        title: 'Tus presupuestos',
+        title: t('blocks.budgets.title'),
         body: (
           <ul className="space-y-3">
             {block.data.map((b) => (
               <li key={b.id}>
-                <Row label={b.category.name} value={`${formatMXN(b.spent)} de ${formatMXN(b.limit)}`} />
+                <Row
+                  label={b.category.name}
+                  value={t('blocks.budgets.of', { spent: formatMXN(b.spent), limit: formatMXN(b.limit) })}
+                />
                 <Progress percentage={b.percentage} level={b.alertLevel} />
                 <LevelLabel level={b.alertLevel} percentage={b.percentage} />
               </li>
@@ -173,14 +198,18 @@ function renderBlock(block: PiggyBlock): { title: string; detail?: string; body:
       };
     case 'pockets':
       return {
-        title: 'Tus apartados',
+        title: t('blocks.pockets.title'),
         body: (
           <ul className="space-y-3">
             {block.data.map((p) => (
               <li key={p.id}>
                 <Row
                   label={p.name}
-                  value={p.targetAmount === null ? formatMXN(p.balance) : `${formatMXN(p.balance)} de ${formatMXN(p.targetAmount)}`}
+                  value={
+                    p.targetAmount === null
+                      ? formatMXN(p.balance)
+                      : t('blocks.pockets.of', { balance: formatMXN(p.balance), target: formatMXN(p.targetAmount) })
+                  }
                 />
                 {p.progress !== null && <Progress percentage={p.progress} level="none" />}
               </li>
@@ -190,15 +219,17 @@ function renderBlock(block: PiggyBlock): { title: string; detail?: string; body:
       };
     case 'alerts':
       return {
-        title: 'Para poner atención',
+        title: t('blocks.alerts.title'),
         body: (
           <ul className="space-y-2">
             {block.data.map((a) => (
               <li key={a.id} className="flex items-start gap-2 text-xs text-[#202B33]">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-                {a.type === 'budget' && `${a.category.name}: llevas ${a.percentage}% de tu presupuesto`}
-                {a.type === 'cardPayment' && `Paga ${formatMXN(a.amount)} de ${a.card.alias} antes del ${day(a.dueDate)}`}
-                {a.type === 'pocketGoal' && `${a.pocket.name}: vas al ${a.progress}% y la meta es el ${day(a.targetDate)}`}
+                {a.type === 'budget' && t('blocks.alerts.budget', { category: a.category.name, percentage: a.percentage })}
+                {a.type === 'cardPayment' &&
+                  t('blocks.alerts.cardPayment', { amount: formatMXN(a.amount), card: a.card.alias, date: day(a.dueDate) })}
+                {a.type === 'pocketGoal' &&
+                  t('blocks.alerts.pocketGoal', { pocket: a.pocket.name, progress: a.progress, date: day(a.targetDate) })}
               </li>
             ))}
           </ul>
@@ -207,7 +238,7 @@ function renderBlock(block: PiggyBlock): { title: string; detail?: string; body:
     case 'netWorthHistory': {
       const last = block.data.at(-1);
       return {
-        title: 'Tu patrimonio',
+        title: t('blocks.netWorthHistory.title'),
         detail: last && formatMXN(last.netWorth),
         body: (
           <div className="h-36">
@@ -217,7 +248,7 @@ function renderBlock(block: PiggyBlock): { title: string; detail?: string; body:
                 <YAxis hide domain={[0, 'dataMax']} />
                 <Tooltip
                   cursor={{ stroke: '#CBD5E1' }}
-                  formatter={(value) => [formatMXN(Number(value)), 'Patrimonio']}
+                  formatter={(value) => [formatMXN(Number(value)), t('blocks.netWorthHistory.tooltip')]}
                   labelFormatter={(label) => month(String(label))}
                   contentStyle={{ fontSize: 11, borderRadius: 10, border: '1px solid #EBE7E0' }}
                   itemStyle={{ color: '#202B33' }}
@@ -232,22 +263,22 @@ function renderBlock(block: PiggyBlock): { title: string; detail?: string; body:
     case 'balanceProjection': {
       const p = block.data;
       const lines: [string, number][] = [
-        ['Saldo libre hoy', p.freeBalance],
-        ['Ingresos programados', p.incomeUntilDate],
-        ['Pagos programados', -p.paymentsUntilDate],
-        ['Dinero extra', p.extraIncome],
-        ['Compra', -p.extraExpense],
-        ['Ahorro', -p.savingsUntilDate],
+        [t('blocks.balanceProjection.freeBalanceToday'), p.freeBalance],
+        [t('blocks.balanceProjection.scheduledIncome'), p.incomeUntilDate],
+        [t('blocks.balanceProjection.scheduledPayments'), -p.paymentsUntilDate],
+        [t('blocks.balanceProjection.extraIncome'), p.extraIncome],
+        [t('blocks.balanceProjection.purchase'), -p.extraExpense],
+        [t('blocks.balanceProjection.savings'), -p.savingsUntilDate],
       ];
       return {
-        title: `Al ${day(p.date)}`,
-        detail: 'Estimación',
+        title: t('blocks.balanceProjection.title', { date: day(p.date) }),
+        detail: t('blocks.balanceProjection.detail'),
         body: (
           <>
             <p className={cn('text-2xl font-bold tabular-nums', p.projectedFreeBalance < 0 ? 'text-rose-700' : 'text-[#202B33]')}>
               {formatMXN(p.projectedFreeBalance)}
             </p>
-            <p className="mb-2.5 text-[11px] text-[#64748B]">libre para gastar</p>
+            <p className="mb-2.5 text-[11px] text-[#64748B]">{t('blocks.balanceProjection.freeToSpend')}</p>
             <div className="space-y-1 border-t border-slate-100 pt-2">
               {lines.filter(([, amount]) => amount !== 0).map(([label, amount]) => (
                 <Row key={label} label={label} value={formatMXN(amount)} light />
@@ -300,19 +331,29 @@ function Progress({ percentage, level }: { percentage: number; level: AlertLevel
 }
 
 function LevelLabel({ level, percentage }: { level: AlertLevel; percentage: number }) {
+  const { t } = useTranslation('piggy');
   if (level === 'none') return null;
   const exceeded = level === 'exceeded';
   const Icon = exceeded ? AlertCircle : AlertTriangle;
   return (
     <p className={cn('mt-1 flex items-center gap-1 text-[10px] font-medium', exceeded ? 'text-rose-700' : 'text-amber-700')}>
-      <Icon className="h-3 w-3" /> {exceeded ? 'Te pasaste' : 'Cerca del tope'} · {percentage}%
+      <Icon className="h-3 w-3" /> {exceeded ? t('blocks.budgets.exceeded') : t('blocks.budgets.warning')} · {percentage}%
     </p>
   );
 }
 
 const VISIBLE_ROWS = 5;
 
-function Table({ headers, rows }: { headers: string[]; rows: { key: string; cells: ReactNode[] }[] }) {
+function Table({
+  headers,
+  rows,
+  firstColumnCompact = false,
+}: {
+  headers: string[];
+  rows: { key: string; cells: ReactNode[] }[];
+  firstColumnCompact?: boolean;
+}) {
+  const { t } = useTranslation('piggy');
   const [open, setOpen] = useState(false);
   const last = headers.length - 1;
   return (
@@ -321,7 +362,7 @@ function Table({ headers, rows }: { headers: string[]; rows: { key: string; cell
         <thead>
           <tr className="border-b border-slate-100 text-[10px] text-[#64748B]">
             {headers.map((h, i) => (
-              <th key={h} className={cn('pb-1.5 pr-2 font-medium', i === last && 'w-28 pr-0 text-right', h === 'Fecha' && 'w-16')}>{h}</th>
+              <th key={h} className={cn('pb-1.5 pr-2 font-medium', i === last && 'w-28 pr-0 text-right', firstColumnCompact && i === 0 && 'w-16')}>{h}</th>
             ))}
           </tr>
         </thead>
@@ -337,7 +378,7 @@ function Table({ headers, rows }: { headers: string[]; rows: { key: string; cell
       </table>
       {rows.length > VISIBLE_ROWS && (
         <button type="button" onClick={() => setOpen(!open)} className="mt-1 block text-[11px] font-semibold text-[#778089] hover:underline cursor-pointer">
-          {open ? 'Ver menos' : `Ver los ${rows.length}`}
+          {open ? t('blocks.seeLess') : t('blocks.seeAll', { count: rows.length })}
         </button>
       )}
     </>
@@ -346,8 +387,9 @@ function Table({ headers, rows }: { headers: string[]; rows: { key: string; cell
 
 /** Los tres puntitos mientras Piggy contesta. */
 export function TypingDots() {
+  const { t } = useTranslation('piggy');
   return (
-    <span role="status" aria-label="Piggy está escribiendo" className="flex gap-1 py-1">
+    <span role="status" aria-label={t('blocks.typingAriaLabel')} className="flex gap-1 py-1">
       {[0, 150, 300].map((delay) => (
         <span key={delay} className="h-1.5 w-1.5 rounded-full bg-[#94A3B8] motion-safe:animate-bounce" style={{ animationDelay: `${delay}ms` }} />
       ))}

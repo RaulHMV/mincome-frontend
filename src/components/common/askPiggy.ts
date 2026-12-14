@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { getLanguage } from '../../i18n';
+import i18n, { getLanguage } from '../../i18n';
 import { ApiError, apiFetch } from '../../lib/api-client';
 import { parseBlocks, type PiggyBlock } from './piggyBlockTypes';
 
@@ -49,9 +49,9 @@ export async function askPiggy(content: string, conversationId: string | null): 
     });
   } catch (error) {
     if (error instanceof ApiError && error.code === 'unauthenticated') {
-      throw new PiggyError('Inicia sesión para hablar con Piggy.', 'unauthenticated');
+      throw new PiggyError(i18n.t('piggy:errors.unauthenticated'), 'unauthenticated');
     }
-    throw new PiggyError('No pude conectarme con Piggy. Revisa tu conexión e inténtalo de nuevo.', 'network');
+    throw new PiggyError(i18n.t('piggy:errors.network'), 'network');
   }
 
   const body: unknown = await res.json().catch(() => null);
@@ -59,11 +59,11 @@ export async function askPiggy(content: string, conversationId: string | null): 
   if (!res.ok) {
     const err = errorSchema.safeParse(body);
     if (err.success) throw new PiggyError(err.data.error.message, err.data.error.code);
-    throw new PiggyError('Piggy tuvo un problema. Inténtalo de nuevo en un momento.', 'server');
+    throw new PiggyError(i18n.t('piggy:errors.server'), 'server');
   }
 
   const ok = responseSchema.safeParse(body);
-  if (!ok.success) throw new PiggyError('Piggy respondió algo que no pude entender.', 'bad_response');
+  if (!ok.success) throw new PiggyError(i18n.t('piggy:errors.badResponse'), 'bad_response');
 
   return {
     conversationId: ok.data.conversationId,

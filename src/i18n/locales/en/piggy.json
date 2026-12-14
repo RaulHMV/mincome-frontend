@@ -1,0 +1,128 @@
+{
+  "drawer": {
+    "ariaLabel": "Piggy Assistant",
+    "title": "Piggy Assistant",
+    "status": "Online",
+    "refreshAriaLabel": "Reset conversation",
+    "refreshTitle": "New conversation",
+    "closeAriaLabel": "Close Piggy Assistant",
+    "logAriaLabel": "Conversation with Piggy",
+    "inputAriaLabel": "Type your question for Piggy",
+    "inputPlaceholder": "Type your question...",
+    "sendAriaLabel": "Send message",
+    "disclaimer": "The chatbot is an AI and can make mistakes",
+    "genericError": "Something went wrong. Please try again in a moment.",
+    "confirmYes": "Yes, record it",
+    "confirmNo": "No"
+  },
+  "welcome": {
+    "greeting": "Hi! I'm Piggy",
+    "subtitle": "Ask me about your expenses, budgets, pockets, or cards."
+  },
+  "starters": {
+    "savings": "How much can I save this month?",
+    "spendingByCategory": "Summarize my spending by category",
+    "nextCardDue": "Which card is due first?",
+    "netWorthGrowth": "How has my net worth grown?"
+  },
+  "followUps": {
+    "topSpending": "What do I spend the most on?",
+    "lastMonth": "What about last month?",
+    "budgetsStatus": "How are my budgets doing?",
+    "bestCardToday": "Which card should I use today?",
+    "upcomingPayments": "What payments are coming up?",
+    "affordPayments": "Can I cover all my upcoming payments?"
+  },
+  "errors": {
+    "unauthenticated": "Sign in to chat with Piggy.",
+    "network": "I couldn't connect to Piggy. Check your connection and try again.",
+    "server": "Piggy ran into a problem. Please try again in a moment.",
+    "badResponse": "Piggy returned something I couldn't understand."
+  },
+  "blocks": {
+    "typingAriaLabel": "Piggy is typing",
+    "seeLess": "Show less",
+    "seeAll": "Show all {{count}}",
+    "screens": {
+      "movements": "View in Transactions",
+      "spendingByCategory": "View in History",
+      "cards": "View My Cards",
+      "pockets": "View Pockets",
+      "calendarEvents": "View Calendar",
+      "balanceProjection": "Open simulator",
+      "budgets": "View Dashboard"
+    },
+    "monthSummary": {
+      "title": "Your month",
+      "income": "Income",
+      "expenses": "Expenses",
+      "remaining": "Left over"
+    },
+    "spendingByCategory": {
+      "title": "You spent {{total}}",
+      "uncategorized": "Uncategorized",
+      "movement_one": "{{percentage}}% · {{count}} transaction",
+      "movement_other": "{{percentage}}% · {{count}} transactions",
+      "others": "{{count}} others"
+    },
+    "movements": {
+      "title": "Transactions",
+      "detail": "{{shown}} of {{total}}",
+      "date": "Date",
+      "concept": "Description",
+      "amount": "Amount"
+    },
+    "accounts": {
+      "title": "Your accounts",
+      "account": "Account",
+      "balance": "Balance"
+    },
+    "cards": {
+      "title": "Your cards",
+      "card": "Card",
+      "dueDate": "Due date",
+      "amountDue": "Amount due",
+      "credit": "Credit",
+      "debit": "Debit"
+    },
+    "calendarEvents": {
+      "title": "On your calendar",
+      "date": "Date",
+      "concept": "Description",
+      "amount": "Amount",
+      "cutoff": "Cutoff {{title}}",
+      "payment": "Payment {{title}}"
+    },
+    "budgets": {
+      "title": "Your budgets",
+      "of": "{{spent}} of {{limit}}",
+      "exceeded": "Over budget",
+      "warning": "Near limit"
+    },
+    "pockets": {
+      "title": "Your pockets",
+      "of": "{{balance}} of {{target}}"
+    },
+    "alerts": {
+      "title": "Needs attention",
+      "budget": "{{category}}: you're at {{percentage}}% of your budget",
+      "cardPayment": "Pay {{amount}} on {{card}} before {{date}}",
+      "pocketGoal": "{{pocket}}: you're at {{progress}}% and the goal is {{date}}"
+    },
+    "netWorthHistory": {
+      "title": "Your net worth",
+      "tooltip": "Net worth"
+    },
+    "balanceProjection": {
+      "title": "By {{date}}",
+      "detail": "Estimate",
+      "freeToSpend": "free to spend",
+      "freeBalanceToday": "Free balance today",
+      "scheduledIncome": "Scheduled income",
+      "scheduledPayments": "Scheduled payments",
+      "extraIncome": "Extra income",
+      "purchase": "Purchase",
+      "savings": "Savings"
+    }
+  }
+}

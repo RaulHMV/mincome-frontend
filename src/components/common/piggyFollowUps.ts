@@ -1,22 +1,22 @@
 import { ChartPie, CreditCard, PiggyBank, TrendingUp, type LucideIcon } from 'lucide-react';
 import type { PiggyBlock } from './piggyBlockTypes';
 
-/** Preguntas para empezar la plática: las tarjetas de la bienvenida. */
-export const STARTERS: { question: string; icon: LucideIcon }[] = [
-  { question: '¿Cuánto puedo ahorrar este mes?', icon: PiggyBank },
-  { question: 'Resume mis gastos por categoría', icon: ChartPie },
-  { question: '¿Qué tarjeta vence primero?', icon: CreditCard },
-  { question: '¿Cómo ha crecido mi patrimonio?', icon: TrendingUp },
+/** Claves de traducción (namespace `piggy`) para empezar la plática. */
+export const STARTERS: { key: string; icon: LucideIcon }[] = [
+  { key: 'starters.savings', icon: PiggyBank },
+  { key: 'starters.spendingByCategory', icon: ChartPie },
+  { key: 'starters.nextCardDue', icon: CreditCard },
+  { key: 'starters.netWorthGrowth', icon: TrendingUp },
 ];
 
-/** Preguntas para seguir la plática según lo último que mostró Piggy. */
+/** Claves de traducción (namespace `piggy`) para seguir la plática según el último bloque. */
 export const FOLLOW_UPS: Partial<Record<PiggyBlock['type'], string[]>> = {
-  monthSummary: ['¿En qué gasto más?', '¿Y el mes pasado?'],
-  spendingByCategory: ['¿Y el mes pasado?', '¿Cómo van mis presupuestos?'],
-  movements: ['Resume mis gastos por categoría', '¿Y el mes pasado?'],
-  budgets: ['¿En qué gasto más?', '¿Cuánto puedo ahorrar este mes?'],
-  cards: ['¿Qué tarjeta me conviene usar hoy?', '¿Qué pagos vienen?'],
-  calendarEvents: ['¿Me alcanza para todos mis pagos?'],
-  accounts: ['¿Cómo ha crecido mi patrimonio?'],
-  balanceProjection: ['¿Qué pagos vienen?', '¿Cuánto puedo ahorrar este mes?'],
+  monthSummary: ['followUps.topSpending', 'followUps.lastMonth'],
+  spendingByCategory: ['followUps.lastMonth', 'followUps.budgetsStatus'],
+  movements: ['starters.spendingByCategory', 'followUps.lastMonth'],
+  budgets: ['followUps.topSpending', 'starters.savings'],
+  cards: ['followUps.bestCardToday', 'followUps.upcomingPayments'],
+  calendarEvents: ['followUps.affordPayments'],
+  accounts: ['starters.netWorthGrowth'],
+  balanceProjection: ['followUps.upcomingPayments', 'starters.savings'],
 };

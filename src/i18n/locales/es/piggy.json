@@ -1,0 +1,128 @@
+{
+  "drawer": {
+    "ariaLabel": "Asistente Piggy",
+    "title": "Asistente Piggy",
+    "status": "En línea",
+    "refreshAriaLabel": "Reiniciar conversación",
+    "refreshTitle": "Nueva conversación",
+    "closeAriaLabel": "Cerrar Asistente Piggy",
+    "logAriaLabel": "Conversación con Piggy",
+    "inputAriaLabel": "Escribe tu pregunta a Piggy",
+    "inputPlaceholder": "Escribe tu pregunta...",
+    "sendAriaLabel": "Enviar mensaje",
+    "disclaimer": "El chatbot es una IA y puede equivocarse",
+    "genericError": "Algo salió mal. Inténtalo de nuevo en un momento.",
+    "confirmYes": "Sí, regístralo",
+    "confirmNo": "No"
+  },
+  "welcome": {
+    "greeting": "¡Hola! Soy Piggy",
+    "subtitle": "Pregúntame por tus gastos, presupuestos, apartados o tarjetas."
+  },
+  "starters": {
+    "savings": "¿Cuánto puedo ahorrar este mes?",
+    "spendingByCategory": "Resume mis gastos por categoría",
+    "nextCardDue": "¿Qué tarjeta vence primero?",
+    "netWorthGrowth": "¿Cómo ha crecido mi patrimonio?"
+  },
+  "followUps": {
+    "topSpending": "¿En qué gasto más?",
+    "lastMonth": "¿Y el mes pasado?",
+    "budgetsStatus": "¿Cómo van mis presupuestos?",
+    "bestCardToday": "¿Qué tarjeta me conviene usar hoy?",
+    "upcomingPayments": "¿Qué pagos vienen?",
+    "affordPayments": "¿Me alcanza para todos mis pagos?"
+  },
+  "errors": {
+    "unauthenticated": "Inicia sesión para hablar con Piggy.",
+    "network": "No pude conectarme con Piggy. Revisa tu conexión e inténtalo de nuevo.",
+    "server": "Piggy tuvo un problema. Inténtalo de nuevo en un momento.",
+    "badResponse": "Piggy respondió algo que no pude entender."
+  },
+  "blocks": {
+    "typingAriaLabel": "Piggy está escribiendo",
+    "seeLess": "Ver menos",
+    "seeAll": "Ver los {{count}}",
+    "screens": {
+      "movements": "Ver en Movimientos",
+      "spendingByCategory": "Ver en Historial",
+      "cards": "Ver Mis Tarjetas",
+      "pockets": "Ver Apartados",
+      "calendarEvents": "Ver Calendario",
+      "balanceProjection": "Abrir simulador",
+      "budgets": "Ver Dashboard"
+    },
+    "monthSummary": {
+      "title": "Tu mes",
+      "income": "Ingresos",
+      "expenses": "Gastos",
+      "remaining": "Te queda"
+    },
+    "spendingByCategory": {
+      "title": "Gastaste {{total}}",
+      "uncategorized": "Sin categoría",
+      "movement_one": "{{percentage}}% · {{count}} movimiento",
+      "movement_other": "{{percentage}}% · {{count}} movimientos",
+      "others": "Otras {{count}}"
+    },
+    "movements": {
+      "title": "Movimientos",
+      "detail": "{{shown}} de {{total}}",
+      "date": "Fecha",
+      "concept": "Concepto",
+      "amount": "Monto"
+    },
+    "accounts": {
+      "title": "Tus cuentas",
+      "account": "Cuenta",
+      "balance": "Saldo"
+    },
+    "cards": {
+      "title": "Tus tarjetas",
+      "card": "Tarjeta",
+      "dueDate": "Fecha límite",
+      "amountDue": "Por pagar",
+      "credit": "Crédito",
+      "debit": "Débito"
+    },
+    "calendarEvents": {
+      "title": "En tu calendario",
+      "date": "Fecha",
+      "concept": "Concepto",
+      "amount": "Monto",
+      "cutoff": "Corte {{title}}",
+      "payment": "Pago {{title}}"
+    },
+    "budgets": {
+      "title": "Tus presupuestos",
+      "of": "{{spent}} de {{limit}}",
+      "exceeded": "Te pasaste",
+      "warning": "Cerca del tope"
+    },
+    "pockets": {
+      "title": "Tus apartados",
+      "of": "{{balance}} de {{target}}"
+    },
+    "alerts": {
+      "title": "Para poner atención",
+      "budget": "{{category}}: llevas {{percentage}}% de tu presupuesto",
+      "cardPayment": "Paga {{amount}} de {{card}} antes del {{date}}",
+      "pocketGoal": "{{pocket}}: vas al {{progress}}% y la meta es el {{date}}"
+    },
+    "netWorthHistory": {
+      "title": "Tu patrimonio",
+      "tooltip": "Patrimonio"
+    },
+    "balanceProjection": {
+      "title": "Al {{date}}",
+      "detail": "Estimación",
+      "freeToSpend": "libre para gastar",
+      "freeBalanceToday": "Saldo libre hoy",
+      "scheduledIncome": "Ingresos programados",
+      "scheduledPayments": "Pagos programados",
+      "extraIncome": "Dinero extra",
+      "purchase": "Compra",
+      "savings": "Ahorro"
+    }
+  }
+}
