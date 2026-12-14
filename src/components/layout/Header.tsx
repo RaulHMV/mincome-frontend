@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Bell, LogOut, User } from 'lucide-react';
+import { AlertTriangle, Bell, LogOut, Settings, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { isAndroidApp } from '../../lib/platform';
 import { navItems } from './SidebarNav';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectCurrentUser, signOutUser } from '../../store/slices/authSlice';
@@ -12,6 +14,7 @@ interface HeaderProps {
 }
 
 export default function Header({ onOpenChat }: HeaderProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { pathname } = useLocation();
@@ -37,10 +40,16 @@ export default function Header({ onOpenChat }: HeaderProps) {
           />
         </div>
         <div className="flex items-center gap-2 min-w-0 truncate">
-          <span className="hidden md:inline text-xs font-medium text-[#778089]">Mi espacio</span>
+          <span className="hidden md:inline text-xs font-medium text-[#778089]">{t('header.mySpace')}</span>
           <span className="hidden md:inline text-xs text-[#A0AAB2]">/</span>
           <span className="text-xs sm:text-sm font-semibold text-[#202B33] truncate">
-            {isDashboard ? 'Resumen general' : isNewMovement ? 'Nuevo movimiento' : current?.label ?? 'Dashboard'}
+            {isDashboard
+              ? t('header.overview')
+              : isNewMovement
+                ? t('header.newMovement')
+                : pathname === '/configuracion'
+                  ? t('nav.settings')
+                  : t(current?.label ?? 'nav.dashboard')}
           </span>
         </div>
       </div>
@@ -55,7 +64,7 @@ export default function Header({ onOpenChat }: HeaderProps) {
               setUserMenuOpen(false);
               setOpen((v) => !v);
             }}
-            aria-label="Notificaciones"
+            aria-label={t('header.notifications')}
             className="h-10 w-10 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#E8EBED] text-[#778089] flex items-center justify-center transition-colors relative shrink-0 shadow-2xs cursor-pointer"
           >
             <Bell className="w-4 h-4 stroke-[1.75]" />
@@ -67,19 +76,19 @@ export default function Header({ onOpenChat }: HeaderProps) {
             <>
               <button
                 type="button"
-                aria-label="Cerrar notificaciones"
+                aria-label={t('header.closeNotifications')}
                 onClick={() => setOpen(false)}
                 className="fixed inset-0 z-20 cursor-default"
               />
               <div className="absolute right-0 mt-2 w-80 max-w-[85vw] rounded-2xl border border-[#EBE7E0] bg-[#FAF9F6] p-2 shadow-lg z-30">
                 <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Alertas preventivas
+                  {t('header.alertsTitle')}
                 </p>
                 {alertsFailed ? (
-                  <p className="px-3 py-3 text-xs text-rose-700">No pudimos cargar tus alertas.</p>
+                  <p className="px-3 py-3 text-xs text-rose-700">{t('header.alertsError')}</p>
                 ) : alerts.length === 0 ? (
                   <p className="px-3 py-3 text-xs text-[#778089]">
-                    No hay alertas pendientes.
+                    {t('header.alertsEmpty')}
                   </p>
                 ) : (
                   alerts.map((n) => (
@@ -119,7 +128,7 @@ export default function Header({ onOpenChat }: HeaderProps) {
               setOpen(false);
               setUserMenuOpen((v) => !v);
             }}
-            aria-label="Perfil de usuario"
+            aria-label={t('user.profile')}
             className="h-10 w-10 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#E8EBED] text-[#535F68] hover:text-[#202B33] flex items-center justify-center transition-all shadow-2xs cursor-pointer shrink-0"
           >
             <User className="w-4 h-4 stroke-[1.5]" />
@@ -128,15 +137,28 @@ export default function Header({ onOpenChat }: HeaderProps) {
             <>
               <button
                 type="button"
-                aria-label="Cerrar menú de perfil"
+                aria-label={t('user.closeProfileMenu')}
                 onClick={() => setUserMenuOpen(false)}
                 className="fixed inset-0 z-20 cursor-default"
               />
               <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#EBE7E0] bg-[#FAF9F6] p-2 shadow-lg z-30">
                 <div className="px-3 py-2 border-b border-[#EBE7E0]/70 mb-1">
-                  <p className="text-xs font-semibold text-[#202B33] truncate">{user?.name ?? 'Usuario'}</p>
-                  <p className="text-[11px] text-[#778089] truncate">Usuario activo</p>
+                  <p className="text-xs font-semibold text-[#202B33] truncate">{user?.name ?? t('user.fallbackName')}</p>
+                  <p className="text-[11px] text-[#778089] truncate">{t('user.active')}</p>
                 </div>
+                {isAndroidApp() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      navigate('/configuracion');
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#202B33] transition hover:bg-[#E8EBED]/70 cursor-pointer"
+                  >
+                    <Settings className="h-4 w-4 stroke-[1.5]" />
+                    <span>{t('nav.settings')}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -147,7 +169,7 @@ export default function Header({ onOpenChat }: HeaderProps) {
                   className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-rose-600 transition hover:bg-rose-50 cursor-pointer"
                 >
                   <LogOut className="h-4 w-4 stroke-[1.5]" />
-                  <span>Cerrar sesión</span>
+                  <span>{t('user.logout')}</span>
                 </button>
               </div>
             </>

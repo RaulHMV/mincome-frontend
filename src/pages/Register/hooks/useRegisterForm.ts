@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { signUp } from 'aws-amplify/auth';
+import i18n from '../../../i18n';
 import { authErrorMessage, authErrorName } from '../../../lib/auth/auth-errors';
 import { TERMS_VERSION } from '../../../lib/auth/terms';
 import { registerSchema } from '../../../schemas/auth.schema';
@@ -98,7 +99,7 @@ export function useRegisterForm() {
         },
       });
       if (nextStep.signUpStep === 'DONE') {
-        navigate('/login', { state: { email: parsed.email, notice: 'Tu cuenta está lista. Inicia sesión.' } });
+        navigate('/login', { state: { email: parsed.email, notice: i18n.t('auth:register.accountReadyNotice') } });
       } else {
         navigate(`/confirm-account?email=${encodeURIComponent(parsed.email)}`);
       }

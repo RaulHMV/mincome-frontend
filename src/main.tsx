@@ -7,6 +7,7 @@ import { onSessionEnded } from './lib/api-client';
 import { store } from './store/store';
 import { endSession, restoreSession } from './store/slices/authSlice';
 import './index.css';
+import { loadSavedLanguage } from './i18n';
 import App from './App.tsx';
 
 configureAmplify();
@@ -21,10 +22,13 @@ Hub.listen('auth', ({ payload }) => {
 
 void store.dispatch(restoreSession());
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Provider store={store}>
-      <App />
-    </Provider>
-  </StrictMode>,
-);
+// En Android se recupera el idioma elegido antes de pintar; en la web siempre es español.
+void loadSavedLanguage().finally(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <Provider store={store}>
+        <App />
+      </Provider>
+    </StrictMode>,
+  );
+});

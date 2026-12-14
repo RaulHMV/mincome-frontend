@@ -11,20 +11,24 @@ import {
   User,
   ChevronsUpDown,
   LogOut,
+  Settings,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { isAndroidApp } from '../../lib/platform';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { selectCurrentUser, signOutUser } from '../../store/slices/authSlice';
 
 export const navItems = [
-  { to: '/', label: 'Dashboard', short: 'Inicio', icon: LayoutGrid },
-  { to: '/movimientos', label: 'Movimientos', short: 'Movs.', icon: ArrowLeftRight },
-  { to: '/apartados', label: 'Apartados', short: 'Apartados', icon: PiggyBank },
-  { to: '/tarjetas', label: 'Mis Tarjetas', short: 'Tarjetas', icon: CreditCard },
-  { to: '/calendario', label: 'Calendario', short: 'Calendario', icon: Calendar },
-  { to: '/historial', label: 'Historial', short: 'Historial', icon: History },
+  { to: '/', label: 'nav.dashboard', short: 'nav.dashboardShort', icon: LayoutGrid },
+  { to: '/movimientos', label: 'nav.movements', short: 'nav.movementsShort', icon: ArrowLeftRight },
+  { to: '/apartados', label: 'nav.goals', short: 'nav.goalsShort', icon: PiggyBank },
+  { to: '/tarjetas', label: 'nav.cards', short: 'nav.cardsShort', icon: CreditCard },
+  { to: '/calendario', label: 'nav.calendar', short: 'nav.calendarShort', icon: Calendar },
+  { to: '/historial', label: 'nav.history', short: 'nav.historyShort', icon: History },
 ];
 
 export default function SidebarNav() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
@@ -55,11 +59,11 @@ export default function SidebarNav() {
 
         {/* 2. ETIQUETA DE SECCIÓN */}
         <div className="text-[11px] font-bold text-[#778089] tracking-wider uppercase px-2 mb-2">
-          MI ESPACIO
+          {t('nav.mySpace')}
         </div>
 
         {/* 3. LISTA DE NAVEGACIÓN (Medidas exactas de Figma: Alto 48px, Radio 8px) */}
-        <nav className="flex-1 space-y-1" aria-label="Navegación principal">
+        <nav className="flex-1 space-y-1" aria-label={t('nav.main')}>
           {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -78,7 +82,7 @@ export default function SidebarNav() {
                     className={`w-5 h-5 flex-shrink-0 transition-colors ${isActive ? 'text-[#202B33] stroke-2' : 'text-[#778089] stroke-[1.5]'
                       }`}
                   />
-                  <span className="truncate">{label}</span>
+                  <span className="truncate">{t(label)}</span>
                 </>
               )}
             </NavLink>
@@ -95,18 +99,31 @@ export default function SidebarNav() {
             <>
               <button
                 type="button"
-                aria-label="Cerrar menú de perfil"
+                aria-label={t('user.closeProfileMenu')}
                 onClick={() => setMenuOpen(false)}
                 className="fixed inset-0 z-40 cursor-default"
               />
               <div className="absolute inset-x-0 bottom-full z-50 mb-2 rounded-2xl border border-[#EBE7E0] bg-[#FAF9F6] p-1.5 shadow-lg">
+                {isAndroidApp() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      navigate('/configuracion');
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-[#202B33] transition hover:bg-[#E8EBED]/70"
+                  >
+                    <Settings className="h-4 w-4 stroke-[1.5]" />
+                    {t('nav.settings')}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={logout}
                   className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
                 >
                   <LogOut className="h-4 w-4 stroke-[1.5]" />
-                  Cerrar sesión
+                  {t('user.logout')}
                 </button>
               </div>
             </>
@@ -122,8 +139,8 @@ export default function SidebarNav() {
               <User className="h-4 w-4 stroke-[1.5]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-[#202B33]">{user?.name ?? 'Usuario'}</p>
-              <p className="truncate text-[11px] text-[#778089]">Usuario activo</p>
+              <p className="truncate text-xs font-semibold text-[#202B33]">{user?.name ?? t('user.fallbackName')}</p>
+              <p className="truncate text-[11px] text-[#778089]">{t('user.active')}</p>
             </div>
             <ChevronsUpDown className="h-4 w-4 text-[#778089] shrink-0" />
           </button>
@@ -133,7 +150,7 @@ export default function SidebarNav() {
       {/* Móvil: barra inferior */}
       <nav
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 items-center border-t border-[#EBE7E0] bg-[#FAF9F6]/95 px-1.5 py-1 pb-[calc(env(safe-area-inset-bottom)+0.25rem)] backdrop-blur lg:hidden select-none"
-        aria-label="Navegación móvil"
+        aria-label={t('nav.mobile')}
       >
         {navItems.map(({ to, short, icon: Icon }) => (
           <NavLink
@@ -153,7 +170,7 @@ export default function SidebarNav() {
                   className={`h-4 w-4 ${isActive ? 'text-[#202B33] stroke-[2]' : 'text-[#778089] stroke-[1.5]'
                     }`}
                 />
-                <span className="truncate leading-tight">{short}</span>
+                <span className="truncate leading-tight">{t(short)}</span>
               </>
             )}
           </NavLink>

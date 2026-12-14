@@ -1,4 +1,5 @@
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn, formatMXN } from '../../../lib/utils';
 import type { CalendarSimulationField } from '../../../store/slices/calendarSlice';
 import type { ProjectionSimulatorPanelProps } from '../types/calendar.types';
@@ -6,8 +7,9 @@ import type { ProjectionSimulatorPanelProps } from '../types/calendar.types';
 interface SimulationFieldConfig {
   id: string;
   field: CalendarSimulationField;
-  label: string;
-  suffix: string;
+  labelKey: string;
+  suffix?: string;
+  suffixKey?: string;
   suffixIsWord?: boolean;
 }
 
@@ -15,20 +17,20 @@ const SIMULATION_FIELDS: SimulationFieldConfig[] = [
   {
     id: 'sim-ingreso',
     field: 'dineroExtra',
-    label: 'Ingreso extra (MXN)',
+    labelKey: 'simulator.fields.extraIncome',
     suffix: '+',
   },
   {
     id: 'sim-gasto',
     field: 'gastoImprevisto',
-    label: 'Gasto imprevisto o compra (MXN)',
+    labelKey: 'simulator.fields.unexpectedExpense',
     suffix: '−',
   },
   {
     id: 'sim-ahorro-diario',
     field: 'ahorroDiario',
-    label: 'Ahorro diario proyectado ($/día)',
-    suffix: 'por día',
+    labelKey: 'simulator.fields.dailySaving',
+    suffixKey: 'simulator.fields.perDay',
     suffixIsWord: true,
   },
 ];
@@ -51,6 +53,7 @@ export default function ProjectionSimulatorPanel({
   onFieldChange,
   onReset,
 }: ProjectionSimulatorPanelProps) {
+  const { t } = useTranslation('calendario');
   const valuesByField: Record<CalendarSimulationField, string> = {
     dineroExtra,
     gastoImprevisto,
@@ -69,10 +72,10 @@ export default function ProjectionSimulatorPanel({
         <div>
           <div className="flex items-center gap-2 mb-0.5">
             <SlidersHorizontal className="text-zinc-700 h-4 w-4 shrink-0" />
-            <h2 className="text-sm font-bold text-zinc-900">Proyecta tu próximo mes</h2>
+            <h2 className="text-sm font-bold text-zinc-900">{t('simulator.title')}</h2>
           </div>
           <p className="text-[11px] text-zinc-500 leading-tight">
-            Descubre el impacto de un dinero extra, gastos o ahorro sin modificar tus movimientos reales.
+            {t('simulator.subtitle')}
           </p>
         </div>
 
@@ -88,7 +91,7 @@ export default function ProjectionSimulatorPanel({
                   htmlFor={cfg.id}
                   className="text-[11px] font-semibold text-zinc-700 mb-1 block"
                 >
-                  {cfg.label}
+                  {t(cfg.labelKey)}
                 </label>
                 <div
                   className={cn(
@@ -119,7 +122,7 @@ export default function ProjectionSimulatorPanel({
                       cfg.suffixIsWord ? 'text-[10px] font-medium' : 'text-xs font-bold',
                     )}
                   >
-                    {cfg.suffix}
+                    {cfg.suffixKey ? t(cfg.suffixKey) : cfg.suffix}
                   </span>
                 </div>
                 {errorMsg && (
@@ -139,7 +142,7 @@ export default function ProjectionSimulatorPanel({
             {/* Columna Izquierda (Dinero Libre para Gastar) */}
             <div className="min-w-0 pr-1">
               <span className="text-[10px] font-bold tracking-wider text-[#2f5c43] uppercase block">
-                Libre para gastar
+                {t('simulator.freeToSpend')}
               </span>
               <p
                 className={cn(
@@ -150,22 +153,25 @@ export default function ProjectionSimulatorPanel({
                 {formatMXN(libreParaGastar)} MXN
               </p>
               <p className="text-[9.5px] text-[#3a6b50] leading-tight mt-1">
-                Disponible tras cubrir gastos y apartar ahorro.
+                {t('simulator.freeToSpendHint')}
               </p>
             </div>
 
             {/* Columna Derecha (Dinero Acumulado en Alcancía) */}
             <div className="min-w-0 pl-3">
               <span className="text-[10px] font-bold tracking-wider text-[#1e4530] uppercase block">
-                En alcancía
+                {t('simulator.inPiggyBank')}
               </span>
               <p className="text-xl sm:text-2xl font-extrabold font-mono text-[#1e4530] tabular-nums leading-tight mt-0.5">
                 +{formatMXN(alcanciaProyectada)} MXN
               </p>
               <p className="text-[9.5px] text-[#3a6b50] leading-tight mt-1">
                 {cuotaDiaria > 0
-                  ? `${diasHastaFecha} días a $${ahorroDiario.trim()}/día.`
-                  : 'Sin ahorro diario configurado.'}
+                  ? t('simulator.dailySavingSummary', {
+                      count: diasHastaFecha,
+                      amount: ahorroDiario.trim(),
+                    })
+                  : t('simulator.noDailySaving')}
               </p>
             </div>
           </div>
@@ -173,12 +179,12 @@ export default function ProjectionSimulatorPanel({
           {/* Sub-barra de Estado al pie de la tarjeta verde */}
           <div className="pt-2 mt-2 border-t border-[#c2dac8]/70 flex items-center justify-between text-[10px] text-[#2f5c43] font-medium">
             <span>
-              Día meta seleccionado: {diaSeleccionado} de {mesNombre}
+              {t('simulator.targetDaySelected', { day: diaSeleccionado, month: mesNombre })}
             </span>
-            {isCalculating && <span className="shrink-0 ml-1 text-[#3a6b50]">Calculando…</span>}
+            {isCalculating && <span className="shrink-0 ml-1 text-[#3a6b50]">{t('simulator.calculating')}</span>}
             {!isCalculating && libreParaGastar < 0 && (
               <span className="text-rose-700 font-semibold shrink-0 ml-1">
-                ⚠️ Saldo insuficiente proyectado
+                {t('simulator.insufficientBalance')}
               </span>
             )}
           </div>
@@ -191,14 +197,14 @@ export default function ProjectionSimulatorPanel({
         )}
         {isPastDate && (
           <p className="text-[10px] text-zinc-500">
-            Los días pasados se calculan con tu saldo de hoy: el Saldo Libre ya incluye lo que ocurrió.
+            {t('simulator.pastDateNote')}
           </p>
         )}
 
         {/* Pie del panel */}
         <div className="flex items-center justify-between pt-1 border-t border-zinc-100 mt-0.5">
           <p className="text-[9px] text-zinc-400">
-            Proyección temporal. No altera tus cuentas.
+            {t('simulator.footerNote')}
           </p>
           <button
             type="button"
@@ -206,7 +212,7 @@ export default function ProjectionSimulatorPanel({
             className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-400 hover:text-zinc-700 transition shrink-0 ml-2 cursor-pointer"
           >
             <RotateCcw className="h-3 w-3" />
-            Restablecer valores
+            {t('simulator.resetButton')}
           </button>
         </div>
       </div>

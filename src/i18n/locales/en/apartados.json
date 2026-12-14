@@ -1,0 +1,114 @@
+{
+  "loading": "Loading your savings goals…",
+  "empty": {
+    "title": "You have no active goals.",
+    "subtitle": "Create a new goal to start setting money aside."
+  },
+  "header": {
+    "title": "Savings goals",
+    "activeCount": "{{count}}/{{max}} active",
+    "subtitle": "Set money aside for your goals. Isolating funds does not reduce your total net worth.",
+    "createButton": "Create Goal"
+  },
+  "summary": {
+    "freeBalance": "Free Balance",
+    "freeBalanceHint": "Cash + Debit Account",
+    "pocketsCapital": "Funds in Goals",
+    "goalsInProgress_one": "{{count}} goal in progress",
+    "goalsInProgress_other": "{{count}} goals in progress",
+    "totalConsolidated": "Total Consolidated Balance",
+    "totalConsolidatedHint": "Free Balance + Funds in Goals"
+  },
+  "accountSelect": {
+    "empty": "No accounts available",
+    "debitLabel": "{{name}} (Debit)"
+  },
+  "icons": {
+    "ahorro": "Savings / General",
+    "home": "Home",
+    "shield": "Emergency",
+    "travel": "Travel",
+    "car": "Vehicle",
+    "tech": "Tech",
+    "leisure": "Leisure / Entertainment",
+    "education": "Education",
+    "health": "Health",
+    "gift": "Gifts / Events"
+  },
+  "card": {
+    "editTitle": "Edit goal",
+    "ofTarget": "of {{target}}",
+    "completed": "Goal reached!",
+    "remaining": "{{amount}} left",
+    "releaseButton": "🎉 Release and complete goal",
+    "deposit": "Deposit",
+    "withdraw": "Withdraw"
+  },
+  "modal": {
+    "close": "Close modal",
+    "cancel": "Cancel",
+    "saving": "Saving…"
+  },
+  "form": {
+    "nameLabel": "Goal name",
+    "namePlaceholder": "e.g. Emergency fund, New car...",
+    "targetLabel": "Target amount ($ MXN)",
+    "amountPlaceholder": "$ 0.00"
+  },
+  "createModal": {
+    "title": "New savings goal",
+    "iconLabel": "Select icon",
+    "initialLabel": "Initial deposit ($ MXN)",
+    "available": "Available: {{amount}}",
+    "initialPlaceholder": "$ 0.00 (optional)",
+    "initialExceedsSelectedAccount": "Initial deposit cannot exceed the selected account balance ({{amount}}).",
+    "sourceAccountLabel": "Which account is the initial deposit coming from?",
+    "limitNote": "Note: You can keep up to {{max}} active goals at the same time ({{count}}/{{max}} used).",
+    "submitting": "Creating…",
+    "submit": "Create goal"
+  },
+  "editModal": {
+    "title": "Edit savings goal",
+    "subtitle": "Update the name, icon, or financial target of this goal.",
+    "iconLabel": "Representative icon",
+    "currentSaved": "Current saved balance: ${{amount}}",
+    "accountingHint": "To deposit or withdraw money from this goal, use the [+ Deposit] or [- Withdraw] buttons on the main panel.",
+    "submit": "Save changes"
+  },
+  "transferModal": {
+    "selectedAccountFallback": "the selected account",
+    "titleDeposit": "Deposit to {{name}}",
+    "titleWithdraw": "Withdraw from {{name}}",
+    "titleRelease": "Release {{name}}",
+    "availableInAccount": "Available in selected account:",
+    "savedInGoal": "Saved in this goal:",
+    "sourceAccount": "Source account",
+    "destinationAccount": "Destination account",
+    "releaseNotice": "<strong>{{amount}}</strong> will be returned to {{account}} and the goal will be closed.",
+    "depositAmountLabel": "Amount to deposit (MXN)",
+    "withdrawAmountLabel": "Amount to withdraw (MXN)",
+    "confirmDeposit": "Confirm deposit",
+    "confirmRelease": "Release goal",
+    "confirmWithdraw": "Confirm withdrawal"
+  },
+  "errors": {
+    "nameRequired": "Enter a name for the goal.",
+    "nameTooLong": "Name cannot exceed {{max}} characters.",
+    "duplicateName": "A goal with that name already exists.",
+    "duplicateOtherName": "Another goal with that name already exists.",
+    "targetPositive": "Target amount must be greater than 0.",
+    "saveFailed": "We couldn't save the goal.",
+    "accountRequired": "Choose an account.",
+    "amountPositive": "Enter an amount greater than 0.",
+    "exceedsAccountBalance": "Amount exceeds the balance of {{account}} ({{max}})",
+    "exceedsGoalSaved": "Amount exceeds the saved balance ({{max}})",
+    "transferFailed": "We couldn't complete the operation.",
+    "maxGoalsReached": "You can keep up to {{max}} active goals.",
+    "initialNegative": "Initial deposit cannot be negative.",
+    "initialAccountRequired": "Choose which account the initial deposit comes from.",
+    "initialExceedsAccount": "Initial deposit cannot exceed the balance of {{account}} ({{balance}}).",
+    "initialExceedsTarget": "Initial deposit cannot exceed the target amount.",
+    "createFailed": "We couldn't create the goal.",
+    "loadFailed": "We couldn't load your savings goals."
+  }
+}

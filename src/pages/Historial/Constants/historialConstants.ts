@@ -18,32 +18,32 @@ export const EMPTY_HISTORIAL_FILTERS: HistorialAdvancedFilters = {
 
 export const PERIODO_OPTIONS: ReadonlyArray<{
   id: HistorialPeriodo;
-  label: string;
+  labelKey: string;
 }> = [
-  { id: 'mes', label: 'Mes actual' },
-  { id: '3meses', label: 'Últimos 3 meses' },
-  { id: 'año', label: 'Este año' },
-  { id: 'todo', label: 'Todo' },
+  { id: 'mes', labelKey: 'periods.currentMonth' },
+  { id: '3meses', labelKey: 'periods.last3Months' },
+  { id: 'año', labelKey: 'periods.thisYear' },
+  { id: 'todo', labelKey: 'periods.all' },
 ] as const;
 
 export const METHOD_FILTER_OPTIONS: ReadonlyArray<{
   value: 'todos' | PaymentMethod;
-  label: string;
+  labelKey: string;
 }> = [
-  { value: 'todos', label: 'Todos' },
-  { value: 'Efectivo', label: 'Efectivo' },
-  { value: 'Débito', label: 'Débito' },
-  { value: 'Crédito', label: 'Crédito' },
+  { value: 'todos', labelKey: 'methods.all' },
+  { value: 'Efectivo', labelKey: 'methods.cash' },
+  { value: 'Débito', labelKey: 'methods.debit' },
+  { value: 'Crédito', labelKey: 'methods.credit' },
 ] as const;
 
 export const TYPE_FILTER_OPTIONS: ReadonlyArray<{
   value: 'todos' | TxType;
-  label: string;
+  labelKey: string;
 }> = [
-  { value: 'todos', label: 'Todos' },
-  { value: 'ingreso', label: 'Ingresos' },
-  { value: 'gasto', label: 'Gastos' },
-  { value: 'ahorro', label: 'Ahorros' },
+  { value: 'todos', labelKey: 'types.all' },
+  { value: 'ingreso', labelKey: 'types.income' },
+  { value: 'gasto', labelKey: 'types.expense' },
+  { value: 'ahorro', labelKey: 'types.savings' },
 ] as const;
 
 export const HISTORIAL_INPUT_CLS =

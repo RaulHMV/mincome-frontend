@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ErrorState, LoadingState } from '../../components/common/PageState';
 import ApartadosHeader from './Components/ApartadosHeader';
 import ApartadosSummaryCards from './Components/ApartadosSummaryCards';
@@ -9,6 +10,7 @@ import { MAX_GOALS } from './Constants/apartadosConstants';
 import { useApartados } from './hooks/useApartados';
 
 export default function Apartados() {
+  const { t } = useTranslation('apartados');
   const {
     goals,
     freeBalance,
@@ -74,7 +76,7 @@ export default function Apartados() {
         onOpenCreate={openCreateModal}
       />
 
-      {isLoading && <LoadingState label="Cargando tus apartados…" />}
+      {isLoading && <LoadingState label={t('loading')} />}
       {!isLoading && loadError && <ErrorState message={loadError} onRetry={retry} />}
 
       {!isLoading && !loadError && (
@@ -91,9 +93,9 @@ export default function Apartados() {
       <div className="mt-6">
         {goals.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-slate-500">
-            <p className="text-sm font-medium text-slate-600">No tienes apartados activos.</p>
+            <p className="text-sm font-medium text-slate-600">{t('empty.title')}</p>
             <p className="text-xs text-slate-400 mt-1">
-              Crea un nuevo apartado para empezar a reservar capital.
+              {t('empty.subtitle')}
             </p>
           </div>
         ) : (

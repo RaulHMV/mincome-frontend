@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ErrorState, LoadingState } from '../../components/common/PageState';
 import TransactionsTable from '../../components/common/TransactionsTable';
@@ -10,6 +11,7 @@ import { useMovimientos } from './hooks/useMovimientos';
 
 /** Vista principal de gestión y consulta de movimientos financieros. */
 export default function Movimientos() {
+  const { t } = useTranslation('movimientos');
   const {
     totals,
     filter,
@@ -42,10 +44,10 @@ export default function Movimientos() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
         <div>
           <h1 className="text-2xl font-bold text-[#202B33] tracking-tight">
-            Movimientos
+            {t('title')}
           </h1>
           <p className="text-xs sm:text-sm text-[#778089] mt-0.5">
-            Registra y consulta tus ingresos, gastos y ahorros.
+            {t('subtitle')}
           </p>
         </div>
 
@@ -56,7 +58,7 @@ export default function Movimientos() {
             to="/movimientos/nuevo"
           >
             <Plus className="w-4 h-4 stroke-[1.5]" />
-            <span>Nuevo Movimiento</span>
+            <span>{t('newButton')}</span>
           </Link>
         </div>
       </div>
@@ -83,14 +85,14 @@ export default function Movimientos() {
                   : 'text-[#64748B] hover:bg-[#E8EBED]/70 hover:text-[#202B33] font-medium rounded-lg h-9 px-4 text-xs sm:text-sm transition-colors select-none'
               }`}
             >
-              {tab}
+              {t(`tabs.${tab}`)}
             </button>
           ))}
         </div>
 
         {/* Componente compartido con Historial */}
         {isLoading ? (
-          <LoadingState label="Cargando movimientos…" />
+          <LoadingState label={t('loading')} />
         ) : loadError ? (
           <ErrorState message={loadError} onRetry={retry} className="m-4" />
         ) : (
@@ -100,7 +102,7 @@ export default function Movimientos() {
               showActions
               onEdit={handleEdit}
               onDelete={handleDeleteRequest}
-              emptyMessage="Todavía no tienes movimientos aquí. Registra uno con «Nuevo Movimiento»."
+              emptyMessage={t('empty')}
             />
           </div>
         )}
@@ -108,14 +110,14 @@ export default function Movimientos() {
         {/* Paginación */}
         <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3.5 bg-white">
           <p className="text-sm text-slate-500">
-            Página {current} de {pages}
+            {t('pagination.pageOf', { current, pages })}
           </p>
           <div className="flex gap-2">
             <button
               type="button"
               disabled={current === 1}
               onClick={() => setPage(current - 1)}
-              aria-label="Página anterior"
+              aria-label={t('pagination.previous')}
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -124,7 +126,7 @@ export default function Movimientos() {
               type="button"
               disabled={current === pages}
               onClick={() => setPage(current + 1)}
-              aria-label="Página siguiente"
+              aria-label={t('pagination.next')}
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronRight className="h-4 w-4" />

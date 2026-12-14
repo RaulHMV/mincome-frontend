@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { CreditCard } from 'lucide-react';
 import { formatCurrencyMXN } from '../functions/dashboardHelpers';
@@ -14,6 +15,8 @@ export default function BalanceCards({
   creditUsed,
   creditLimit,
 }: BalanceCardsProps) {
+  const { t } = useTranslation('dashboard');
+
   return (
     <>
       {/* 2. 4 Tarjetas Métricas */}
@@ -43,13 +46,13 @@ export default function BalanceCards({
             <CreditCard className="w-5 h-5 stroke-[1.5]" />
           </div>
           <div>
-            <p className="text-sm font-bold text-[#202B33] group-hover:text-[#315B50] transition">Crédito Utilizado</p>
-            <p className="text-xs text-[#64748B]">Dinero financiado por el banco; no se resta de tu efectivo disponible.</p>
+            <p className="text-sm font-bold text-[#202B33] group-hover:text-[#315B50] transition">{t('credit.title')}</p>
+            <p className="text-xs text-[#64748B]">{t('credit.description')}</p>
           </div>
         </div>
         <div className="text-right pl-4 shrink-0">
           <p className="text-lg font-bold font-mono text-[#202B33] tabular-nums">{formatCurrencyMXN(creditUsed)}</p>
-          <p className="text-xs text-[#778089] tabular-nums">de {formatCurrencyMXN(creditLimit)} de límite</p>
+          <p className="text-xs text-[#778089] tabular-nums">{t('credit.ofLimit', { limit: formatCurrencyMXN(creditLimit) })}</p>
         </div>
       </Link>
     </>

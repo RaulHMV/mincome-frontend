@@ -1,0 +1,45 @@
+{
+  "generic": "Algo salió mal. Inténtalo de nuevo en un momento.",
+  "api": {
+    "sessionEnded": "Tu sesión terminó. Vuelve a iniciar sesión.",
+    "network": "No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.",
+    "badResponse": "El servidor respondió algo que no esperábamos."
+  },
+  "auth": {
+    "profileLoadFailed": "No pudimos cargar tu cuenta. Inténtalo de nuevo en un momento.",
+    "unsupportedStep": "Tu cuenta necesita un paso que la app todavía no soporta. Escríbele al equipo.",
+    "signInToContinue": "Inicia sesión para continuar."
+  },
+  "cognito": {
+    "usernameExists": "Ya hay una cuenta con este correo. Inicia sesión; si no la confirmaste, ahí te pediremos el código.",
+    "codeMismatch": "El código no es correcto. Revísalo e inténtalo de nuevo.",
+    "expiredCode": "El código ya venció. Pide uno nuevo.",
+    "invalidPassword": "La contraseña debe tener al menos 8 caracteres, con mayúscula, minúscula y número.",
+    "invalidCredentials": "Correo o contraseña incorrectos.",
+    "passwordResetRequired": "Necesitas crear una contraseña nueva. Usa \"¿Olvidaste tu contraseña?\".",
+    "tooManyAttempts": "Hiciste demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+    "codeDeliveryFailure": "No pudimos enviar el código a tu correo. Inténtalo de nuevo en un momento.",
+    "invalidParameter": "Revisa los datos e inténtalo de nuevo.",
+    "network": "No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "movements": {
+    "fallbackIncome": "Ingreso",
+    "fallbackExpense": "Gasto",
+    "pocketDeposit": "Abono a {{title}}",
+    "pocketWithdrawal": "Retiro de {{title}}",
+    "cardPayment": "Pago tarjeta {{title}}",
+    "transferTo": "Traspaso a {{title}}",
+    "categorySavings": "Ahorro",
+    "categoryTransfer": "Traspaso"
+  },
+  "alerts": {
+    "daysToday": "hoy",
+    "daysTomorrow": "mañana",
+    "daysIn_one": "en {{count}} día",
+    "daysIn_other": "en {{count}} días",
+    "budgetExceeded": "Rebasaste tu presupuesto de {{category}} ({{percentage}}%).",
+    "budgetWarning": "Llevas {{percentage}}% de tu presupuesto de {{category}}.",
+    "cardPayment": "Paga {{amount}} de {{card}} antes del {{dueDate}} (vence {{when}}).",
+    "pocketGoal": "Tu meta {{pocket}} vence {{when}} y va en {{progress}}%."
+  }
+}

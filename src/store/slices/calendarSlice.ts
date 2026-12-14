@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import i18n from '../../i18n';
 import { toIsoDate } from '../../lib/dates';
 import type { RootState } from '../store';
 
@@ -57,7 +58,7 @@ const calendarSlice = createSlice({
 
     selectDate: (state, action: PayloadAction<string>) => {
       if (!isValidIsoDate(action.payload)) {
-        state.lastError = 'La fecha seleccionada no es válida';
+        state.lastError = i18n.t('calendario:errors.invalidDate');
         return;
       }
       state.selectedDateIso = action.payload;

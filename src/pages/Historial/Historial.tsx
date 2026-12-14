@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ErrorState } from '../../components/common/PageState';
 import HistorialFiltersBar from './Components/HistorialFiltersBar';
 import HistorialKpis from './Components/HistorialKpis';
@@ -6,6 +7,7 @@ import { useHistorial } from './hooks/useHistorial';
 
 /** Vista de consulta histórica y filtrado avanzado de movimientos financieros (RF8). */
 export default function Historial() {
+  const { t } = useTranslation('historial');
   const {
     cuentaFiltro,
     searchTerm,
@@ -37,10 +39,10 @@ export default function Historial() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
         <div>
           <h1 className="text-2xl font-bold text-[#202B33] tracking-tight">
-            Historial
+            {t('header.title')}
           </h1>
           <p className="text-xs sm:text-sm text-[#778089] mt-0.5">
-            Busca y filtra todos tus movimientos pasados.
+            {t('header.subtitle')}
           </p>
         </div>
       </div>

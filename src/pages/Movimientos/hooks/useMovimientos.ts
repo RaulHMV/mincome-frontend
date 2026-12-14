@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { MovementKind } from '../../../lib/api/schemas';
 import { movementToTransaction } from '../../../lib/api/view-models';
 import { currentMonth, monthRange } from '../../../lib/dates';
@@ -29,6 +30,7 @@ export interface TransactionEdit {
 
 /** Movimientos: pestañas, paginación y KPIs del mes desde `GET /movements`; editar y borrar transacciones. */
 export function useMovimientos() {
+  const { t } = useTranslation('movimientos');
   const [filter, setFilter] = useState<MovimientosTab>('Todos');
   const [page, setPage] = useState(1);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
@@ -73,7 +75,7 @@ export function useMovimientos() {
       await updateTransaction({ id: editingTx.id, changes }).unwrap();
       setEditingTx(null);
     } catch (error) {
-      setActionError(apiErrorMessage(error, 'No pudimos guardar los cambios.'));
+      setActionError(apiErrorMessage(error, t('errors.saveChanges')));
       setEditFieldErrors(apiFieldErrors(error));
     }
   };
@@ -92,7 +94,7 @@ export function useMovimientos() {
       // Si era el último de la página, regresa una.
       if (visible.length === 1 && current > 1) setPage(current - 1);
     } catch (error) {
-      setActionError(apiErrorMessage(error, 'No pudimos eliminar el movimiento.'));
+      setActionError(apiErrorMessage(error, t('errors.deleteMovement')));
     }
   };
 
@@ -104,7 +106,7 @@ export function useMovimientos() {
     visible,
     isLoading: list.isLoading,
     isFetching: list.isFetching,
-    loadError: list.error ? apiErrorMessage(list.error, 'No pudimos cargar tus movimientos.') : null,
+    loadError: list.error ? apiErrorMessage(list.error, t('errors.loadMovements')) : null,
     retry: () => void list.refetch(),
     editingTx,
     deletingTx,

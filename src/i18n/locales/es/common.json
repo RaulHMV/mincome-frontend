@@ -1,0 +1,44 @@
+{
+    "nav":  {
+                "dashboard":  "Dashboard",
+                "dashboardShort":  "Inicio",
+                "movements":  "Movimientos",
+                "movementsShort":  "Movs.",
+                "goals":  "Apartados",
+                "goalsShort":  "Apartados",
+                "cards":  "Mis Tarjetas",
+                "cardsShort":  "Tarjetas",
+                "calendar":  "Calendario",
+                "calendarShort":  "Calendario",
+                "history":  "Historial",
+                "historyShort":  "Historial",
+                "settings":  "Configuración",
+                "mySpace":  "MI ESPACIO",
+                "main":  "Navegación principal",
+                "mobile":  "Navegación móvil"
+            },
+    "user":  {
+                 "fallbackName":  "Usuario",
+                 "active":  "Usuario activo",
+                 "profile":  "Perfil de usuario",
+                 "closeProfileMenu":  "Cerrar menú de perfil",
+                 "logout":  "Cerrar sesión"
+             },
+    "settings":  {
+                     "title":  "Configuración",
+                     "subtitle":  "Ajusta la app a tu gusto.",
+                     "language":  "Idioma",
+                     "languageHelp":  "Elige el idioma de la app.",
+                     "saved":  "Idioma guardado."
+                 },
+    "header":  {
+                   "mySpace":  "Mi espacio",
+                   "overview":  "Resumen general",
+                   "newMovement":  "Nuevo movimiento",
+                   "notifications":  "Notificaciones",
+                   "closeNotifications":  "Cerrar notificaciones",
+                   "alertsTitle":  "Alertas preventivas",
+                   "alertsError":  "No pudimos cargar tus alertas.",
+                   "alertsEmpty":  "No hay alertas pendientes."
+               }
+}

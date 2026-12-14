@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ErrorState, LoadingState } from '../../components/common/PageState';
 import CalendarGrid from './Components/CalendarGrid';
 import DayDetailMobileSheet from './Components/DayDetailMobileSheet';
@@ -7,6 +8,7 @@ import { getEventsForDay } from './functions/calendarHelpers';
 import { useCalendarSimulator } from './hooks/useCalendarSimulator';
 
 export default function Calendario() {
+  const { t } = useTranslation('calendario');
   const {
     today,
     monthLabel,
@@ -41,9 +43,9 @@ export default function Calendario() {
       {/* 1. CABECERA GENERAL DE LA PÁGINA */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#202B33] tracking-tight">Calendario</h1>
+          <h1 className="text-2xl font-bold text-[#202B33] tracking-tight">{t('header.title')}</h1>
           <p className="text-xs sm:text-sm text-[#778089] mt-0.5">
-            Anticipa tus pagos y explora cómo puede cambiar tu mes.
+            {t('header.subtitle')}
           </p>
         </div>
       </div>
@@ -53,7 +55,7 @@ export default function Calendario() {
       {/* SEGMENTED CONTROL EXCLUSIVO MÓVIL (< sm) */}
       <MobileTabSwitcher activeTab={activeTab} onTabChange={setActiveTab} />
 
-      {isLoading && <LoadingState label="Cargando tu calendario…" />}
+      {isLoading && <LoadingState label={t('loading')} />}
 
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
         {/* 2. COLUMNA IZQUIERDA: CALENDARIO */}

@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { formatMXN } from '../../../lib/utils';
 import type { UpcomingCardDateRow } from '../types/tarjetas.types';
 
@@ -9,22 +10,23 @@ interface UpcomingDatesTableProps {
 
 /** Tabla inferior "Fechas que importan" (Conexión con Calendario RF5). */
 export default function UpcomingDatesTable({ rows }: UpcomingDatesTableProps) {
+  const { t } = useTranslation('tarjetas');
   return (
     <section className="space-y-2.5 pt-1">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-sm sm:text-base font-bold text-[#202B33]">
-            Fechas que importan
+            {t('upcoming.title')}
           </h2>
           <p className="text-xs text-[#778089]">
-            Control consolidado de cortes y pagos para no generar intereses.
+            {t('upcoming.subtitle')}
           </p>
         </div>
         <Link
           to="/calendario"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#202B33] transition"
         >
-          <span>Ver calendario</span>
+          <span>{t('upcoming.viewCalendar')}</span>
           <ArrowRight className="h-3.5 w-3.5 stroke-[1.5]" />
         </Link>
       </div>
@@ -34,22 +36,22 @@ export default function UpcomingDatesTable({ rows }: UpcomingDatesTableProps) {
           <thead className="border-b border-slate-100 bg-[#F8FAFC]/70">
             <tr>
               <th className="py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                Tarjeta
+                {t('upcoming.colCard')}
               </th>
               <th className="py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                Próximo corte
+                {t('upcoming.colNextCut')}
               </th>
               <th className="py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                Fecha de pago
+                {t('upcoming.colDueDate')}
               </th>
               <th className="py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-wider text-right">
-                Pago para no generar intereses
+                {t('upcoming.colPayment')}
               </th>
               <th className="py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center">
-                Días restantes
+                {t('upcoming.colDaysLeft')}
               </th>
               <th className="py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center">
-                Estado
+                {t('upcoming.colStatus')}
               </th>
             </tr>
           </thead>
@@ -57,7 +59,7 @@ export default function UpcomingDatesTable({ rows }: UpcomingDatesTableProps) {
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-6 text-center text-xs text-[#778089]">
-                  No hay tarjetas de crédito registradas para mostrar.
+                  {t('upcoming.empty')}
                 </td>
               </tr>
             ) : (
@@ -76,10 +78,10 @@ export default function UpcomingDatesTable({ rows }: UpcomingDatesTableProps) {
                     </div>
                   </td>
                   <td className="py-3 px-4 text-[13px] text-slate-600">
-                    Día {cutDay} de cada mes
+                    {t('upcoming.dayOfMonth', { day: cutDay })}
                   </td>
                   <td className="py-3 px-4 text-[13px] text-slate-600">
-                    Día {dueDay} de cada mes
+                    {t('upcoming.dayOfMonth', { day: dueDay })}
                   </td>
                   <td className="py-3 px-4 text-right">
                     <span className="text-[13px] font-bold tabular-nums text-[#202B33]">
@@ -88,17 +90,17 @@ export default function UpcomingDatesTable({ rows }: UpcomingDatesTableProps) {
                   </td>
                   <td className="py-3 px-4 text-center">
                     <span className="inline-flex items-center rounded-md bg-slate-100 border border-slate-200/60 px-2 py-0.5 text-[11px] font-semibold text-slate-700 tabular-nums">
-                      {daysUntilDue} días
+                      {t('upcoming.days', { count: daysUntilDue })}
                     </span>
                   </td>
                   <td className="py-3 px-4 text-center">
                     {hasDebt ? (
                       <span className="inline-flex items-center rounded-md border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-                        Pendiente
+                        {t('upcoming.pending')}
                       </span>
                     ) : (
                       <span className="inline-flex items-center rounded-md border border-emerald-200/60 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                        Al corriente
+                        {t('upcoming.upToDate')}
                       </span>
                     )}
                   </td>

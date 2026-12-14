@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import i18n from '../i18n';
 
 /* ───────── Helpers y constantes de validación estricta ───────── */
 
@@ -57,7 +58,7 @@ export function getPasswordIdentityError(
   const lowerPassword = password.toLowerCase();
   const emailPrefix = email.trim().split('@')[0]?.toLowerCase() ?? '';
   if (emailPrefix.length >= 3 && lowerPassword.includes(emailPrefix)) {
-    return 'La contraseña no debe contener tu correo electrónico';
+    return i18n.t('auth:validation.passwordContainsEmail');
   }
 
   const nameTokens = name
@@ -66,7 +67,7 @@ export function getPasswordIdentityError(
     .split(/\s+/)
     .filter((token) => token.length >= 3);
   if (nameTokens.some((token) => lowerPassword.includes(token))) {
-    return 'La contraseña no debe contener tu nombre o apellido';
+    return i18n.t('auth:validation.passwordContainsName');
   }
 
   return undefined;
@@ -75,61 +76,61 @@ export function getPasswordIdentityError(
 /* ───────── Esquemas de autenticación (PostgreSQL mincome-start / Amazon Cognito) ───────── */
 
 export const nameSchema = z
-  .string({ message: 'El nombre completo es obligatorio' })
+  .string({ error: () => i18n.t('auth:validation.nameRequired') })
   .trim()
   .transform((val) => val.replace(/\s+/g, ' '))
   .pipe(
     z
       .string()
-      .min(5, 'Ingresa tu nombre y apellido (mínimo 5 caracteres)')
-      .max(100, 'El nombre no puede exceder 100 caracteres')
+      .min(5, { error: () => i18n.t('auth:validation.nameMin') })
+      .max(100, { error: () => i18n.t('auth:validation.nameMax') })
       .regex(
         /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]{2,}(?:\s+[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]{2,})+$/,
-        'Ingresa al menos un nombre y un apellido válidos (solo letras, mínimo 2 letras por palabra)',
+        { error: () => i18n.t('auth:validation.nameFormat') },
       )
-      .refine(hasNoRepeatedChars, 'El nombre contiene caracteres repetidos inválidos'),
+      .refine(hasNoRepeatedChars, { error: () => i18n.t('auth:validation.nameRepeatedChars') }),
   );
 
 export const emailSchema = z
-  .string({ message: 'El correo electrónico es obligatorio' })
+  .string({ error: () => i18n.t('auth:validation.emailRequired') })
   .trim()
-  .min(1, 'El correo electrónico es obligatorio')
-  .max(254, 'El correo no puede exceder 254 caracteres')
-  .refine(hasNoWhitespace, 'El correo no puede contener espacios')
+  .min(1, { error: () => i18n.t('auth:validation.emailRequired') })
+  .max(254, { error: () => i18n.t('auth:validation.emailMax') })
+  .refine(hasNoWhitespace, { error: () => i18n.t('auth:validation.emailNoSpaces') })
   .refine(
     (val) => !val.startsWith('.') && !val.includes('.@') && !val.includes('..'),
-    'El correo tiene puntos en posiciones inválidas',
+    { error: () => i18n.t('auth:validation.emailInvalidDots') },
   )
   .regex(
     /^[a-zA-Z0-9](?:[a-zA-Z0-9._%+-]{0,62}[a-zA-Z0-9])?@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/,
-    'Ingresa un correo electrónico válido (usuario@dominio.ext)',
+    { error: () => i18n.t('auth:validation.emailInvalid') },
   )
   .transform((val) => val.toLowerCase());
 
 /** Las reglas de Cognito (8 caracteres, mayúscula, minúscula y número) más algunas del equipo. */
 export const passwordRulesSchema = z
-  .string({ message: 'La contraseña es obligatoria' })
-  .min(8, 'Mínimo 8 caracteres')
-  .max(128, 'Máximo 128 caracteres')
-  .refine(hasNoWhitespace, 'No puede contener espacios')
+  .string({ error: () => i18n.t('auth:validation.passwordRequired') })
+  .min(8, { error: () => i18n.t('auth:validation.passwordMin') })
+  .max(128, { error: () => i18n.t('auth:validation.passwordMax') })
+  .refine(hasNoWhitespace, { error: () => i18n.t('auth:validation.noSpaces') })
   .refine(
     (val) => ASCII_PRINTABLE_REGEX.test(val),
-    'Solo se permiten caracteres estándar sin emojis ni acentos',
+    { error: () => i18n.t('auth:validation.passwordAsciiOnly') },
   )
-  .regex(/[A-Z]/, 'Incluye al menos una letra mayúscula (A-Z)')
-  .regex(/[a-z]/, 'Incluye al menos una letra minúscula (a-z)')
-  .regex(/[0-9]/, 'Incluye al menos un número (0-9)')
-  .refine(hasNoRepeatedChars, 'No repitas el mismo carácter 3 o más veces seguidas')
-  .refine((val) => !hasSequentialPattern(val), 'Evita secuencias obvias (ej. 1234, abcd, qwer)')
+  .regex(/[A-Z]/, { error: () => i18n.t('auth:validation.passwordUppercase') })
+  .regex(/[a-z]/, { error: () => i18n.t('auth:validation.passwordLowercase') })
+  .regex(/[0-9]/, { error: () => i18n.t('auth:validation.passwordNumber') })
+  .refine(hasNoRepeatedChars, { error: () => i18n.t('auth:validation.passwordNoRepeated') })
+  .refine((val) => !hasSequentialPattern(val), { error: () => i18n.t('auth:validation.passwordNoSequences') })
   .refine(
     (val) => !COMMON_WEAK_PASSWORDS.some((weak) => val.toLowerCase().includes(weak)),
-    'Contraseña demasiado común o predecible',
+    { error: () => i18n.t('auth:validation.passwordTooCommon') },
   );
 
 /** Al iniciar sesión solo se pide que no esté vacía: Cognito decide si es correcta. */
 export const loginPasswordSchema = z
-  .string({ message: 'Escribe tu contraseña' })
-  .min(1, 'Escribe tu contraseña');
+  .string({ error: () => i18n.t('auth:validation.loginPasswordRequired') })
+  .min(1, { error: () => i18n.t('auth:validation.loginPasswordRequired') });
 
 export const loginSchema = z
   .object({
@@ -142,7 +143,7 @@ export const loginSchema = z
 export const confirmationCodeSchema = z
   .string()
   .trim()
-  .regex(/^\d{6}$/, 'El código tiene 6 dígitos');
+  .regex(/^\d{6}$/, { error: () => i18n.t('auth:validation.codeFormat') });
 
 export const registerSchema = z
   .object({
@@ -150,11 +151,11 @@ export const registerSchema = z
     email: emailSchema,
     password: passwordRulesSchema,
     confirmPassword: z
-      .string({ message: 'Confirma tu contraseña' })
-      .min(1, 'Confirma tu contraseña')
-      .refine(hasNoWhitespace, 'No puede contener espacios'),
+      .string({ error: () => i18n.t('auth:validation.confirmPasswordRequired') })
+      .min(1, { error: () => i18n.t('auth:validation.confirmPasswordRequired') })
+      .refine(hasNoWhitespace, { error: () => i18n.t('auth:validation.noSpaces') }),
     acceptTerms: z.literal(true, {
-      message: 'Debes aceptar los términos y condiciones',
+      error: () => i18n.t('auth:validation.acceptTermsRequired'),
     }),
   })
   .strict()
@@ -163,7 +164,7 @@ export const registerSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['confirmPassword'],
-        message: 'Las contraseñas no coinciden',
+        message: i18n.t('auth:validation.passwordsMismatch'),
       });
     }
     const identityError = getPasswordIdentityError(data.password, data.email, data.name);
@@ -187,27 +188,27 @@ export function evaluatePasswordChecklist(password: string): PasswordChecklistIt
   return [
     {
       id: 'min-length',
-      label: 'Mínimo 8 caracteres',
+      label: i18n.t('auth:passwordChecklist.minLength'),
       met: password.length >= 8,
     },
     {
       id: 'allowed-chars',
-      label: 'Sin espacios ni caracteres no permitidos',
+      label: i18n.t('auth:passwordChecklist.allowedChars'),
       met: password.length > 0 && hasNoWhitespace(password) && ASCII_PRINTABLE_REGEX.test(password),
     },
     {
       id: 'upper-lower',
-      label: 'Una mayúscula y una minúscula',
+      label: i18n.t('auth:passwordChecklist.upperLower'),
       met: /[A-Z]/.test(password) && /[a-z]/.test(password),
     },
     {
       id: 'number',
-      label: 'Al menos un número',
+      label: i18n.t('auth:passwordChecklist.number'),
       met: /[0-9]/.test(password),
     },
     {
       id: 'no-patterns',
-      label: 'Sin repeticiones (aaa, 111) ni secuencias (1234, abcd)',
+      label: i18n.t('auth:passwordChecklist.noPatterns'),
       met: password.length > 0 && hasNoRepeatedChars(password) && !hasSequentialPattern(password),
     },
   ];

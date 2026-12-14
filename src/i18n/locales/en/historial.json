@@ -1,0 +1,73 @@
+{
+  "header": {
+    "title": "History",
+    "subtitle": "Search and filter all your past transactions."
+  },
+  "kpis": {
+    "income": {
+      "title": "Income in period",
+      "subtitle": "Total filtered inflows"
+    },
+    "expense": {
+      "title": "Expenses in period",
+      "subtitle": "Total filtered outflows"
+    },
+    "balance": {
+      "title": "Net balance / Savings",
+      "positive": "Positive flow in period",
+      "negative": "Deficit in period"
+    }
+  },
+  "periods": {
+    "currentMonth": "This month",
+    "last3Months": "Last 3 months",
+    "thisYear": "This year",
+    "all": "All"
+  },
+  "methods": {
+    "all": "All",
+    "cash": "Cash",
+    "debit": "Debit",
+    "credit": "Credit"
+  },
+  "types": {
+    "all": "All",
+    "income": "Income",
+    "expense": "Expenses",
+    "savings": "Savings"
+  },
+  "filters": {
+    "searchPlaceholder": "Search by description or category…",
+    "searchAria": "Search transactions",
+    "advancedButton": "Advanced filters",
+    "cardLabel": "Card:",
+    "selectedAccount": "selected",
+    "removeFilter": "Remove filter",
+    "from": "From",
+    "to": "To",
+    "category": "Category",
+    "allCategories": "All",
+    "method": "Payment method",
+    "type": "Transaction type",
+    "amountRange": "Amount range ($)",
+    "minPlaceholder": "Min: $0",
+    "minAria": "Minimum amount",
+    "maxPlaceholder": "Max: $20,000",
+    "maxAria": "Maximum amount",
+    "clear": "Clear filters",
+    "hide": "Hide filters"
+  },
+  "results": {
+    "searching": "Searching…",
+    "count_one": "{{count}} result found",
+    "count_other": "{{count}} results found",
+    "loading": "Loading history…",
+    "pageOf": "Page {{current}} of {{total}}",
+    "prevPage": "Previous page",
+    "nextPage": "Next page"
+  },
+  "errors": {
+    "invalidRange": "The \"To\" date must be on or after the \"From\" date (and within the selected period).",
+    "loadFailed": "We couldn't load your history."
+  }
+}

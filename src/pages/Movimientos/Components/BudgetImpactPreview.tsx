@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { Budget } from '../../../types';
 import { formatCurrencyMXN } from '../functions/movimientosHelpers';
 
@@ -11,6 +12,7 @@ export default function BudgetImpactPreview({
   budget,
   pendingAmount,
 }: BudgetImpactPreviewProps) {
+  const { t } = useTranslation('movimientos');
   if (!budget) return null;
 
   const currentSpent = budget.spent;
@@ -28,16 +30,29 @@ export default function BudgetImpactPreview({
   const barCls =
     pct >= 100 ? 'bg-rose-500' : pct >= umbral ? 'bg-amber-500' : 'bg-emerald-500';
 
+  const summaryText =
+    pendingAmount > 0
+      ? t('budgetImpact.summaryProjected', {
+          category: budget.category,
+          current: formatCurrencyMXN(currentSpent),
+          pending: formatCurrencyMXN(pendingAmount),
+          projected: formatCurrencyMXN(projectedSpent),
+          limit: formatCurrencyMXN(budget.limit),
+        })
+      : t('budgetImpact.summary', {
+          category: budget.category,
+          current: formatCurrencyMXN(currentSpent),
+          limit: formatCurrencyMXN(budget.limit),
+        });
+
   return (
     <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-medium text-[#202B33] tabular-nums">
-          Presupuesto de {budget.category} · Actual: {formatCurrencyMXN(currentSpent)}
-          {pendingAmount > 0 ? ` + ${formatCurrencyMXN(pendingAmount)} = ${formatCurrencyMXN(projectedSpent)}` : ''}
-          {' / '}Tope: {formatCurrencyMXN(budget.limit)}
+          {summaryText}
         </span>
         <span className={`font-semibold text-[11px] px-2 py-0.5 rounded-full tabular-nums ${badgeCls}`}>
-          {pct}% del tope
+          {t('budgetImpact.percentOfLimit', { pct })}
         </span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">

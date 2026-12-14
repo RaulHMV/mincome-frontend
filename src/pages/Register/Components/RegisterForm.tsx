@@ -1,4 +1,5 @@
 import { Check, Circle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import AuthInput from '../../../components/auth/AuthInput';
 import AuthNotice from '../../../components/auth/AuthNotice';
 import AuthPasswordInput from '../../../components/auth/AuthPasswordInput';
@@ -16,6 +17,7 @@ export default function RegisterForm({
   onFieldBlur,
   onSubmit,
 }: RegisterFormProps) {
+  const { t } = useTranslation('auth');
   const passwordChecklist = evaluatePasswordChecklist(values.password);
   const showPasswordChecklist = values.password.length > 0 || Boolean(errors?.password);
   const passwordsMatch =
@@ -29,12 +31,12 @@ export default function RegisterForm({
 
       <AuthInput
         id="register-name"
-        label="Nombre completo"
+        label={t('fields.fullName')}
         type="text"
         value={values.name}
         onChange={(value) => onFieldChange('name', value)}
         onBlur={() => onFieldBlur('name')}
-        placeholder="Tu nombre y apellido"
+        placeholder={t('fields.fullNamePlaceholder')}
         autoComplete="name"
         disabled={isSubmitting}
         error={errors?.name}
@@ -42,12 +44,12 @@ export default function RegisterForm({
 
       <AuthInput
         id="register-email"
-        label="Correo electrónico"
+        label={t('fields.email')}
         type="email"
         value={values.email}
         onChange={(value) => onFieldChange('email', value)}
         onBlur={() => onFieldBlur('email')}
-        placeholder="nombre@ejemplo.com"
+        placeholder={t('fields.emailPlaceholder')}
         autoComplete="email"
         noSpaces={true}
         disabled={isSubmitting}
@@ -57,19 +59,19 @@ export default function RegisterForm({
       <div>
         <AuthPasswordInput
           id="register-password"
-          label="Contraseña"
+          label={t('fields.password')}
           value={values.password}
           onChange={(value) => onFieldChange('password', value)}
           onBlur={() => onFieldBlur('password')}
-          placeholder="Crea una contraseña segura"
-          toggleAriaLabel="Alternar contraseña"
+          placeholder={t('register.passwordPlaceholder')}
+          toggleAriaLabel={t('fields.togglePassword')}
           autoComplete="new-password"
           disabled={isSubmitting}
           error={errors?.password}
         />
         {showPasswordChecklist && (
           <ul
-            aria-label="Requisitos de contraseña"
+            aria-label={t('register.passwordRequirementsAria')}
             className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 rounded-xl border border-slate-200/80 bg-[#FAF9F6] px-3 py-2"
           >
             {passwordChecklist.map((item) => (
@@ -98,12 +100,12 @@ export default function RegisterForm({
       <div>
         <AuthPasswordInput
           id="register-confirm-password"
-          label="Confirmar contraseña"
+          label={t('fields.confirmPassword')}
           value={values.confirmPassword}
           onChange={(value) => onFieldChange('confirmPassword', value)}
           onBlur={() => onFieldBlur('confirmPassword')}
-          placeholder="Repite tu contraseña"
-          toggleAriaLabel="Alternar confirmación de contraseña"
+          placeholder={t('fields.confirmPasswordPlaceholder')}
+          toggleAriaLabel={t('fields.toggleConfirmPassword')}
           autoComplete="new-password"
           disabled={isSubmitting}
           error={errors?.confirmPassword}
@@ -111,7 +113,7 @@ export default function RegisterForm({
         {passwordsMatch && (
           <p className="mt-1 flex items-center gap-1 text-xs font-medium text-emerald-600">
             <Check className="w-3.5 h-3.5 shrink-0 stroke-[2.2]" aria-hidden="true" />
-            <span>Las contraseñas coinciden</span>
+            <span>{t('register.passwordsMatch')}</span>
           </p>
         )}
       </div>
@@ -131,7 +133,7 @@ export default function RegisterForm({
             className="w-4 h-4 rounded border-slate-300 text-[#202B33] focus:ring-[#202B33] cursor-pointer"
           />
           <label htmlFor="terms" className="text-xs text-[#778089] cursor-pointer select-none leading-none">
-            Acepto los Términos y la Política de privacidad
+            {t('register.acceptTerms')}
           </label>
         </div>
         {errors?.acceptTerms && (
@@ -141,7 +143,10 @@ export default function RegisterForm({
         )}
       </div>
 
-      <AuthSubmitButton label={isSubmitting ? 'Creando tu cuenta…' : 'Crear cuenta'} disabled={isSubmitting} />
+      <AuthSubmitButton
+        label={isSubmitting ? t('register.submitting') : t('register.submit')}
+        disabled={isSubmitting}
+      />
     </form>
   );
 }

@@ -18,7 +18,7 @@ export type TransferDialogState = {
 
 export interface GoalIconOption {
   id: GoalIcon;
-  label: string;
+  labelKey: string;
   icon: LucideIcon;
 }
 

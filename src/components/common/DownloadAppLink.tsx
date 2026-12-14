@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { Smartphone } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * El APK que publica el workflow Deploy en el mismo dominio del front
@@ -19,6 +20,8 @@ const STYLES: Record<DownloadAppLinkProps['variant'], string> = {
 
 /** "Descarga la app para Android". No aparece dentro de la propia app. */
 export default function DownloadAppLink({ variant }: DownloadAppLinkProps) {
+  const { t } = useTranslation('auth');
+
   if (Capacitor.isNativePlatform()) {
     return null;
   }
@@ -28,7 +31,7 @@ export default function DownloadAppLink({ variant }: DownloadAppLinkProps) {
         className={variant === 'auth' ? 'h-4 w-4 stroke-[1.75]' : 'h-5 w-5 flex-shrink-0 stroke-[1.5] text-[#778089]'}
       />
       <span className="truncate">
-        {variant === 'auth' ? 'Descarga la app para Android' : 'App para Android'}
+        {variant === 'auth' ? t('downloadApp.auth') : t('downloadApp.sidebar')}
       </span>
     </a>
   );

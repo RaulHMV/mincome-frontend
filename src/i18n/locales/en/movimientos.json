@@ -1,0 +1,136 @@
+{
+  "title": "Transactions",
+  "subtitle": "Record and review your income, expenses, and savings.",
+  "newButton": "New Transaction",
+  "loading": "Loading transactions…",
+  "empty": "No transactions here yet. Add one with \"New Transaction\".",
+  "tabs": {
+    "Todos": "All",
+    "Gastos": "Expenses",
+    "Ingresos": "Income",
+    "Ahorros": "Savings"
+  },
+  "pagination": {
+    "pageOf": "Page {{current}} of {{pages}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "kpis": {
+    "incomeTitle": "Recorded income",
+    "incomeSubtitle": "What came in this month",
+    "expenseTitle": "Recorded expenses",
+    "expenseSubtitle": "What went out this month",
+    "savingsTitle": "Sent to goals",
+    "savingsSubtitle": "Contributions to your goals this month"
+  },
+  "errors": {
+    "loadMovements": "We couldn't load your transactions.",
+    "saveChanges": "We couldn't save your changes.",
+    "deleteMovement": "We couldn't delete the transaction.",
+    "loadMovement": "We couldn't load the transaction.",
+    "loadFormData": "We couldn't load your categories and accounts.",
+    "createMovement": "We couldn't record the transaction."
+  },
+  "form": {
+    "backAria": "Back to transactions",
+    "pageTitle": "Record transaction",
+    "pageSubtitle": "Log income or expenses to update your balances",
+    "loading": "Loading your categories and accounts…",
+    "cardTitle": "New transaction",
+    "cardSubtitle": "Record what comes in, goes out, or goes to savings.",
+    "tabs": {
+      "gasto": "Expense",
+      "ingreso": "Income"
+    },
+    "amountLabel": "Amount (MXN)",
+    "conceptLabel": "Concept",
+    "conceptPlaceholderIncome": "e.g. Payroll, Freelance",
+    "conceptPlaceholderExpense": "e.g. Groceries, Uber",
+    "dateLabel": "Date",
+    "categoryLabel": "Category",
+    "incomeSourceLabel": "Income source",
+    "chargeLabel": "Charge to",
+    "cardButton": "Card",
+    "cashButton": "Cash",
+    "accountOrCardLabel": "Account or Card",
+    "noCardsHint": "You don't have any cards yet. For now, record the expense in cash.",
+    "creditHint": "This expense will increase your credit card balance due.",
+    "debitHint": "It will be deducted immediately from your available account balance.",
+    "availableCash": "Available cash",
+    "depositMethodLabel": "Deposit method",
+    "debitAccountButton": "Debit Account",
+    "debitAccountLabel": "Receiving debit account",
+    "noDebitAccountsHint": "You don't have any debit accounts yet. For now, record the income in cash.",
+    "debitAccountOption": "{{name}} (Avail: {{balance}})",
+    "cardOptionCredit": "{{label}} (Credit - Avail: {{amount}})",
+    "cardOptionDebit": "{{label}} (Debit - Avail: {{amount}})",
+    "recurrenceLabel": "Recurring transaction?",
+    "recurrence": {
+      "Puntual": "One-time",
+      "Quincenal": "Biweekly",
+      "Mensual": "Monthly"
+    },
+    "recurrenceHint": {
+      "Quincenal": "Will be scheduled periodically as a biweekly event.",
+      "Mensual": "Will be scheduled periodically as a monthly event."
+    },
+    "willRecordExpense": "Will be recorded as an expense.",
+    "willRecordIncome": "Will be recorded as an income.",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "submitExpense": "Record expense",
+    "submitIncome": "Record income",
+    "validation": {
+      "amountPositive": "Enter an amount greater than zero.",
+      "invalidDate": "Select a valid date.",
+      "conceptMaxLength": "Concept cannot exceed 120 characters.",
+      "incomeConceptRequired": "Concept is required to record an income.",
+      "incomeCategoryRequired": "Select the income source.",
+      "cashAccountMissing": "We couldn't find your cash account.",
+      "debitAccountMissing": "You don't have a debit account to receive this income.",
+      "expenseCategoryRequired": "Select a category for the expense.",
+      "cardRequired": "Select a card."
+    }
+  },
+  "budgetImpact": {
+    "summary": "{{category}} budget · Current: {{current}} / Limit: {{limit}}",
+    "summaryProjected": "{{category}} budget · Current: {{current}} + {{pending}} = {{projected}} / Limit: {{limit}}",
+    "percentOfLimit": "{{pct}}% of limit"
+  },
+  "editModal": {
+    "titleIncome": "Edit Income",
+    "titleExpense": "Edit Expense",
+    "subtitleIncome": "Update the details of the recorded income",
+    "subtitleExpense": "Update the details of the recorded expense",
+    "closeAria": "Close modal",
+    "loading": "Loading transaction…",
+    "conceptLabel": "Concept",
+    "amountLabel": "Amount (MXN)",
+    "dateLabel": "Date",
+    "incomeSourceLabel": "Income source",
+    "expenseCategoryLabel": "Expense category",
+    "receivedIn": "Received in",
+    "paidWith": "Paid with",
+    "changeMethodHint": "To change the method, delete the transaction and record it again.",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "save": "Save changes",
+    "validation": {
+      "conceptRequired": "Concept is required.",
+      "amountPositive": "Enter an amount greater than zero.",
+      "maxTwoDecimals": "Maximum 2 decimal places.",
+      "invalidDate": "Select a valid date."
+    }
+  },
+  "deleteModal": {
+    "dialogAria": "Confirm deletion",
+    "closeAria": "Close modal",
+    "title": "Delete transaction?",
+    "description": "This action cannot be undone. The record will be removed from your history and your balances will update.",
+    "fallbackCategory": "Transaction",
+    "fallbackConcept": "No concept",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "confirm": "Delete transaction"
+  }
+}

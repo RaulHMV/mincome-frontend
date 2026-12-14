@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
 import { autoSignIn, signIn, signOut } from 'aws-amplify/auth';
 import { z } from 'zod';
+import i18n from '../../i18n';
 import { ApiError, apiRequest } from '../../lib/api-client';
 import { authErrorMessage, authErrorName } from '../../lib/auth/auth-errors';
 import { getIdToken } from '../../lib/auth/session';
@@ -71,9 +72,9 @@ function toAuthUser(me: z.infer<typeof meSchema>): AuthUser {
   };
 }
 
-const PROFILE_ERROR = 'No pudimos cargar tu cuenta. Inténtalo de nuevo en un momento.';
+const profileLoadError = () => i18n.t('errors:auth.profileLoadFailed');
 
-const profileErrorMessage = (error: unknown) => (error instanceof ApiError ? error.message : PROFILE_ERROR);
+const profileErrorMessage = (error: unknown) => (error instanceof ApiError ? error.message : profileLoadError());
 
 /** Trae el usuario real de la API. */
 export const loadProfile = createAsyncThunk<AuthUser, void, { rejectValue: string }>(
@@ -95,7 +96,7 @@ export const loadProfile = createAsyncThunk<AuthUser, void, { rejectValue: strin
 export const restoreSession = createAsyncThunk<string | null>('auth/restoreSession', async (_, { dispatch }) => {
   if (!(await getIdToken())) return null;
   const result = await dispatch(loadProfile());
-  return loadProfile.rejected.match(result) ? (result.payload ?? PROFILE_ERROR) : null;
+  return loadProfile.rejected.match(result) ? (result.payload ?? profileLoadError()) : null;
 });
 
 /** Qué sigue después de mandar correo y contraseña. */
@@ -126,7 +127,7 @@ export const signInWithPassword = createAsyncThunk<
         return 'resetPassword';
       default:
         await signOut().catch(() => undefined);
-        return rejectWithValue('Tu cuenta necesita un paso que la app todavía no soporta. Escríbele al equipo.');
+        return rejectWithValue(i18n.t('errors:auth.unsupportedStep'));
     }
   } catch (error) {
     return rejectWithValue(authErrorMessage(error));
@@ -135,7 +136,7 @@ export const signInWithPassword = createAsyncThunk<
   const profile = await dispatch(loadProfile());
   if (loadProfile.rejected.match(profile)) {
     await signOut().catch(() => undefined);
-    return rejectWithValue(profile.payload ?? PROFILE_ERROR);
+    return rejectWithValue(profile.payload ?? profileLoadError());
   }
   return 'done';
 });
@@ -146,14 +147,14 @@ export const completeAutoSignIn = createAsyncThunk<void, void, { rejectValue: st
   async (_, { dispatch, rejectWithValue }) => {
     try {
       const { nextStep } = await autoSignIn();
-      if (nextStep.signInStep !== 'DONE') return rejectWithValue('Inicia sesión para continuar.');
+      if (nextStep.signInStep !== 'DONE') return rejectWithValue(i18n.t('errors:auth.signInToContinue'));
     } catch (error) {
       return rejectWithValue(authErrorMessage(error));
     }
     const profile = await dispatch(loadProfile());
     if (loadProfile.rejected.match(profile)) {
       await signOut().catch(() => undefined);
-      return rejectWithValue(profile.payload ?? PROFILE_ERROR);
+      return rejectWithValue(profile.payload ?? profileLoadError());
     }
   },
 );
@@ -253,7 +254,7 @@ export const selectIsAuthenticated = createSelector(
   (auth) => auth.status === 'authenticated',
 );
 
-export const selectUserFirstName = createSelector([selectCurrentUser], (user) => {
-  const first = user?.name.trim().split(/\s+/)[0];
-  return first || 'Usuario';
-});
+export const selectUserFirstName = (state: RootState) => {
+  const first = state.auth.user?.name.trim().split(/\s+/)[0];
+  return first || i18n.t('common:user.fallbackName');
+};

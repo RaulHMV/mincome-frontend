@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { confirmResetPassword, resetPassword } from 'aws-amplify/auth';
+import i18n from '../../../i18n';
 import { authErrorMessage, authErrorName } from '../../../lib/auth/auth-errors';
 import { useCooldown } from '../../../lib/hooks/useCooldown';
 import {
@@ -169,7 +170,7 @@ export function useLoginForm() {
     setIsSubmitting(false);
 
     if (signInWithPassword.rejected.match(outcome)) {
-      setFormError(outcome.payload ?? 'No pudimos iniciar sesión. Inténtalo de nuevo.');
+      setFormError(outcome.payload ?? i18n.t('auth:login.fallbackError'));
       registerFailedAttempt();
       return;
     }
@@ -182,7 +183,7 @@ export function useLoginForm() {
       navigate(`/confirm-account?email=${encodeURIComponent(email)}`, { state: { fromLogin: true } });
     } else if (outcome.payload === 'resetPassword') {
       openRecovery(email);
-      setRecoveryNotice('Necesitas crear una contraseña nueva. Te mandaremos un código a tu correo.');
+      setRecoveryNotice(i18n.t('auth:recovery.mustResetNotice'));
     } else {
       navigate('/', { replace: true });
     }
@@ -201,7 +202,7 @@ export function useLoginForm() {
     try {
       await resetPassword({ username: email });
       setRecoveryStep('code');
-      setRecoveryNotice(`Si hay una cuenta con ${email}, te mandamos un código. Revisa también la carpeta de spam.`);
+      setRecoveryNotice(i18n.t('auth:recovery.codeSentNotice', { email }));
       resendCooldown.start();
     } catch (error) {
       setRecoveryFormError(authErrorMessage(error));
@@ -247,7 +248,7 @@ export function useLoginForm() {
       });
       closeRecovery();
       setValues({ email: recoveryEmail, password: '' });
-      setNotice('Listo, ya puedes entrar con tu contraseña nueva.');
+      setNotice(i18n.t('auth:recovery.passwordChangedNotice'));
     } catch (error) {
       const name = authErrorName(error);
       if (name === 'CodeMismatchException' || name === 'ExpiredCodeException') {

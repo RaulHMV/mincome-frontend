@@ -1,0 +1,45 @@
+{
+  "generic": "Something went wrong. Try again in a moment.",
+  "api": {
+    "sessionEnded": "Your session ended. Please log in again.",
+    "network": "We couldn't connect. Check your connection and try again.",
+    "badResponse": "The server returned an unexpected response."
+  },
+  "auth": {
+    "profileLoadFailed": "We couldn't load your account. Try again in a moment.",
+    "unsupportedStep": "Your account requires a step this app doesn't support yet. Contact the team.",
+    "signInToContinue": "Log in to continue."
+  },
+  "cognito": {
+    "usernameExists": "An account with this email already exists. Log in; if you haven't confirmed it, we'll ask for the code there.",
+    "codeMismatch": "That code isn't right. Check it and try again.",
+    "expiredCode": "That code has expired. Request a new one.",
+    "invalidPassword": "Password must be at least 8 characters, with uppercase, lowercase, and a number.",
+    "invalidCredentials": "Incorrect email or password.",
+    "passwordResetRequired": "You need to create a new password. Use \"Forgot your password?\".",
+    "tooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
+    "codeDeliveryFailure": "We couldn't send the code to your email. Try again in a moment.",
+    "invalidParameter": "Check your details and try again.",
+    "network": "We couldn't connect. Check your connection and try again."
+  },
+  "movements": {
+    "fallbackIncome": "Income",
+    "fallbackExpense": "Expense",
+    "pocketDeposit": "Deposit to {{title}}",
+    "pocketWithdrawal": "Withdrawal from {{title}}",
+    "cardPayment": "Card payment {{title}}",
+    "transferTo": "Transfer to {{title}}",
+    "categorySavings": "Savings",
+    "categoryTransfer": "Transfer"
+  },
+  "alerts": {
+    "daysToday": "today",
+    "daysTomorrow": "tomorrow",
+    "daysIn_one": "in {{count}} day",
+    "daysIn_other": "in {{count}} days",
+    "budgetExceeded": "You exceeded your {{category}} budget ({{percentage}}%).",
+    "budgetWarning": "You've used {{percentage}}% of your {{category}} budget.",
+    "cardPayment": "Pay {{amount}} on {{card}} before {{dueDate}} (due {{when}}).",
+    "pocketGoal": "Your goal {{pocket}} is due {{when}} and is at {{progress}}%."
+  }
+}

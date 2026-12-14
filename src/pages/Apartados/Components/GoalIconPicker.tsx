@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/utils';
 import type { GoalIcon } from '../../../types';
 import { AVAILABLE_GOAL_ICONS } from '../Constants/apartadosConstants';
@@ -16,6 +17,7 @@ export default function GoalIconPicker({
   onSelect,
   variant = 'create',
 }: GoalIconPickerProps) {
+  const { t } = useTranslation('apartados');
   const isEdit = variant === 'edit';
 
   return (
@@ -23,11 +25,13 @@ export default function GoalIconPicker({
       {AVAILABLE_GOAL_ICONS.map((item) => {
         const IconComp = item.icon;
         const isSelected = isIconMatch(item.id, selectedIcon);
+        const label = t(item.labelKey);
         return (
           <button
             key={item.id}
             type="button"
-            title={item.label}
+            title={label}
+            aria-label={label}
             onClick={() => onSelect(item.id)}
             className={cn(
               'flex items-center justify-center rounded-lg transition-all cursor-pointer',

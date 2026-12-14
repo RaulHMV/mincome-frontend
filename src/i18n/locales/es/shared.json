@@ -1,0 +1,54 @@
+{
+  "state": {
+    "loading": "Cargando…",
+    "retry": "Reintentar"
+  },
+  "type": {
+    "gasto": "Gasto",
+    "ingreso": "Ingreso",
+    "ahorro": "Ahorro",
+    "retiroAhorro": "Retiro Ahorro",
+    "traspaso": "Traspaso"
+  },
+  "method": {
+    "cash": "Efectivo",
+    "debit": "Débito",
+    "credit": "Crédito"
+  },
+  "table": {
+    "date": "Fecha",
+    "concept": "Concepto",
+    "category": "Categoría",
+    "method": "Medio",
+    "type": "Tipo",
+    "amount": "Monto",
+    "actions": "Acciones",
+    "debit": "Débito",
+    "recurring": "Recurrente",
+    "empty": "No se encontraron movimientos.",
+    "edit": "Editar",
+    "editAria": "Editar {{concept}}",
+    "delete": "Eliminar",
+    "deleteAria": "Eliminar {{concept}}"
+  },
+  "validation": {
+    "amountInvalid": "Ingresa un monto numérico válido",
+    "amountFinite": "El monto debe ser un número finito",
+    "amountPositive": "El monto debe ser mayor a cero",
+    "amountMax": "El monto excede el límite permitido",
+    "maxTwoDecimals": "Máximo 2 decimales permitidos",
+    "aliasRequired": "El alias es obligatorio",
+    "bankRequired": "El banco es obligatorio",
+    "maxChars": "Máximo {{max}} caracteres",
+    "aliasNoCardNumber": "Seguridad RNF3: No ingreses el número completo de tarjeta en el alias",
+    "last4Digits": "Solo los últimos 4 dígitos",
+    "limitInvalid": "Ingresa un límite numérico válido",
+    "limitNonNegative": "El límite no puede ser negativo",
+    "usedNonNegative": "El saldo utilizado no puede ser negativo",
+    "balanceInvalid": "Ingresa un saldo numérico válido",
+    "balanceNonNegative": "El saldo no puede ser negativo",
+    "cutDayRequired": "El día de corte es obligatorio",
+    "dueDayRequired": "El día límite es obligatorio",
+    "mustBeInteger": "Debe ser entero"
+  }
+}

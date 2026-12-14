@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import type { ApiCalendarEvent } from '../../../lib/api/schemas';
 import { formatMXN } from '../../../lib/utils';
 import type { CalendarCellData, CalendarDisplayEvent } from '../types/calendar.types';
@@ -69,11 +70,19 @@ export function getEventsForDay(
 }
 
 /** Un evento de `GET /calendar` como lo pintan la cuadrícula y el detalle del día. */
-export function toDisplayEvent(event: ApiCalendarEvent): CalendarDisplayEvent {
+export function toDisplayEvent(
+  event: ApiCalendarEvent,
+  translate: (key: string, options: { title: string }) => string = (key, options) =>
+    i18n.t(`calendario:${key}`, options),
+): CalendarDisplayEvent {
   const kind = event.type === 'income' ? 'ingreso' : event.type === 'cutoff' ? 'corte' : 'pago';
   const fromCard = event.source.type === 'card';
   const title =
-    kind === 'corte' ? `Corte ${event.title}` : kind === 'pago' && fromCard ? `Pago tarjeta ${event.title}` : event.title;
+    kind === 'corte'
+      ? translate('events.cutoffTitle', { title: event.title })
+      : kind === 'pago' && fromCard
+        ? translate('events.cardPaymentTitle', { title: event.title })
+        : event.title;
   return {
     id: `${event.date}:${event.type}:${event.source.id}`,
     date: event.date,
@@ -98,6 +107,6 @@ export function getEventTitle(ev: CalendarDisplayEvent): string {
 export function formatEventAmountLabel(ev: CalendarDisplayEvent): string {
   const kind = resolveEventKind(ev);
   if (kind === 'ingreso') return `+${formatMXN(ev.amount)}`;
-  if (kind === 'corte') return 'Corte';
+  if (kind === 'corte') return i18n.t('calendario:events.cutoffShort');
   return `-${formatMXN(ev.amount)}`;
 }

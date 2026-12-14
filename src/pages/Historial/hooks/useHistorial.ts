@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
+import { getLocale } from '../../../i18n';
 import { movementToTransaction } from '../../../lib/api/view-models';
 import { useDebouncedValue } from '../../../lib/hooks/useDebouncedValue';
 import { apiErrorMessage, useGetCategoriesQuery, useGetMovementsQuery } from '../../../store/api';
@@ -9,6 +11,8 @@ import type { HistorialAdvancedFilters, HistorialMetrics, HistorialPeriodo } fro
 
 /** Historial (RF8): búsqueda, periodo y filtros avanzados resueltos por `GET /movements`. */
 export function useHistorial() {
+  const { t } = useTranslation('historial');
+  const locale = getLocale();
   const [searchParams, setSearchParams] = useSearchParams();
   const cardId = searchParams.get('cardId');
   const accountId = searchParams.get('accountId');
@@ -37,8 +41,11 @@ export function useHistorial() {
   const query = useGetMovementsQuery(movementFilters, { skip: invalidRange });
   const { data: categoryList = [] } = useGetCategoriesQuery();
   const categories = useMemo(
-    () => categoryList.map((c) => ({ id: String(c.id), name: c.name })).sort((a, b) => a.name.localeCompare(b.name, 'es')),
-    [categoryList],
+    () =>
+      categoryList
+        .map((c) => ({ id: String(c.id), name: c.name }))
+        .sort((a, b) => a.name.localeCompare(b.name, locale)),
+    [categoryList, locale],
   );
 
   const paginatedItems = useMemo(() => (query.data?.items ?? []).map(movementToTransaction), [query.data]);
@@ -82,7 +89,7 @@ export function useHistorial() {
   };
 
   return {
-    cuentaFiltro: cuentaFiltro ?? (cardId || accountId ? 'seleccionada' : null),
+    cuentaFiltro: cuentaFiltro ?? (cardId || accountId ? t('filters.selectedAccount') : null),
     searchTerm,
     periodo,
     showFilters,
@@ -96,9 +103,9 @@ export function useHistorial() {
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     loadError: invalidRange
-      ? 'La fecha «Hasta» debe ser igual o posterior a «Desde» (y caer dentro del periodo elegido).'
+      ? t('errors.invalidRange')
       : query.error
-        ? apiErrorMessage(query.error, 'No pudimos cargar tu historial.')
+        ? apiErrorMessage(query.error, t('errors.loadFailed'))
         : null,
     retry: () => void query.refetch(),
     handleSearchChange,

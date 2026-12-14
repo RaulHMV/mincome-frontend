@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { AlertCircle, AlertTriangle, Check, Pencil } from 'lucide-react';
 import { EmptyState } from '../../../components/common/PageState';
 import { formatBudgetAmount, getBudgetBarColor } from '../functions/dashboardHelpers';
@@ -9,24 +10,26 @@ interface BudgetMonitorProps {
 }
 
 export default function BudgetMonitor({ budgets, onAdjustLimits }: BudgetMonitorProps) {
+  const { t } = useTranslation('dashboard');
+
   return (
     <section className="bg-white border border-[#EBE7E0] rounded-2xl p-4 sm:p-5 shadow-2xs lg:col-span-5 xl:col-span-4 h-[320px] flex flex-col">
       <div className="flex items-center justify-between pb-2 border-b border-slate-100 shrink-0">
-        <h2 className="text-sm sm:text-base font-bold text-[#202B33]">Presupuestos del mes</h2>
+        <h2 className="text-sm sm:text-base font-bold text-[#202B33]">{t('budgets.title')}</h2>
         <button
           type="button"
           onClick={onAdjustLimits}
           className="flex items-center gap-1.5 text-xs font-medium text-[#778089] hover:text-[#202B33] transition cursor-pointer"
         >
           <Pencil className="w-3.5 h-3.5 stroke-[1.5]" />
-          <span>Ajustar límites</span>
+          <span>{t('budgets.adjustLimits')}</span>
         </button>
       </div>
 
       {/* Lista con scroll vertical limpio para las 10 categorías */}
       <div className="flex-1 overflow-y-auto pr-1.5 space-y-3 pt-2.5">
         {budgets.length === 0 && (
-          <EmptyState title="Aún no tienes presupuestos" hint="Usa «Ajustar límites» para ponerle un tope mensual a tus categorías." />
+          <EmptyState title={t('budgets.emptyTitle')} hint={t('budgets.emptyHint')} />
         )}
         {budgets.map((b) => {
           const Icon = b.icon;
@@ -47,13 +50,13 @@ export default function BudgetMonitor({ budgets, onAdjustLimits }: BudgetMonitor
                   {b.status === 'danger' && (
                     <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-medium text-rose-700 border border-rose-200/70">
                       <AlertCircle className="w-3 h-3 stroke-[1.5] text-rose-600 shrink-0" />
-                      <span>Sobregiro</span>
+                      <span>{t('budgets.statusOver')}</span>
                     </span>
                   )}
                   {b.status === 'warning' && (
                     <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 border border-amber-200/70">
                       <AlertTriangle className="w-3 h-3 stroke-[1.5] text-amber-600 shrink-0" />
-                      <span>Cerca del tope</span>
+                      <span>{t('budgets.statusNear')}</span>
                     </span>
                   )}
                   {b.status === 'ok' && (
@@ -74,7 +77,7 @@ export default function BudgetMonitor({ budgets, onAdjustLimits }: BudgetMonitor
 
               <div className="flex justify-between text-[10px] text-[#778089] tabular-nums">
                 <span>${formatBudgetAmount(b.spent)} ({b.pct}%)</span>
-                <span>de ${formatBudgetAmount(b.limit)}</span>
+                <span>{t('budgets.ofLimit', { limit: formatBudgetAmount(b.limit) })}</span>
               </div>
             </div>
           );

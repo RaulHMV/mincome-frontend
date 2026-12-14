@@ -34,14 +34,14 @@ export const GOAL_ICON_MAP: Record<GoalIcon, LucideIcon> = {
 };
 
 export const AVAILABLE_GOAL_ICONS: GoalIconOption[] = [
-  { id: 'ahorro', label: 'Ahorro / General', icon: PiggyBank },
-  { id: 'home', label: 'Hogar', icon: Home },
-  { id: 'shield', label: 'Emergencia', icon: ShieldCheck },
-  { id: 'travel', label: 'Viajes', icon: Plane },
-  { id: 'car', label: 'Vehículo', icon: Car },
-  { id: 'tech', label: 'Tecnología', icon: Laptop },
-  { id: 'leisure', label: 'Ocio / Entretenimiento', icon: Gamepad2 },
-  { id: 'education', label: 'Educación', icon: GraduationCap },
-  { id: 'health', label: 'Salud', icon: Heart },
-  { id: 'gift', label: 'Regalos / Eventos', icon: Gift },
+  { id: 'ahorro', labelKey: 'icons.ahorro', icon: PiggyBank },
+  { id: 'home', labelKey: 'icons.home', icon: Home },
+  { id: 'shield', labelKey: 'icons.shield', icon: ShieldCheck },
+  { id: 'travel', labelKey: 'icons.travel', icon: Plane },
+  { id: 'car', labelKey: 'icons.car', icon: Car },
+  { id: 'tech', labelKey: 'icons.tech', icon: Laptop },
+  { id: 'leisure', labelKey: 'icons.leisure', icon: Gamepad2 },
+  { id: 'education', labelKey: 'icons.education', icon: GraduationCap },
+  { id: 'health', labelKey: 'icons.health', icon: Heart },
+  { id: 'gift', labelKey: 'icons.gift', icon: Gift },
 ];

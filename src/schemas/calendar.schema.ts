@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import i18n from '../i18n';
 
 const MAX_SIMULATION_AMOUNT = 9999999999.99;
 
@@ -9,7 +10,7 @@ function hasMaxTwoDecimals(val: number): boolean {
 }
 
 export const simulationAmountInputSchema = z
-  .string({ message: 'Ingresa un monto numérico válido' })
+  .string({ error: () => i18n.t('calendario:validation.invalidAmount') })
   .superRefine((raw, ctx) => {
     const trimmed = raw.trim();
     if (trimmed === '') return;
@@ -17,7 +18,7 @@ export const simulationAmountInputSchema = z
     if (trimmed.startsWith('-')) {
       ctx.addIssue({
         code: 'custom',
-        message: 'El monto debe ser mayor o igual a cero',
+        message: i18n.t('calendario:validation.nonNegative'),
       });
       return;
     }
@@ -25,7 +26,7 @@ export const simulationAmountInputSchema = z
     if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed)) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Ingresa un monto numérico válido',
+        message: i18n.t('calendario:validation.invalidAmount'),
       });
       return;
     }
@@ -34,7 +35,7 @@ export const simulationAmountInputSchema = z
     if (!Number.isFinite(num) || num < 0) {
       ctx.addIssue({
         code: 'custom',
-        message: 'El monto debe ser mayor o igual a cero',
+        message: i18n.t('calendario:validation.nonNegative'),
       });
       return;
     }
@@ -42,7 +43,7 @@ export const simulationAmountInputSchema = z
     if (num > MAX_SIMULATION_AMOUNT) {
       ctx.addIssue({
         code: 'custom',
-        message: 'El monto excede el límite permitido',
+        message: i18n.t('calendario:validation.exceedsMax'),
       });
       return;
     }
@@ -50,7 +51,7 @@ export const simulationAmountInputSchema = z
     if (!hasMaxTwoDecimals(num)) {
       ctx.addIssue({
         code: 'custom',
-        message: 'Máximo 2 decimales permitidos',
+        message: i18n.t('calendario:validation.maxTwoDecimals'),
       });
     }
   });

@@ -1,0 +1,44 @@
+{
+    "nav":  {
+                "dashboard":  "Dashboard",
+                "dashboardShort":  "Home",
+                "movements":  "Transactions",
+                "movementsShort":  "Txns.",
+                "goals":  "Savings goals",
+                "goalsShort":  "Goals",
+                "cards":  "My Cards",
+                "cardsShort":  "Cards",
+                "calendar":  "Calendar",
+                "calendarShort":  "Calendar",
+                "history":  "History",
+                "historyShort":  "History",
+                "settings":  "Settings",
+                "mySpace":  "MY SPACE",
+                "main":  "Main navigation",
+                "mobile":  "Mobile navigation"
+            },
+    "user":  {
+                 "fallbackName":  "User",
+                 "active":  "Active user",
+                 "profile":  "User profile",
+                 "closeProfileMenu":  "Close profile menu",
+                 "logout":  "Log out"
+             },
+    "settings":  {
+                     "title":  "Settings",
+                     "subtitle":  "Make the app work your way.",
+                     "language":  "Language",
+                     "languageHelp":  "Choose the app language.",
+                     "saved":  "Language saved."
+                 },
+    "header":  {
+                   "mySpace":  "My space",
+                   "overview":  "Overview",
+                   "newMovement":  "New transaction",
+                   "notifications":  "Notifications",
+                   "closeNotifications":  "Close notifications",
+                   "alertsTitle":  "Preventive alerts",
+                   "alertsError":  "We couldn\u0027t load your alerts.",
+                   "alertsEmpty":  "No pending alerts."
+               }
+}

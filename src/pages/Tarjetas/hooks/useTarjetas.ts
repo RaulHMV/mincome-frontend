@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { cardToBankCard } from '../../../lib/api/view-models';
 import { formatMXN } from '../../../lib/utils';
@@ -23,6 +24,7 @@ import type {
 
 /** Mis Tarjetas (RF6 / RNF3): `GET /cards` y `/accounts`; alta, edición, baja y pago contra el API. */
 export function useTarjetas() {
+  const { t } = useTranslation('tarjetas');
   const navigate = useNavigate();
   const cardsQuery = useGetCardsQuery();
   const accountsQuery = useGetAccountsQuery();
@@ -55,9 +57,13 @@ export function useTarjetas() {
     () =>
       accounts
         .filter((a) => a.type !== 'credit')
-        .map((a) => ({ id: a.id, label: a.type === 'cash' ? a.name : `${a.name} (Débito)`, balance: a.balance }))
+        .map((a) => ({
+          id: a.id,
+          label: a.type === 'cash' ? a.name : t('pay.debitAccountLabel', { name: a.name }),
+          balance: a.balance,
+        }))
         .sort((a, b) => b.balance - a.balance),
-    [accounts],
+    [accounts, t],
   );
 
   const overview: CardsOverviewMetrics = useMemo(() => {
@@ -107,7 +113,7 @@ export function useTarjetas() {
 
   const handleSaveNewCard = async (candidate: CardSchemaValues): Promise<string | null> => {
     const parsed = cardSchema.safeParse(candidate);
-    if (!parsed.success) return parsed.error.issues[0]?.message ?? 'Revisa los datos de la tarjeta.';
+    if (!parsed.success) return parsed.error.issues[0]?.message ?? t('errors.checkCardData');
     const card = parsed.data;
     try {
       await createCard(
@@ -126,10 +132,10 @@ export function useTarjetas() {
             { type: 'debit', alias: card.alias, bank: card.bank, last4: card.last4, accountId: null, initialBalance: card.balance ?? 0 },
       ).unwrap();
     } catch (error) {
-      return apiErrorMessage(error, 'No pudimos agregar la tarjeta.');
+      return apiErrorMessage(error, t('errors.createFailed'));
     }
     setIsAddModalOpen(false);
-    setToast({ text: `Tarjeta ${card.alias} agregada con éxito.`, tone: 'success' });
+    setToast({ text: t('toast.created', { alias: card.alias }), tone: 'success' });
     return null;
   };
 
@@ -145,7 +151,7 @@ export function useTarjetas() {
 
   const handleSaveEditCard = async (cardId: string, candidate: CardSchemaValues): Promise<string | null> => {
     const parsed = cardSchema.safeParse(candidate);
-    if (!parsed.success) return parsed.error.issues[0]?.message ?? 'Revisa los datos de la tarjeta.';
+    if (!parsed.success) return parsed.error.issues[0]?.message ?? t('errors.checkCardData');
     const card = parsed.data;
     try {
       await updateCard({
@@ -156,10 +162,10 @@ export function useTarjetas() {
             : { alias: card.alias, bank: card.bank, last4: card.last4 },
       }).unwrap();
     } catch (error) {
-      return apiErrorMessage(error, 'No pudimos guardar los cambios.');
+      return apiErrorMessage(error, t('errors.updateFailed'));
     }
     setEditingCardId(null);
-    setToast({ text: `Tarjeta ${card.alias} actualizada.`, tone: 'success' });
+    setToast({ text: t('toast.updated', { alias: card.alias }), tone: 'success' });
     return null;
   };
 
@@ -168,28 +174,32 @@ export function useTarjetas() {
     const alias = deletingCard.alias;
     try {
       await deleteCard(deletingCard.id).unwrap();
-      setToast({ text: `Tarjeta ${alias} eliminada.`, tone: 'success' });
+      setToast({ text: t('toast.deleted', { alias }), tone: 'success' });
     } catch (error) {
-      setToast({ text: apiErrorMessage(error, 'No pudimos eliminar la tarjeta.'), tone: 'error' });
+      setToast({ text: apiErrorMessage(error, t('errors.deleteFailed')), tone: 'error' });
     }
     setDeletingCardId(null);
   };
 
   const handleConfirmPay = async (payload: PayCardPayload): Promise<string | null> => {
     const amount = positiveMoneySchema.safeParse(payload.amount);
-    if (!amount.success) return amount.error.issues[0]?.message ?? 'Monto inválido.';
+    if (!amount.success) return amount.error.issues[0]?.message ?? t('errors.invalidAmount');
     const target = cards.find((c) => c.id === payload.cardId);
-    if (!target || target.kind !== 'Crédito') return 'Tarjeta de crédito no encontrada.';
+    if (!target || target.kind !== 'Crédito') return t('errors.creditCardNotFound');
     const source = paymentSources.find((s) => s.id === payload.sourceAccountId);
-    if (!source) return 'Elige de qué cuenta sale el pago.';
+    if (!source) return t('errors.selectSourceAccount');
     try {
       await payCard(payload).unwrap();
     } catch (error) {
-      return apiErrorMessage(error, 'No pudimos registrar el pago.');
+      return apiErrorMessage(error, t('errors.payFailed'));
     }
     setPayingCardId(null);
     setToast({
-      text: `Pago de ${formatMXN(payload.amount)} a ${target.alias} aplicado desde ${source.label}.`,
+      text: t('toast.paid', {
+        amount: formatMXN(payload.amount),
+        alias: target.alias,
+        source: source.label,
+      }),
       tone: 'success',
     });
     return null;
@@ -216,7 +226,7 @@ export function useTarjetas() {
     paymentSources,
     upcomingDates,
     isLoading: cardsQuery.isLoading || accountsQuery.isLoading,
-    loadError: loadError ? apiErrorMessage(loadError, 'No pudimos cargar tus tarjetas.') : null,
+    loadError: loadError ? apiErrorMessage(loadError, t('errors.loadFailed')) : null,
     retry: () => {
       void cardsQuery.refetch();
       void accountsQuery.refetch();

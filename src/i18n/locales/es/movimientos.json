@@ -1,0 +1,136 @@
+{
+  "title": "Movimientos",
+  "subtitle": "Registra y consulta tus ingresos, gastos y ahorros.",
+  "newButton": "Nuevo Movimiento",
+  "loading": "Cargando movimientos…",
+  "empty": "Todavía no tienes movimientos aquí. Registra uno con «Nuevo Movimiento».",
+  "tabs": {
+    "Todos": "Todos",
+    "Gastos": "Gastos",
+    "Ingresos": "Ingresos",
+    "Ahorros": "Ahorros"
+  },
+  "pagination": {
+    "pageOf": "Página {{current}} de {{pages}}",
+    "previous": "Página anterior",
+    "next": "Página siguiente"
+  },
+  "kpis": {
+    "incomeTitle": "Ingresos registrados",
+    "incomeSubtitle": "Lo que entró este mes",
+    "expenseTitle": "Gastos registrados",
+    "expenseSubtitle": "Lo que salió este mes",
+    "savingsTitle": "Enviado a apartados",
+    "savingsSubtitle": "Abonos a tus metas este mes"
+  },
+  "errors": {
+    "loadMovements": "No pudimos cargar tus movimientos.",
+    "saveChanges": "No pudimos guardar los cambios.",
+    "deleteMovement": "No pudimos eliminar el movimiento.",
+    "loadMovement": "No pudimos cargar el movimiento.",
+    "loadFormData": "No pudimos cargar tus categorías y cuentas.",
+    "createMovement": "No pudimos registrar el movimiento."
+  },
+  "form": {
+    "backAria": "Regresar a movimientos",
+    "pageTitle": "Registrar transacción",
+    "pageSubtitle": "Captura ingresos o gastos para actualizar tus balances",
+    "loading": "Cargando tus categorías y cuentas…",
+    "cardTitle": "Nueva operación",
+    "cardSubtitle": "Registra lo que entra, sale o se convierte en ahorro.",
+    "tabs": {
+      "gasto": "Gasto",
+      "ingreso": "Ingreso"
+    },
+    "amountLabel": "Monto (MXN)",
+    "conceptLabel": "Concepto",
+    "conceptPlaceholderIncome": "Ej. Nómina, Freelance",
+    "conceptPlaceholderExpense": "Ej. Supermercado, Uber",
+    "dateLabel": "Fecha",
+    "categoryLabel": "Categoría",
+    "incomeSourceLabel": "Fuente del ingreso",
+    "chargeLabel": "Cargo",
+    "cardButton": "Tarjeta",
+    "cashButton": "Efectivo",
+    "accountOrCardLabel": "Cuenta o Tarjeta",
+    "noCardsHint": "Aún no tienes tarjetas registradas. Por ahora registra el gasto en efectivo.",
+    "creditHint": "Este gasto aumentará el saldo a pagar de tu tarjeta de crédito.",
+    "debitHint": "Se descontará inmediatamente del saldo disponible en tu cuenta.",
+    "availableCash": "Efectivo líquido disponible",
+    "depositMethodLabel": "Medio de recepción",
+    "debitAccountButton": "Cuenta Débito",
+    "debitAccountLabel": "Cuenta receptora de débito",
+    "noDebitAccountsHint": "Aún no tienes cuentas de débito. Por ahora registra el ingreso en efectivo.",
+    "debitAccountOption": "{{name}} (Disp: {{balance}})",
+    "cardOptionCredit": "{{label}} (Crédito - Disp: {{amount}})",
+    "cardOptionDebit": "{{label}} (Débito - Disp: {{amount}})",
+    "recurrenceLabel": "¿Movimiento recurrente?",
+    "recurrence": {
+      "Puntual": "Puntual",
+      "Quincenal": "Quincenal",
+      "Mensual": "Mensual"
+    },
+    "recurrenceHint": {
+      "Quincenal": "Se registrará periódicamente como evento quincenal.",
+      "Mensual": "Se registrará periódicamente como evento mensual."
+    },
+    "willRecordExpense": "Se registrará como un gasto.",
+    "willRecordIncome": "Se registrará como un ingreso.",
+    "cancel": "Cancelar",
+    "saving": "Guardando…",
+    "submitExpense": "Registrar gasto",
+    "submitIncome": "Registrar ingreso",
+    "validation": {
+      "amountPositive": "Ingresa un monto mayor a cero.",
+      "invalidDate": "Selecciona una fecha válida.",
+      "conceptMaxLength": "El concepto no puede exceder 120 caracteres.",
+      "incomeConceptRequired": "El concepto es obligatorio para registrar un ingreso.",
+      "incomeCategoryRequired": "Selecciona la fuente del ingreso.",
+      "cashAccountMissing": "No encontramos tu cuenta de efectivo.",
+      "debitAccountMissing": "No tienes una cuenta de débito para recibir el ingreso.",
+      "expenseCategoryRequired": "Selecciona una categoría para el gasto.",
+      "cardRequired": "Selecciona una tarjeta."
+    }
+  },
+  "budgetImpact": {
+    "summary": "Presupuesto de {{category}} · Actual: {{current}} / Tope: {{limit}}",
+    "summaryProjected": "Presupuesto de {{category}} · Actual: {{current}} + {{pending}} = {{projected}} / Tope: {{limit}}",
+    "percentOfLimit": "{{pct}}% del tope"
+  },
+  "editModal": {
+    "titleIncome": "Editar Ingreso",
+    "titleExpense": "Editar Gasto",
+    "subtitleIncome": "Modifica los detalles del ingreso registrado",
+    "subtitleExpense": "Modifica los detalles del gasto registrado",
+    "closeAria": "Cerrar modal",
+    "loading": "Cargando movimiento…",
+    "conceptLabel": "Concepto",
+    "amountLabel": "Monto (MXN)",
+    "dateLabel": "Fecha",
+    "incomeSourceLabel": "Fuente del ingreso",
+    "expenseCategoryLabel": "Categoría del gasto",
+    "receivedIn": "Recibido en",
+    "paidWith": "Pagado con",
+    "changeMethodHint": "Para cambiar el medio, elimina el movimiento y regístralo de nuevo.",
+    "cancel": "Cancelar",
+    "saving": "Guardando…",
+    "save": "Guardar cambios",
+    "validation": {
+      "conceptRequired": "El concepto es obligatorio.",
+      "amountPositive": "Ingresa un monto mayor a cero.",
+      "maxTwoDecimals": "Máximo 2 decimales.",
+      "invalidDate": "Selecciona una fecha válida."
+    }
+  },
+  "deleteModal": {
+    "dialogAria": "Confirmar eliminación",
+    "closeAria": "Cerrar modal",
+    "title": "¿Eliminar movimiento?",
+    "description": "Esta acción no se puede deshacer. El registro se eliminará de tu historial y se actualizarán tus saldos.",
+    "fallbackCategory": "Movimiento",
+    "fallbackConcept": "Sin concepto",
+    "cancel": "Cancelar",
+    "deleting": "Eliminando…",
+    "confirm": "Eliminar movimiento"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "header": {
+    "title": "Calendario",
+    "subtitle": "Anticipa tus pagos y explora cómo puede cambiar tu mes."
+  },
+  "loading": "Cargando tu calendario…",
+  "mobileTabs": {
+    "calendar": "Calendario",
+    "projections": "Proyecciones"
+  },
+  "grid": {
+    "today": "Hoy",
+    "prevMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "moreEvents": "+{{count}} más",
+    "todayLabel": "Hoy: {{date}}"
+  },
+  "legend": {
+    "incomes": "Ingresos",
+    "expenses": "Gastos y pagos"
+  },
+  "events": {
+    "cutoffTitle": "Corte {{title}}",
+    "cardPaymentTitle": "Pago tarjeta {{title}}",
+    "cutoffShort": "Corte",
+    "scheduledIncome": "Ingreso programado",
+    "cardCutoff": "Corte de tarjeta",
+    "recurringExpense": "Gasto recurrente",
+    "recurringExpenseOrPayment": "Gasto / Pago recurrente"
+  },
+  "dayDetail": {
+    "sheetAriaLabel": "Detalle del día {{date}}",
+    "heading": "Detalle del día",
+    "closeAriaLabel": "Cerrar detalle",
+    "emptySheet": "Sin cobros ni pagos programados para este día.",
+    "emptyPopover": "Sin cobros ni pagos programados",
+    "balanceAtDate": "Saldo a esta fecha",
+    "balanceAtDateColon": "Saldo a esta fecha:",
+    "gotIt": "Entendido"
+  },
+  "simulator": {
+    "title": "Proyecta tu próximo mes",
+    "subtitle": "Descubre el impacto de un dinero extra, gastos o ahorro sin modificar tus movimientos reales.",
+    "fields": {
+      "extraIncome": "Ingreso extra (MXN)",
+      "unexpectedExpense": "Gasto imprevisto o compra (MXN)",
+      "dailySaving": "Ahorro diario proyectado ($/día)",
+      "perDay": "por día"
+    },
+    "freeToSpend": "Libre para gastar",
+    "freeToSpendHint": "Disponible tras cubrir gastos y apartar ahorro.",
+    "inPiggyBank": "En alcancía",
+    "dailySavingSummary_one": "{{count}} día a ${{amount}}/día.",
+    "dailySavingSummary_other": "{{count}} días a ${{amount}}/día.",
+    "noDailySaving": "Sin ahorro diario configurado.",
+    "targetDaySelected": "Día meta seleccionado: {{day}} de {{month}}",
+    "calculating": "Calculando…",
+    "insufficientBalance": "⚠️ Saldo insuficiente proyectado",
+    "pastDateNote": "Los días pasados se calculan con tu saldo de hoy: el Saldo Libre ya incluye lo que ocurrió.",
+    "footerNote": "Proyección temporal. No altera tus cuentas.",
+    "resetButton": "Restablecer valores"
+  },
+  "errors": {
+    "loadFailed": "No pudimos cargar tu calendario.",
+    "projectionFailed": "No pudimos calcular la proyección.",
+    "invalidDate": "La fecha seleccionada no es válida"
+  },
+  "validation": {
+    "invalidAmount": "Ingresa un monto numérico válido",
+    "nonNegative": "El monto debe ser mayor o igual a cero",
+    "exceedsMax": "El monto excede el límite permitido",
+    "maxTwoDecimals": "Máximo 2 decimales permitidos"
+  }
+}

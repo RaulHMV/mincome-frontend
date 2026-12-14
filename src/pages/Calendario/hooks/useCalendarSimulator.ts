@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getLocale } from '../../../i18n';
 import { daysUntil, todayIso } from '../../../lib/dates';
 import { useDebouncedValue } from '../../../lib/hooks/useDebouncedValue';
 import { simulationInputsSchema } from '../../../schemas/calendar.schema';
@@ -32,6 +34,7 @@ const toAmount = (raw: string): number => {
 
 /** Calendario: eventos de `GET /calendar` y "Libre para gastar" de `GET /balance-projections`. */
 export function useCalendarSimulator() {
+  const { t } = useTranslation('calendario');
   const dispatch = useAppDispatch();
   const cursor = useAppSelector(selectCalendarCursor);
   const selectedDateIso = useAppSelector(selectSelectedDateIso);
@@ -55,17 +58,21 @@ export function useCalendarSimulator() {
   const selectedDate = useMemo(() => parseIsoDate(selectedDateIso), [selectedDateIso]);
   const monthKey = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`;
 
+  const locale = getLocale();
   const monthLabel = useMemo(
-    () => new Date(cursor.year, cursor.month, 1).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }),
-    [cursor.year, cursor.month],
+    () => new Date(cursor.year, cursor.month, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' }),
+    [cursor.year, cursor.month, locale],
   );
-  const mesNombre = useMemo(() => selectedDate.toLocaleDateString('es-MX', { month: 'long' }), [selectedDate]);
+  const mesNombre = useMemo(() => selectedDate.toLocaleDateString(locale, { month: 'long' }), [selectedDate, locale]);
   const cells = useMemo(() => buildMonthCells(cursor.year, cursor.month), [cursor.year, cursor.month]);
 
   const calendarQuery = useGetCalendarQuery(monthKey);
-  const events = useMemo(() => (calendarQuery.data?.events ?? []).map(toDisplayEvent), [calendarQuery.data]);
+  const events = useMemo(
+    () => (calendarQuery.data?.events ?? []).map((ev) => toDisplayEvent(ev, (key, opts) => t(key, opts))),
+    [calendarQuery.data, t],
+  );
 
-  const fieldErrors: SimulationFieldErrors = useMemo(() => {
+  const fieldErrors: SimulationFieldErrors = (() => {
     const parsed = simulationInputsSchema.safeParse({
       dineroExtra: simulation.dineroExtra,
       gastoImprevisto: simulation.gastoImprevisto,
@@ -84,7 +91,7 @@ export function useCalendarSimulator() {
       }
     }
     return errors;
-  }, [simulation.dineroExtra, simulation.gastoImprevisto, simulation.ahorroDiario]);
+  })();
   const hasFieldErrors = Object.keys(fieldErrors).length > 0;
 
   // El Saldo Libre ya incluye lo que pasó hasta hoy: un día pasado se calcula como "hoy".
@@ -155,12 +162,12 @@ export function useCalendarSimulator() {
     fieldErrors,
     isPastDate,
     isLoading: calendarQuery.isLoading,
-    loadError: calendarQuery.error ? apiErrorMessage(calendarQuery.error, 'No pudimos cargar tu calendario.') : null,
+    loadError: calendarQuery.error ? apiErrorMessage(calendarQuery.error, t('errors.loadFailed')) : null,
     retry: () => void calendarQuery.refetch(),
     isCalculating: projectionQuery.isFetching || simulation !== debouncedSimulation,
     projectionError:
       projectionQuery.error && !hasFieldErrors
-        ? apiErrorMessage(projectionQuery.error, 'No pudimos calcular la proyección.')
+        ? apiErrorMessage(projectionQuery.error, t('errors.projectionFailed'))
         : null,
     setActiveTab,
     handleSelectDay,

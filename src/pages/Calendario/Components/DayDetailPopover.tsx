@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { getLocale } from '../../../i18n';
 import { cn, formatMXN } from '../../../lib/utils';
 import {
   formatEventAmountLabel,
@@ -14,7 +16,8 @@ export default function DayDetailPopover({
   isBottomSide,
   onClose,
 }: DayDetailPopoverProps) {
-  const mesNombre = date.toLocaleDateString('es-MX', { month: 'long' });
+  const { t } = useTranslation('calendario');
+  const dateLabel = date.toLocaleDateString(getLocale(), { day: 'numeric', month: 'long' });
 
   return (
     <div
@@ -30,7 +33,7 @@ export default function DayDetailPopover({
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 shrink-0" />
           <span className="text-xs font-bold text-zinc-900 capitalize truncate">
-            {date.getDate()} de {mesNombre}
+            {dateLabel}
           </span>
         </div>
         <button
@@ -40,7 +43,7 @@ export default function DayDetailPopover({
             onClose();
           }}
           className="text-zinc-400 hover:text-zinc-700 h-4 w-4 rounded text-[11px] flex items-center justify-center transition shrink-0 cursor-pointer"
-          aria-label="Cerrar detalle"
+          aria-label={t('dayDetail.closeAriaLabel')}
         >
           ✕
         </button>
@@ -81,10 +84,10 @@ export default function DayDetailPopover({
                   </p>
                   <p className="text-[10px] text-zinc-500 capitalize">
                     {isIngreso
-                      ? 'Ingreso programado'
+                      ? t('events.scheduledIncome')
                       : isCorte
-                        ? 'Corte de tarjeta'
-                        : 'Gasto recurrente'}
+                        ? t('events.cardCutoff')
+                        : t('events.recurringExpense')}
                   </p>
                 </div>
                 <span
@@ -105,13 +108,13 @@ export default function DayDetailPopover({
         </div>
       ) : (
         <div className="py-2.5 text-center">
-          <p className="text-[11px] text-zinc-400">Sin cobros ni pagos programados</p>
+          <p className="text-[11px] text-zinc-400">{t('dayDetail.emptyPopover')}</p>
         </div>
       )}
 
       {/* Micro-footer con saldo a esta fecha */}
       <div className="mt-2.5 pt-2 border-t border-zinc-100 flex items-center justify-between text-[11px]">
-        <span className="text-zinc-500 font-medium">Saldo a esta fecha:</span>
+        <span className="text-zinc-500 font-medium">{t('dayDetail.balanceAtDateColon')}</span>
         <span className="font-bold text-zinc-900 font-mono">{formatMXN(saldoBaseFecha)}</span>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import MincomePiggyLogo from './MincomePiggyLogo';
 import DownloadAppLink from '../common/DownloadAppLink';
 
@@ -15,9 +16,9 @@ interface AuthLayoutProps {
 }
 
 const FOOTER_LINKS = [
-  { href: '#privacidad', label: 'Privacidad' },
-  { href: '#terminos', label: 'Términos' },
-  { href: '#seguridad', label: 'Seguridad' },
+  { href: '#privacidad', labelKey: 'layout.privacy' },
+  { href: '#terminos', labelKey: 'layout.terms' },
+  { href: '#seguridad', labelKey: 'layout.security' },
 ] as const;
 
 /** Contenedor visual compartido para las pantallas de autenticación (Login, Registro, código y términos). */
@@ -29,6 +30,7 @@ export default function AuthLayout({
   switchTo,
   children,
 }: AuthLayoutProps) {
+  const { t } = useTranslation('auth');
   return (
     <div className="min-h-screen sm:h-screen w-full bg-[#F7F6F2] flex flex-col justify-between items-center px-4 py-3 sm:py-5 select-none overflow-y-auto sm:overflow-hidden">
       {/* ─── CONTENEDOR CENTRAL (ALINEADO Y CENTRADO SIN SCROLL) ─── */}
@@ -70,7 +72,7 @@ export default function AuthLayout({
           {/* Sello de Seguridad */}
           <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-xs text-[#778089]">
             <ShieldCheck className="w-3.5 h-3.5 text-slate-400 stroke-[1.75]" />
-            <span>Tus datos financieros están protegidos</span>
+            <span>{t('layout.dataProtected')}</span>
           </div>
 
           <DownloadAppLink variant="auth" />
@@ -89,7 +91,7 @@ export default function AuthLayout({
                 onClick={(e) => e.preventDefault()}
                 className="hover:text-[#202B33] transition-colors"
               >
-                {link.label}
+                {t(link.labelKey)}
               </a>
             </Fragment>
           ))}

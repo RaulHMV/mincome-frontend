@@ -1,6 +1,9 @@
+import { useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { getLocale } from '../../../i18n';
 import { cn } from '../../../lib/utils';
-import { CALENDAR_LEGEND_LABELS, WEEK_DAYS } from '../Constants/calendarConstants';
+import { CALENDAR_LEGEND_KEYS, getWeekDays } from '../Constants/calendarConstants';
 import {
   getEventsForDay,
   getEventTitle,
@@ -24,6 +27,10 @@ export default function CalendarGrid({
   onGoToToday,
   onMoveMonth,
 }: CalendarGridProps) {
+  const { t } = useTranslation('calendario');
+  const locale = getLocale();
+  const weekDays = useMemo(() => getWeekDays(locale), [locale]);
+
   return (
     <section
       className={cn(
@@ -42,12 +49,12 @@ export default function CalendarGrid({
               onClick={onGoToToday}
               className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-50 transition cursor-pointer"
             >
-              Hoy
+              {t('grid.today')}
             </button>
             <button
               type="button"
               onClick={() => onMoveMonth(-1)}
-              aria-label="Mes anterior"
+              aria-label={t('grid.prevMonth')}
               className="h-7 w-7 rounded-lg border border-zinc-200 flex items-center justify-center text-zinc-600 hover:bg-zinc-50 transition cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -55,7 +62,7 @@ export default function CalendarGrid({
             <button
               type="button"
               onClick={() => onMoveMonth(1)}
-              aria-label="Mes siguiente"
+              aria-label={t('grid.nextMonth')}
               className="h-7 w-7 rounded-lg border border-zinc-200 flex items-center justify-center text-zinc-600 hover:bg-zinc-50 transition cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
@@ -65,7 +72,7 @@ export default function CalendarGrid({
 
         {/* Días de la semana */}
         <div className="grid grid-cols-7 text-center mb-1">
-          {WEEK_DAYS.map((d) => (
+          {weekDays.map((d) => (
             <div
               key={d}
               className="text-[10px] font-bold tracking-wider text-zinc-400 py-1 text-center"
@@ -155,7 +162,7 @@ export default function CalendarGrid({
                     {isToday && (
                       <span
                         className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"
-                        title="Hoy"
+                        title={t('grid.today')}
                       />
                     )}
                   </div>
@@ -203,7 +210,7 @@ export default function CalendarGrid({
                     })}
                     {evs.length > 2 && (
                       <span className="text-[9px] text-slate-400 font-semibold pl-0.5">
-                        +{evs.length - 2} más
+                        {t('grid.moreEvents', { count: evs.length - 2 })}
                       </span>
                     )}
                   </div>
@@ -229,16 +236,18 @@ export default function CalendarGrid({
         <div className="text-[11px] text-zinc-500 mt-2.5 pt-2 border-t border-zinc-100 flex items-center gap-4">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <span>{CALENDAR_LEGEND_LABELS.incomes}</span>
+            <span>{t(CALENDAR_LEGEND_KEYS.incomes)}</span>
           </span>
           <span className="text-zinc-300">·</span>
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-zinc-700 shrink-0" />
-            <span>{CALENDAR_LEGEND_LABELS.expenses}</span>
+            <span>{t(CALENDAR_LEGEND_KEYS.expenses)}</span>
           </span>
           <span className="text-zinc-300">·</span>
           <span>
-            Hoy: {today.toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })}
+            {t('grid.todayLabel', {
+              date: today.toLocaleDateString(locale, { day: 'numeric', month: 'long' }),
+            })}
           </span>
         </div>
       </div>

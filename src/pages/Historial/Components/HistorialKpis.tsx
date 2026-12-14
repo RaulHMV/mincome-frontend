@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { PiggyBank, TrendingDown, TrendingUp } from 'lucide-react';
 import { cn, formatMXN } from '../../../lib/utils';
 import type { HistorialMetrics } from '../types/historial.types';
@@ -8,6 +9,7 @@ interface HistorialKpisProps {
 
 /** Tarjetas superiores reactivas que muestran ingresos, gastos y balance del periodo filtrado. */
 export default function HistorialKpis({ metrics }: HistorialKpisProps) {
+  const { t } = useTranslation('historial');
   const isPositiveBalance = metrics.balance >= 0;
 
   return (
@@ -16,7 +18,7 @@ export default function HistorialKpis({ metrics }: HistorialKpisProps) {
       <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-4 shadow-2xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
-            Ingresos en periodo
+            {t('kpis.income.title')}
           </p>
           <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#778089] stroke-[1.5] shrink-0" />
         </div>
@@ -24,7 +26,7 @@ export default function HistorialKpis({ metrics }: HistorialKpisProps) {
           {formatMXN(metrics.ingresos)}
         </p>
         <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">
-          Total de entradas filtradas
+          {t('kpis.income.subtitle')}
         </p>
       </div>
 
@@ -32,7 +34,7 @@ export default function HistorialKpis({ metrics }: HistorialKpisProps) {
       <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-4 shadow-2xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
-            Gastos en periodo
+            {t('kpis.expense.title')}
           </p>
           <TrendingDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#778089] stroke-[1.5] shrink-0" />
         </div>
@@ -40,7 +42,7 @@ export default function HistorialKpis({ metrics }: HistorialKpisProps) {
           {formatMXN(metrics.gastos)}
         </p>
         <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">
-          Total de salidas filtradas
+          {t('kpis.expense.subtitle')}
         </p>
       </div>
 
@@ -48,7 +50,7 @@ export default function HistorialKpis({ metrics }: HistorialKpisProps) {
       <div className="col-span-2 sm:col-span-1 bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-4 shadow-2xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
-            Balance neto / Ahorro
+            {t('kpis.balance.title')}
           </p>
           <PiggyBank className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#778089] stroke-[1.5] shrink-0" />
         </div>
@@ -63,7 +65,7 @@ export default function HistorialKpis({ metrics }: HistorialKpisProps) {
             : `-${formatMXN(Math.abs(metrics.balance))}`}
         </p>
         <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">
-          {isPositiveBalance ? 'Flujo positivo en periodo' : 'Déficit en periodo'}
+          {isPositiveBalance ? t('kpis.balance.positive') : t('kpis.balance.negative')}
         </p>
       </div>
     </div>

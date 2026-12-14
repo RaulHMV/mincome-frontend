@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { LoadingState } from '../../../components/common/PageState';
 import TransactionsTable from '../../../components/common/TransactionsTable';
@@ -23,14 +24,16 @@ export default function HistorialResultsTable({
   isLoading = false,
   isFetching = false,
 }: HistorialResultsTableProps) {
+  const { t } = useTranslation('historial');
+
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
       <div className="border-b border-slate-100 px-4 sm:px-5 py-3 text-xs sm:text-sm text-slate-500 font-medium">
-        {isLoading ? 'Buscando…' : `${totalResults} ${totalResults === 1 ? 'resultado encontrado' : 'resultados encontrados'}`}
+        {isLoading ? t('results.searching') : t('results.count', { count: totalResults })}
       </div>
 
       {isLoading ? (
-        <LoadingState label="Cargando historial…" />
+        <LoadingState label={t('results.loading')} />
       ) : (
         <div className={isFetching ? 'opacity-60 transition-opacity' : undefined} aria-busy={isFetching}>
           <TransactionsTable items={paginatedItems} />
@@ -39,14 +42,14 @@ export default function HistorialResultsTable({
 
       <div className="flex items-center justify-between border-t border-slate-100 px-4 sm:px-5 py-3 bg-white">
         <p className="text-xs sm:text-sm text-slate-500 font-medium">
-          Página {currentPage} de {totalPages}
+          {t('results.pageOf', { current: currentPage, total: totalPages })}
         </p>
         <div className="flex gap-2">
           <button
             type="button"
             disabled={currentPage === 1}
             onClick={() => onPageChange(currentPage - 1)}
-            aria-label="Página anterior"
+            aria-label={t('results.prevPage')}
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 transition cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4 text-slate-600" />
@@ -55,7 +58,7 @@ export default function HistorialResultsTable({
             type="button"
             disabled={currentPage === totalPages}
             onClick={() => onPageChange(currentPage + 1)}
-            aria-label="Página siguiente"
+            aria-label={t('results.nextPage')}
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 transition cursor-pointer"
           >
             <ChevronRight className="h-4 w-4 text-slate-600" />

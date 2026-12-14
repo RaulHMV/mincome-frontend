@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { confirmSignUp, resendSignUpCode } from 'aws-amplify/auth';
+import i18n from '../../../i18n';
 import { authErrorMessage, authErrorName } from '../../../lib/auth/auth-errors';
 import { useCooldown } from '../../../lib/hooks/useCooldown';
 import { confirmationCodeSchema } from '../../../schemas/auth.schema';
@@ -19,9 +20,7 @@ export function useConfirmAccount() {
   const [codeError, setCodeError] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState<string | undefined>(undefined);
   const [notice, setNotice] = useState<string | undefined>(
-    fromLogin
-      ? 'Tu cuenta todavía no está confirmada. Escribe el código que te mandamos al registrarte; si ya no lo tienes, pide otro.'
-      : undefined,
+    fromLogin ? i18n.t('auth:confirm.notConfirmedNotice') : undefined,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const resendCooldown = useCooldown();
@@ -48,11 +47,11 @@ export function useConfirmAccount() {
           return;
         }
       }
-      goToLogin('¡Listo! Tu correo está confirmado. Inicia sesión.');
+      goToLogin(i18n.t('auth:confirm.confirmedNotice'));
     } catch (error) {
       const name = authErrorName(error);
       if (name === 'NotAuthorizedException' && error instanceof Error && /CONFIRMED/i.test(error.message)) {
-        goToLogin('Tu cuenta ya estaba confirmada. Inicia sesión.');
+        goToLogin(i18n.t('auth:confirm.alreadyConfirmedNotice'));
         return;
       }
       if (name === 'CodeMismatchException' || name === 'ExpiredCodeException') {
@@ -69,7 +68,7 @@ export function useConfirmAccount() {
     setFormError(undefined);
     try {
       await resendSignUpCode({ username: email });
-      setNotice(`Te mandamos un código nuevo a ${email}. Revisa también la carpeta de spam.`);
+      setNotice(i18n.t('auth:confirm.resentNotice', { email }));
       setCode('');
       setCodeError(undefined);
       resendCooldown.start();

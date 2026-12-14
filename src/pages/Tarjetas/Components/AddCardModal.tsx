@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/utils';
 import type { CardSchemaValues } from '../../../schemas/finance.schema';
 import {
@@ -39,6 +40,7 @@ function AddCardForm({
   onClose,
   onSave,
 }: Omit<AddCardModalProps, 'isOpen'>) {
+  const { t } = useTranslation('tarjetas');
   const [form, setForm] = useState<AddCardFormState>(initialFormState);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -90,23 +92,23 @@ function AddCardForm({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Agregar tarjeta o cuenta"
+        aria-label={t('add.ariaLabel')}
         className="bg-white rounded-2xl border border-slate-100 shadow-2xl w-full max-w-xl p-5 sm:p-6 relative max-h-[90vh] overflow-y-auto"
       >
         {/* Cabecera */}
         <div className="flex items-start justify-between pb-4 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-bold text-[#202B33]">
-              Agregar tarjeta o cuenta
+              {t('add.title')}
             </h2>
             <p className="text-xs text-[#778089] mt-0.5">
-              Registra un método de pago para monitoreo y fechas de corte (RF6)
+              {t('add.subtitle')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar modal"
+            aria-label={t('common.closeModal')}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
           >
             <X className="h-5 w-5" />
@@ -117,7 +119,7 @@ function AddCardForm({
           {/* Selector de Tipo */}
           <div>
             <label className="mb-1.5 block text-xs font-medium text-slate-600">
-              Tipo de método de pago
+              {t('add.methodType')}
             </label>
             <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
               <button
@@ -133,7 +135,7 @@ function AddCardForm({
                     : 'text-slate-500 hover:text-slate-800',
                 )}
               >
-                Crédito
+                {t('common.credit')}
               </button>
               <button
                 type="button"
@@ -148,7 +150,7 @@ function AddCardForm({
                     : 'text-slate-500 hover:text-slate-800',
                 )}
               >
-                Débito
+                {t('common.debit')}
               </button>
             </div>
           </div>
@@ -160,7 +162,7 @@ function AddCardForm({
                 htmlFor="nuevo-alias"
                 className="mb-1.5 block text-xs font-medium text-slate-600"
               >
-                Alias de la tarjeta
+                {t('form.aliasLabel')}
               </label>
               <input
                 id="nuevo-alias"
@@ -171,7 +173,7 @@ function AddCardForm({
                   setForm({ ...form, alias: e.target.value });
                   setError(null);
                 }}
-                placeholder="Ej. BBVA Oro, Débito Santander"
+                placeholder={t('add.aliasPlaceholder')}
                 className={inputCls}
               />
             </div>
@@ -181,7 +183,7 @@ function AddCardForm({
                 htmlFor="nuevo-banco"
                 className="mb-1.5 block text-xs font-medium text-slate-600"
               >
-                Banco emisor
+                {t('form.bankLabel')}
               </label>
               <input
                 id="nuevo-banco"
@@ -192,7 +194,7 @@ function AddCardForm({
                   setForm({ ...form, bank: e.target.value });
                   setError(null);
                 }}
-                placeholder="Ej. BBVA, Santander, Nu"
+                placeholder={t('form.bankPlaceholder')}
                 className={inputCls}
               />
             </div>
@@ -202,7 +204,7 @@ function AddCardForm({
                 htmlFor="nuevo-ultimosDigitos"
                 className="mb-1.5 block text-xs font-medium text-slate-600"
               >
-                Últimos 4 dígitos
+                {t('form.last4Label')}
               </label>
               <input
                 id="nuevo-ultimosDigitos"
@@ -210,7 +212,7 @@ function AddCardForm({
                 maxLength={4}
                 inputMode="numeric"
                 pattern="[0-9]{4}"
-                placeholder="Ej. 7712"
+                placeholder={t('form.last4Placeholder')}
                 value={form.last4}
                 onChange={(e) => {
                   setForm({
@@ -222,7 +224,7 @@ function AddCardForm({
                 className={inputCls}
               />
               <p className="mt-1 text-[11px] text-slate-400">
-                Sólo para referencia visual (RNF3).
+                {t('add.last4Help')}
               </p>
             </div>
 
@@ -232,7 +234,7 @@ function AddCardForm({
                   htmlFor="nuevo-limite"
                   className="mb-1.5 block text-xs font-medium text-slate-600"
                 >
-                  Límite de crédito (MXN)
+                  {t('form.creditLimitLabel')}
                 </label>
                 <input
                   id="nuevo-limite"
@@ -255,7 +257,7 @@ function AddCardForm({
                   htmlFor="nuevo-saldo"
                   className="mb-1.5 block text-xs font-medium text-slate-600"
                 >
-                  Saldo disponible inicial (MXN)
+                  {t('add.initialBalanceLabel')}
                 </label>
                 <input
                   id="nuevo-saldo"
@@ -272,7 +274,7 @@ function AddCardForm({
                   className={inputCls}
                 />
                 <p className="mt-1 text-[11px] text-slate-400">
-                  Fondos iniciales en cuenta bancaria.
+                  {t('add.initialBalanceHelp')}
                 </p>
               </div>
             )}
@@ -284,7 +286,7 @@ function AddCardForm({
                     htmlFor="nuevo-corte"
                     className="mb-1.5 block text-xs font-medium text-slate-600"
                   >
-                    Día de corte
+                    {t('form.cutDayLabel')}
                   </label>
                   <input
                     id="nuevo-corte"
@@ -305,7 +307,7 @@ function AddCardForm({
                     htmlFor="nuevo-pago"
                     className="mb-1.5 block text-xs font-medium text-slate-600"
                   >
-                    Día límite de pago
+                    {t('form.dueDayLabel')}
                   </label>
                   <input
                     id="nuevo-pago"
@@ -342,14 +344,14 @@ function AddCardForm({
               onClick={onClose}
               className="flex-1 rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
             >
-              Cancelar
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
               disabled={isSaving}
               className="flex-1 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white font-semibold py-2.5 px-4 transition-colors text-xs cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSaving ? 'Guardando…' : 'Guardar tarjeta'}
+              {isSaving ? t('common.saving') : t('add.submit')}
             </button>
           </div>
         </form>

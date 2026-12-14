@@ -1,5 +1,7 @@
 /** Fechas locales del dispositivo en el formato de la API (AAAA-MM-DD y AAAA-MM). */
 
+import { getLocale } from '../i18n';
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function toIsoDate(date: Date): string {
@@ -26,13 +28,13 @@ export function daysAgoIso(days: number): string {
 /** "diciembre de 2026" para un mes AAAA-MM. */
 export function monthLabel(month: string): string {
   const [year, monthNumber] = month.split('-').map(Number);
-  return new Date(year, monthNumber - 1, 1).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+  return new Date(year, monthNumber - 1, 1).toLocaleDateString(getLocale(), { month: 'long', year: 'numeric' });
 }
 
 /** "dic" para un mes AAAA-MM. */
 export function shortMonthLabel(month: string): string {
   const [year, monthNumber] = month.split('-').map(Number);
-  const label = new Date(year, monthNumber - 1, 1).toLocaleDateString('es-MX', { month: 'short' });
+  const label = new Date(year, monthNumber - 1, 1).toLocaleDateString(getLocale(), { month: 'short' });
   return label.replace('.', '').replace(/^./, (c) => c.toUpperCase());
 }
 

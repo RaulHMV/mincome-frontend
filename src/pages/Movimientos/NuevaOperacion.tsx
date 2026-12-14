@@ -1,5 +1,7 @@
 import { ArrowLeft, Banknote, CreditCard, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { ErrorState, LoadingState } from '../../components/common/PageState';
+import { getLocale } from '../../i18n';
 import { iconFor } from '../../lib/category-icons';
 import { cn, formatMXN } from '../../lib/utils';
 import BudgetImpactPreview from './Components/BudgetImpactPreview';
@@ -9,6 +11,7 @@ import { useNuevaOperacion } from './hooks/useNuevaOperacion';
 
 /** Vista de registro de nuevas operaciones de gasto o ingreso conectada a Redux. */
 export default function NuevaOperacion() {
+  const { t } = useTranslation('movimientos');
   const {
     type,
     cents,
@@ -57,22 +60,22 @@ export default function NuevaOperacion() {
         <button
           type="button"
           onClick={() => navigate('/movimientos')}
-          aria-label="Regresar a movimientos"
+          aria-label={t('form.backAria')}
           className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-[#E8EBED] hover:text-[#202B33] transition-colors shrink-0 cursor-pointer mt-0.5 sm:mt-0"
         >
           <ArrowLeft className="h-5 w-5 stroke-[2]" />
         </button>
         <div className="flex flex-col gap-0.5">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
-            Registrar transacción
+            {t('form.pageTitle')}
           </h1>
           <p className="text-sm text-slate-500">
-            Captura ingresos o gastos para actualizar tus balances
+            {t('form.pageSubtitle')}
           </p>
         </div>
       </div>
 
-      {isLoading && <LoadingState label="Cargando tus categorías y cuentas…" />}
+      {isLoading && <LoadingState label={t('form.loading')} />}
       {!isLoading && loadError && <ErrorState message={loadError} onRetry={retry} />}
 
       {/* 2. Tarjeta principal del formulario */}
@@ -84,29 +87,29 @@ export default function NuevaOperacion() {
       >
         {/* Cabecera interna de la tarjeta */}
         <div className="border-b border-slate-100 pb-4">
-          <h2 className="text-base sm:text-lg font-bold text-zinc-900">Nueva operación</h2>
+          <h2 className="text-base sm:text-lg font-bold text-zinc-900">{t('form.cardTitle')}</h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Registra lo que entra, sale o se convierte en ahorro.
+            {t('form.cardSubtitle')}
           </p>
         </div>
 
         {/* Pestañas de Tipo (Gasto e Ingreso full width) */}
         <div className="bg-slate-100/70 p-1.5 rounded-xl grid grid-cols-2 gap-1.5" role="tablist">
-          {NEW_OPERATION_TABS.map((t) => (
+          {NEW_OPERATION_TABS.map((tab) => (
             <button
-              key={t.id}
+              key={tab.id}
               type="button"
               role="tab"
-              aria-selected={type === t.id}
-              onClick={() => handleTypeChange(t.id)}
+              aria-selected={type === tab.id}
+              onClick={() => handleTypeChange(tab.id)}
               className={cn(
                 'py-2.5 text-sm font-semibold transition-all cursor-pointer select-none text-center rounded-lg',
-                type === t.id
+                type === tab.id
                   ? 'bg-white text-[#202B33] shadow-xs'
                   : 'text-slate-600 hover:text-[#202B33]',
               )}
             >
-              {t.label}
+              {t(tab.labelKey)}
             </button>
           ))}
         </div>
@@ -116,7 +119,7 @@ export default function NuevaOperacion() {
           {/* Monto */}
           <div>
             <label htmlFor="amount" className="mb-1.5 block text-xs font-semibold text-slate-600">
-              Monto (MXN)
+              {t('form.amountLabel')}
             </label>
             <div className="relative">
               <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
@@ -128,7 +131,7 @@ export default function NuevaOperacion() {
                 value={
                   cents === 0
                     ? ''
-                    : (cents / 100).toLocaleString('es-MX', {
+                    : (cents / 100).toLocaleString(getLocale(), {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })
@@ -145,13 +148,13 @@ export default function NuevaOperacion() {
           {/* Concepto */}
           <div>
             <label htmlFor="concept" className="mb-1.5 block text-xs font-semibold text-slate-600">
-              Concepto
+              {t('form.conceptLabel')}
             </label>
             <input
               id="concept"
               value={concept}
               onChange={(e) => handleConceptChange(e.target.value)}
-              placeholder={type === 'ingreso' ? 'Ej. Nómina, Freelance' : 'Ej. Supermercado, Uber'}
+              placeholder={type === 'ingreso' ? t('form.conceptPlaceholderIncome') : t('form.conceptPlaceholderExpense')}
               maxLength={120}
               aria-invalid={Boolean(fieldErrors.concept)}
               className={cn('w-full h-11 px-3.5 rounded-lg border bg-white text-sm text-[#202B33] outline-none transition placeholder:text-slate-400 focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33]/10', fieldErrors.concept ? 'border-rose-400' : 'border-slate-200')}
@@ -162,7 +165,7 @@ export default function NuevaOperacion() {
           {/* Fecha */}
           <div>
             <label htmlFor="date" className="mb-1.5 block text-xs font-semibold text-slate-600">
-              Fecha
+              {t('form.dateLabel')}
             </label>
             <input
               id="date"
@@ -179,7 +182,7 @@ export default function NuevaOperacion() {
         {/* 5. Rejilla de Categorías / Fuente del ingreso */}
         {type === 'gasto' ? (
           <div>
-            <span className="mb-2 block text-xs font-semibold text-slate-600">Categoría</span>
+            <span className="mb-2 block text-xs font-semibold text-slate-600">{t('form.categoryLabel')}</span>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {expenseCategories.map((c) => {
                 const Icon = iconFor(c.icon);
@@ -208,7 +211,7 @@ export default function NuevaOperacion() {
           </div>
         ) : (
           <div>
-            <span className="mb-2 block text-xs font-semibold text-slate-600">Fuente del ingreso</span>
+            <span className="mb-2 block text-xs font-semibold text-slate-600">{t('form.incomeSourceLabel')}</span>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {incomeCategories.map((item) => {
                 const Icon = iconFor(item.icon);
@@ -238,7 +241,7 @@ export default function NuevaOperacion() {
         {/* 6. Cargo / Medio de Pago */}
         {type === 'gasto' ? (
           <div>
-            <span className="mb-2 block text-xs font-semibold text-slate-600">Cargo</span>
+            <span className="mb-2 block text-xs font-semibold text-slate-600">{t('form.chargeLabel')}</span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <button
                 type="button"
@@ -252,7 +255,7 @@ export default function NuevaOperacion() {
                 )}
               >
                 <CreditCard className="w-4 h-4 text-slate-500" />
-                <span>Tarjeta</span>
+                <span>{t('form.cardButton')}</span>
               </button>
               <button
                 type="button"
@@ -266,18 +269,18 @@ export default function NuevaOperacion() {
                 )}
               >
                 <Banknote className="w-4 h-4 text-slate-500" />
-                <span>Efectivo</span>
+                <span>{t('form.cashButton')}</span>
               </button>
             </div>
 
             {payment === 'Tarjeta' ? (
               <div className="mt-3.5">
                 <label htmlFor="account" className="mb-1.5 block text-xs font-semibold text-slate-600">
-                  Cuenta o Tarjeta
+                  {t('form.accountOrCardLabel')}
                 </label>
                 {cards.length === 0 && (
                   <p className="mb-2 text-[11px] text-amber-700">
-                    Aún no tienes tarjetas registradas. Por ahora registra el gasto en efectivo.
+                    {t('form.noCardsHint')}
                   </p>
                 )}
                 <select
@@ -295,11 +298,11 @@ export default function NuevaOperacion() {
                 </select>
                 {isSelectedCardCredit ? (
                   <p className="text-[11px] text-slate-400 mt-1.5">
-                    Este gasto aumentará el saldo a pagar de tu tarjeta de crédito.
+                    {t('form.creditHint')}
                   </p>
                 ) : (
                   <p className="text-[11px] text-slate-400 mt-1.5">
-                    Se descontará inmediatamente del saldo disponible en tu cuenta.
+                    {t('form.debitHint')}
                   </p>
                 )}
               </div>
@@ -307,7 +310,7 @@ export default function NuevaOperacion() {
               <div className="mt-3.5">
                 <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-500">Efectivo líquido disponible</span>
+                    <span className="font-medium text-slate-500">{t('form.availableCash')}</span>
                     <span className="font-semibold text-[#202B33] tabular-nums">
                       {formatCurrencyMXN(cashBalance)}
                     </span>
@@ -318,7 +321,7 @@ export default function NuevaOperacion() {
           </div>
         ) : (
           <div>
-            <span className="mb-2 block text-xs font-semibold text-slate-600">Medio de recepción</span>
+            <span className="mb-2 block text-xs font-semibold text-slate-600">{t('form.depositMethodLabel')}</span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <button
                 type="button"
@@ -332,7 +335,7 @@ export default function NuevaOperacion() {
                 )}
               >
                 <CreditCard className="w-4 h-4 text-slate-500" />
-                <span>Cuenta Débito</span>
+                <span>{t('form.debitAccountButton')}</span>
               </button>
               <button
                 type="button"
@@ -346,18 +349,18 @@ export default function NuevaOperacion() {
                 )}
               >
                 <Banknote className="w-4 h-4 text-slate-500" />
-                <span>Efectivo</span>
+                <span>{t('form.cashButton')}</span>
               </button>
             </div>
 
             {depositMethod === 'debito' && (
               <div className="mt-3.5">
                 <label htmlFor="debit-account" className="mb-1.5 block text-xs font-semibold text-slate-600">
-                  Cuenta receptora de débito
+                  {t('form.debitAccountLabel')}
                 </label>
                 {debitAccounts.length === 0 && (
                   <p className="mb-2 text-[11px] text-amber-700">
-                    Aún no tienes cuentas de débito. Por ahora registra el ingreso en efectivo.
+                    {t('form.noDebitAccountsHint')}
                   </p>
                 )}
                 <select
@@ -369,7 +372,7 @@ export default function NuevaOperacion() {
                 >
                   {debitAccounts.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name} (Disp: {formatMXN(a.balance)})
+                      {t('form.debitAccountOption', { name: a.name, balance: formatMXN(a.balance) })}
                     </option>
                   ))}
                 </select>
@@ -381,7 +384,7 @@ export default function NuevaOperacion() {
         {/* 7. Control de Recurrencia */}
         <div>
           <span className="mb-2 block text-xs font-semibold text-slate-600" id="rec-label">
-            ¿Movimiento recurrente?
+            {t('form.recurrenceLabel')}
           </span>
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3" role="radiogroup" aria-labelledby="rec-label">
             {RECURRENCE_OPTIONS.map((r) => (
@@ -398,13 +401,13 @@ export default function NuevaOperacion() {
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium',
                 )}
               >
-                {r}
+                {t(`form.recurrence.${r}`)}
               </button>
             ))}
           </div>
           {recurrence !== 'Puntual' && (
             <p className="mt-2 text-xs text-slate-400">
-              Se registrará periódicamente como evento {recurrence.toLowerCase()}.
+              {t(`form.recurrenceHint.${recurrence}`)}
             </p>
           )}
         </div>
@@ -422,7 +425,7 @@ export default function NuevaOperacion() {
         {/* 8. Pie de Formulario */}
         <div className="flex items-center justify-between pt-4 border-t border-slate-100">
           <span className="text-xs text-[#778089]">
-            Se registrará como un {type === 'gasto' ? 'gasto' : 'ingreso'}.
+            {type === 'gasto' ? t('form.willRecordExpense') : t('form.willRecordIncome')}
           </span>
           <div className="flex items-center gap-4">
             <button
@@ -430,7 +433,7 @@ export default function NuevaOperacion() {
               onClick={() => navigate('/movimientos')}
               className="text-xs sm:text-sm font-medium text-[#778089] hover:text-[#202B33] transition-colors cursor-pointer"
             >
-              Cancelar
+              {t('form.cancel')}
             </button>
             <button
               type="submit"
@@ -438,7 +441,7 @@ export default function NuevaOperacion() {
               className="h-10 px-5 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] select-none cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
             >
               {isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-              {isSaving ? 'Guardando…' : `Registrar ${type === 'gasto' ? 'gasto' : 'ingreso'}`}
+              {isSaving ? t('form.saving') : type === 'gasto' ? t('form.submitExpense') : t('form.submitIncome')}
             </button>
           </div>
         </div>

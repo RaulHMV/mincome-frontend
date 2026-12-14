@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn, formatMXN } from '../../../lib/utils';
 import type { BankCard } from '../../../types';
 import {
@@ -35,6 +36,7 @@ function PayCardForm({
   onClose,
   onConfirmPay,
 }: PayFormProps) {
+  const { t } = useTranslation('tarjetas');
   const [payAmount, setPayAmount] = useState('');
   // Por defecto, la cuenta con más saldo (las fuentes ya vienen ordenadas).
   const [sourceId, setSourceId] = useState(() => sources[0]?.id ?? '');
@@ -44,7 +46,7 @@ function PayCardForm({
   const amountNum = parseFloat(payAmount) || 0;
   const source = sources.find((s) => s.id === sourceId);
   const originAvailable = source?.balance ?? 0;
-  const originName = source?.label ?? 'la cuenta elegida';
+  const originName = source?.label ?? t('pay.defaultOrigin');
 
   const cardLimit = getCardLimit(card);
   const availableCredit = getAvailableCredit(card);
@@ -78,12 +80,12 @@ function PayCardForm({
         noValidate
         role="dialog"
         aria-modal="true"
-        aria-label={`Pagar tarjeta ${card.alias}`}
+        aria-label={t('pay.ariaLabel', { alias: card.alias })}
         className="w-full bg-white p-6 shadow-2xl max-w-md rounded-3xl space-y-5 max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-zinc-900">Pagar tarjeta</h2>
+            <h2 className="text-lg font-bold text-zinc-900">{t('pay.title')}</h2>
             <p className="text-xs text-zinc-500">
               {card.banco || card.bank} · {card.alias} (••••{' '}
               {card.terminacion || card.last4})
@@ -92,7 +94,7 @@ function PayCardForm({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar modal"
+            aria-label={t('common.closeModal')}
             className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 transition cursor-pointer"
           >
             <X className="h-5 w-5" />
@@ -102,18 +104,18 @@ function PayCardForm({
         {/* Información de Deuda Actual */}
         <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 space-y-1">
           <p className="text-xs font-medium text-zinc-500">
-            Deuda actual acumulada
+            {t('pay.currentDebt')}
           </p>
           <div className="flex items-baseline justify-between">
             <p className="text-2xl font-bold tabular-nums text-zinc-900">
               {formatMXN(card.used)}
             </p>
             <span className="text-xs font-medium text-zinc-500">
-              Disponible: {formatMXN(availableCredit)}
+              {t('pay.available', { amount: formatMXN(availableCredit) })}
             </span>
           </div>
           <p className="text-[11px] text-zinc-400">
-            Límite total: {formatMXN(cardLimit)}
+            {t('pay.totalLimit', { amount: formatMXN(cardLimit) })}
           </p>
         </div>
 
@@ -121,17 +123,17 @@ function PayCardForm({
           <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-center space-y-2">
             <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" />
             <p className="text-sm font-semibold text-emerald-900">
-              ¡Tarjeta al corriente!
+              {t('pay.upToDateTitle')}
             </p>
             <p className="text-xs text-emerald-700">
-              Esta tarjeta no tiene saldo pendiente por pagar.
+              {t('pay.upToDateBody')}
             </p>
             <button
               type="button"
               onClick={onClose}
               className="mt-2 w-full rounded-xl bg-[#202B33] py-2.5 text-xs font-semibold text-white hover:bg-[#141A29] transition-colors cursor-pointer"
             >
-              Entendido
+              {t('pay.understood')}
             </button>
           </div>
         ) : (
@@ -142,7 +144,7 @@ function PayCardForm({
                 htmlFor="origin-account"
                 className="mb-1.5 block text-xs font-medium text-zinc-500"
               >
-                Cuenta de origen (para debitar el pago)
+                {t('pay.sourceAccountLabel')}
               </label>
               <select
                 id="origin-account"
@@ -155,7 +157,7 @@ function PayCardForm({
               >
                 {sources.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.label} - Disp: {formatMXN(s.balance)}
+                    {t('pay.sourceOption', { label: s.label, amount: formatMXN(s.balance) })}
                   </option>
                 ))}
               </select>
@@ -168,7 +170,7 @@ function PayCardForm({
                   htmlFor="pay-amount"
                   className="text-xs font-medium text-zinc-500"
                 >
-                  Monto a pagar (MXN)
+                  {t('pay.amountLabel')}
                 </label>
                 <button
                   type="button"
@@ -178,7 +180,7 @@ function PayCardForm({
                   }}
                   className="text-xs font-semibold text-zinc-800 hover:text-black underline cursor-pointer"
                 >
-                  Liquidar total ({formatMXN(card.used)})
+                  {t('pay.payInFull', { amount: formatMXN(card.used) })}
                 </button>
               </div>
               <div className="relative">
@@ -209,14 +211,16 @@ function PayCardForm({
               {exceedsDebt && (
                 <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-rose-600">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                  El monto excede la deuda actual ({formatMXN(card.used)}).
+                  {t('pay.exceedsDebt', { amount: formatMXN(card.used) })}
                 </p>
               )}
               {!exceedsDebt && exceedsBalance && (
                 <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-rose-600">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                  Saldo insuficiente en {originName} (Disponible:{' '}
-                  {formatMXN(originAvailable)}).
+                  {t('pay.insufficientBalance', {
+                    origin: originName,
+                    amount: formatMXN(originAvailable),
+                  })}
                 </p>
               )}
               {submitError && !exceedsDebt && !exceedsBalance && (
@@ -230,7 +234,7 @@ function PayCardForm({
               )}
               {isPaymentValid && (
                 <p className="mt-2 text-xs text-zinc-500">
-                  Deuda restante tras el pago:{' '}
+                  {t('pay.remainingDebtPrefix')}{' '}
                   <span className="font-semibold text-zinc-800 tabular-nums">
                     {formatMXN(Math.max(0, card.used - amountNum))}
                   </span>
@@ -245,14 +249,14 @@ function PayCardForm({
                 onClick={onClose}
                 className="flex-1 rounded-xl border border-zinc-200 py-2.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 cursor-pointer"
               >
-                Cancelar
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={!isPaymentValid}
                 className="flex-1 rounded-xl bg-[#202B33] py-2.5 text-sm font-semibold text-white transition hover:bg-[#141A29] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               >
-                {isPaying ? 'Pagando…' : 'Confirmar Pago'}
+                {isPaying ? t('pay.paying') : t('pay.confirm')}
               </button>
             </div>
           </>

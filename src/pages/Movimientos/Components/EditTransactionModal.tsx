@@ -1,6 +1,7 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Banknote, CreditCard, Loader2, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { ErrorState, LoadingState } from '../../../components/common/PageState';
 import type { Category, Transaction as ApiTransaction } from '../../../lib/api/schemas';
 import { iconFor } from '../../../lib/category-icons';
@@ -28,6 +29,12 @@ interface EditFormProps extends Omit<EditTransactionModalProps, 'tx' | 'onClose'
 const FIELD_CLS =
   'w-full h-10 px-3 rounded-lg border bg-white text-xs sm:text-sm text-[#202B33] outline-none focus:border-[#202B33]';
 
+const METHOD_LABEL_KEY: Record<string, string> = {
+  Efectivo: 'shared:method.cash',
+  Débito: 'shared:method.debit',
+  Crédito: 'shared:method.credit',
+};
+
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
@@ -38,6 +45,7 @@ function FieldError({ message }: { message?: string }) {
 }
 
 function EditForm({ tx, original, categories, onCancel, onSave, isSaving, serverError, serverFieldErrors = {} }: EditFormProps) {
+  const { t } = useTranslation(['movimientos', 'shared']);
   const isIngreso = original.type === 'income';
   const [concept, setConcept] = useState(original.concept);
   const [amount, setAmount] = useState(String(original.amount));
@@ -58,16 +66,18 @@ function EditForm({ tx, original, categories, onCancel, onSave, isSaving, server
     const next: Record<string, string> = {};
     const trimmedConcept = concept.trim();
     const parsedAmount = Number(amount);
-    if (!trimmedConcept) next.concept = 'El concepto es obligatorio.';
-    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) next.amount = 'Ingresa un monto mayor a cero.';
-    else if (!/^\d+(\.\d{1,2})?$/.test(amount.trim())) next.amount = 'Máximo 2 decimales.';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) next.date = 'Selecciona una fecha válida.';
+    if (!trimmedConcept) next.concept = t('editModal.validation.conceptRequired');
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) next.amount = t('editModal.validation.amountPositive');
+    else if (!/^\d+(\.\d{1,2})?$/.test(amount.trim())) next.amount = t('editModal.validation.maxTwoDecimals');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) next.date = t('editModal.validation.invalidDate');
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     onSave({ concept: trimmedConcept, amount: Math.round(parsedAmount * 100) / 100, date, categoryId });
   };
 
   const MethodIcon = tx.method === 'Efectivo' ? Banknote : CreditCard;
+  const rawMethod = tx.cuenta ?? tx.method;
+  const displayMethod = METHOD_LABEL_KEY[rawMethod] ? t(METHOD_LABEL_KEY[rawMethod]) : rawMethod;
 
   return (
     <>
@@ -75,7 +85,7 @@ function EditForm({ tx, original, categories, onCancel, onSave, isSaving, server
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div>
           <label htmlFor="edit-concept" className="mb-1.5 block text-xs font-semibold text-slate-600">
-            Concepto
+            {t('editModal.conceptLabel')}
           </label>
           <input
             id="edit-concept"
@@ -89,7 +99,7 @@ function EditForm({ tx, original, categories, onCancel, onSave, isSaving, server
         </div>
         <div>
           <label htmlFor="edit-amount" className="mb-1.5 block text-xs font-semibold text-slate-600">
-            Monto (MXN)
+            {t('editModal.amountLabel')}
           </label>
           <div className="relative">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
@@ -111,7 +121,7 @@ function EditForm({ tx, original, categories, onCancel, onSave, isSaving, server
         </div>
         <div>
           <label htmlFor="edit-date" className="mb-1.5 block text-xs font-semibold text-slate-600">
-            Fecha
+            {t('editModal.dateLabel')}
           </label>
           <input
             id="edit-date"
@@ -128,7 +138,7 @@ function EditForm({ tx, original, categories, onCancel, onSave, isSaving, server
       {/* Categoría (las del usuario, de GET /categories) */}
       <div>
         <span className="mb-2 block text-xs font-semibold text-slate-600">
-          {isIngreso ? 'Fuente del ingreso' : 'Categoría del gasto'}
+          {isIngreso ? t('editModal.incomeSourceLabel') : t('editModal.expenseCategoryLabel')}
         </span>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           {options.map((c) => {
@@ -160,8 +170,9 @@ function EditForm({ tx, original, categories, onCancel, onSave, isSaving, server
       <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs text-slate-600 flex items-center gap-2">
         <MethodIcon className="w-4 h-4 text-slate-500 shrink-0" />
         <span>
-          {isIngreso ? 'Recibido en' : 'Pagado con'} <strong className="text-[#202B33]">{tx.cuenta ?? tx.method}</strong>.
-          Para cambiar el medio, elimina el movimiento y regístralo de nuevo.
+          {isIngreso ? t('editModal.receivedIn') : t('editModal.paidWith')}{' '}
+          <strong className="text-[#202B33]">{displayMethod}</strong>.{' '}
+          {t('editModal.changeMethodHint')}
         </span>
       </div>
 
@@ -178,7 +189,7 @@ function EditForm({ tx, original, categories, onCancel, onSave, isSaving, server
           onClick={onCancel}
           className="text-xs sm:text-sm font-medium text-[#778089] hover:text-[#202B33] transition-colors cursor-pointer px-4 py-2.5"
         >
-          Cancelar
+          {t('editModal.cancel')}
         </button>
         <button
           type="button"
@@ -187,7 +198,7 @@ function EditForm({ tx, original, categories, onCancel, onSave, isSaving, server
           className="h-10 px-5 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] select-none cursor-pointer flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-          {isSaving ? 'Guardando…' : 'Guardar cambios'}
+          {isSaving ? t('editModal.saving') : t('editModal.save')}
         </button>
       </div>
     </>
@@ -196,6 +207,7 @@ function EditForm({ tx, original, categories, onCancel, onSave, isSaving, server
 
 /** Modal para editar un ingreso o gasto: `GET /transactions/:id` para precargar y `PATCH` al guardar. */
 export default function EditTransactionModal({ tx, onClose, ...formProps }: EditTransactionModalProps) {
+  const { t } = useTranslation('movimientos');
   const isIngreso = tx.type === 'ingreso';
   const transaction = useGetTransactionQuery(tx.id);
   const categories = useGetCategoriesQuery();
@@ -214,20 +226,22 @@ export default function EditTransactionModal({ tx, onClose, ...formProps }: Edit
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={isIngreso ? 'Editar Ingreso' : 'Editar Gasto'}
+        aria-label={isIngreso ? t('editModal.titleIncome') : t('editModal.titleExpense')}
         className="w-full max-w-xl bg-white rounded-3xl border border-slate-100 p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto space-y-5 animate-in fade-in zoom-in-95 duration-150"
       >
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
-            <h3 className="text-lg font-bold text-[#202B33] tracking-tight">{isIngreso ? 'Editar Ingreso' : 'Editar Gasto'}</h3>
+            <h3 className="text-lg font-bold text-[#202B33] tracking-tight">
+              {isIngreso ? t('editModal.titleIncome') : t('editModal.titleExpense')}
+            </h3>
             <p className="text-xs sm:text-sm text-[#778089] mt-0.5">
-              {isIngreso ? 'Modifica los detalles del ingreso registrado' : 'Modifica los detalles del gasto registrado'}
+              {isIngreso ? t('editModal.subtitleIncome') : t('editModal.subtitleExpense')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar modal"
+            aria-label={t('editModal.closeAria')}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -244,14 +258,14 @@ export default function EditTransactionModal({ tx, onClose, ...formProps }: Edit
           />
         ) : loadError ? (
           <ErrorState
-            message={apiErrorMessage(loadError, 'No pudimos cargar el movimiento.')}
+            message={apiErrorMessage(loadError, t('errors.loadMovement'))}
             onRetry={() => {
               void transaction.refetch();
               void categories.refetch();
             }}
           />
         ) : (
-          <LoadingState label="Cargando movimiento…" />
+          <LoadingState label={t('editModal.loading')} />
         )}
       </div>
     </div>,

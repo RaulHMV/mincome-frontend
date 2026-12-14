@@ -13,9 +13,9 @@ export const MOVIMIENTOS_TABS: readonly MovimientosTab[] = [
 
 export const MOVIMIENTOS_PAGE_SIZE = 10;
 
-export const NEW_OPERATION_TABS: readonly { id: NewOperationFlowType; label: string }[] = [
-  { id: 'gasto', label: 'Gasto' },
-  { id: 'ingreso', label: 'Ingreso' },
+export const NEW_OPERATION_TABS: readonly { id: NewOperationFlowType; labelKey: string }[] = [
+  { id: 'gasto', labelKey: 'form.tabs.gasto' },
+  { id: 'ingreso', labelKey: 'form.tabs.ingreso' },
 ] as const;
 
 export const RECURRENCE_OPTIONS: readonly RecurrenceOption[] = [

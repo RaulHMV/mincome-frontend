@@ -1,5 +1,6 @@
 import { createApi, type BaseQueryFn } from '@reduxjs/toolkit/query/react';
 import { z } from 'zod';
+import i18n from '../i18n';
 import { ApiError, apiFetch, readError } from '../lib/api-client';
 import {
   accountSchema,
@@ -89,22 +90,22 @@ const baseQuery: BaseQueryFn<string | RequestArgs, unknown, ApiQueryError, { sch
     if (!parsed.success) {
       console.error('La API respondió algo que no esperábamos', url, JSON.stringify(parsed.error.issues));
       return {
-        error: { status: response.status, code: 'bad_response', message: 'El servidor respondió algo que no esperábamos.', fields: null },
+        error: { status: response.status, code: 'bad_response', message: i18n.t('errors:api.badResponse'), fields: null },
       };
     }
     return { data: parsed.data };
   } catch (error) {
     if (error instanceof ApiError) return { error: toQueryError(error) };
-    return { error: { status: 0, code: 'unknown', message: 'Algo salió mal. Inténtalo de nuevo en un momento.', fields: null } };
+    return { error: { status: 0, code: 'unknown', message: i18n.t('errors:generic'), fields: null } };
   }
 };
 
 /** El mensaje para el usuario de un error de RTK Query. */
-export function apiErrorMessage(error: unknown, fallback = 'Algo salió mal. Inténtalo de nuevo en un momento.'): string {
+export function apiErrorMessage(error: unknown, fallback?: string): string {
   if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
     return error.message;
   }
-  return fallback;
+  return fallback ?? i18n.t('errors:generic');
 }
 
 /** El primer error por campo, si la API lo mandó. */

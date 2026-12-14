@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import type { Pocket } from '../../../lib/api/schemas';
 import { formatMXN } from '../../../lib/utils';
@@ -42,6 +43,7 @@ interface EditGoalDraft {
 
 /** Apartados: `GET /pockets` y `/accounts`; crear, editar, abonar, retirar y liberar contra el API. */
 export function useApartados() {
+  const { t } = useTranslation('apartados');
   const pocketsQuery = useGetPocketsQuery();
   const accountsQuery = useGetAccountsQuery();
   const dashboardQuery = useGetDashboardQuery();
@@ -57,9 +59,13 @@ export function useApartados() {
     () =>
       (accountsQuery.data ?? [])
         .filter((a) => a.isActive && a.type !== 'credit')
-        .map((a) => ({ id: a.id, label: a.type === 'cash' ? a.name : `${a.name} (Débito)`, balance: a.balance }))
+        .map((a) => ({
+          id: a.id,
+          label: a.type === 'cash' ? a.name : t('accountSelect.debitLabel', { name: a.name }),
+          balance: a.balance,
+        }))
         .sort((a, b) => b.balance - a.balance),
-    [accountsQuery.data],
+    [accountsQuery.data, t],
   );
   const [chosenAccountId, setChosenAccountId] = useState<string | null>(null);
   const accountId = accounts.find((a) => a.id === chosenAccountId)?.id ?? accounts[0]?.id ?? '';
@@ -193,21 +199,21 @@ export function useApartados() {
 
     const cleanName = editName.trim();
     if (!cleanName) {
-      updateEditDraft({ error: 'Ingresa un nombre para la meta.' });
+      updateEditDraft({ error: t('errors.nameRequired') });
       return;
     }
     if (cleanName.length > MAX_GOAL_NAME_LENGTH) {
       updateEditDraft({
-        error: `El nombre no puede exceder ${MAX_GOAL_NAME_LENGTH} caracteres.`,
+        error: t('errors.nameTooLong', { max: MAX_GOAL_NAME_LENGTH }),
       });
       return;
     }
     if (hasDuplicateGoalName(goals, cleanName, editingGoal.id)) {
-      updateEditDraft({ error: 'Ya existe otro apartado con ese nombre.' });
+      updateEditDraft({ error: t('errors.duplicateOtherName') });
       return;
     }
     if (editTargetNum <= 0) {
-      updateEditDraft({ error: 'El monto objetivo debe ser mayor a 0.' });
+      updateEditDraft({ error: t('errors.targetPositive') });
       return;
     }
 
@@ -217,7 +223,7 @@ export function useApartados() {
         changes: { name: cleanName, targetAmount: editTargetNum, icon: editIcon },
       }).unwrap();
     } catch (error) {
-      updateEditDraft({ error: apiErrorMessage(error, 'No pudimos guardar la meta.') });
+      updateEditDraft({ error: apiErrorMessage(error, t('errors.saveFailed')) });
       return;
     }
     closeEditModal();
@@ -253,7 +259,7 @@ export function useApartados() {
   const confirmTransfer = async () => {
     if (!dialog || !activeTransferGoal) return;
     if (!selectedAccount) {
-      setTransferError('Elige una cuenta.');
+      setTransferError(t('errors.accountRequired'));
       return;
     }
 
@@ -266,14 +272,14 @@ export function useApartados() {
       }
 
       if (transferValue <= 0) {
-        setTransferError('Ingresa un monto mayor a 0.');
+        setTransferError(t('errors.amountPositive'));
         return;
       }
       if (transferValue > transferMax) {
         setTransferError(
           dialog.mode === 'abonar'
-            ? `El monto excede el saldo de ${selectedAccount.label} (${formatMXN(transferMax)})`
-            : `El monto excede el capital acumulado (${formatMXN(transferMax)})`,
+            ? t('errors.exceedsAccountBalance', { account: selectedAccount.label, max: formatMXN(transferMax) })
+            : t('errors.exceedsGoalSaved', { max: formatMXN(transferMax) }),
         );
         return;
       }
@@ -285,7 +291,7 @@ export function useApartados() {
       }).unwrap();
       closeTransferDialog();
     } catch (error) {
-      setTransferError(apiErrorMessage(error, 'No pudimos completar la operación.'));
+      setTransferError(apiErrorMessage(error, t('errors.transferFailed')));
     }
   };
 
@@ -314,43 +320,46 @@ export function useApartados() {
   const handleCreateGoal = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (goals.length >= MAX_GOALS) {
-      setCreateError(`Puedes mantener un máximo de ${MAX_GOALS} apartados activos.`);
+      setCreateError(t('errors.maxGoalsReached', { max: MAX_GOALS }));
       return;
     }
 
     const cleanName = createName.trim();
     if (!cleanName) {
-      setCreateError('Ingresa un nombre para la meta.');
+      setCreateError(t('errors.nameRequired'));
       return;
     }
     if (cleanName.length > MAX_GOAL_NAME_LENGTH) {
-      setCreateError(`El nombre no puede exceder ${MAX_GOAL_NAME_LENGTH} caracteres.`);
+      setCreateError(t('errors.nameTooLong', { max: MAX_GOAL_NAME_LENGTH }));
       return;
     }
     if (hasDuplicateGoalName(goals, cleanName)) {
-      setCreateError('Ya existe un apartado con ese nombre.');
+      setCreateError(t('errors.duplicateName'));
       return;
     }
     if (createTargetNum <= 0) {
-      setCreateError('El monto objetivo debe ser mayor a 0.');
+      setCreateError(t('errors.targetPositive'));
       return;
     }
     if (createInitialNum < 0) {
-      setCreateError('La asignación inicial no puede ser negativa.');
+      setCreateError(t('errors.initialNegative'));
       return;
     }
     if (createInitialNum > 0 && !selectedAccount) {
-      setCreateError('Elige de qué cuenta sale la asignación inicial.');
+      setCreateError(t('errors.initialAccountRequired'));
       return;
     }
     if (selectedAccount && createInitialNum > selectedAccount.balance) {
       setCreateError(
-        `La asignación inicial no puede superar el saldo de ${selectedAccount.label} (${formatMXN(selectedAccount.balance)}).`,
+        t('errors.initialExceedsAccount', {
+          account: selectedAccount.label,
+          balance: formatMXN(selectedAccount.balance),
+        }),
       );
       return;
     }
     if (createInitialNum > createTargetNum) {
-      setCreateError('La asignación inicial no puede superar el monto objetivo.');
+      setCreateError(t('errors.initialExceedsTarget'));
       return;
     }
 
@@ -363,7 +372,7 @@ export function useApartados() {
         sourceAccountId: createInitialNum > 0 ? accountId : null,
       }).unwrap();
     } catch (error) {
-      setCreateError(apiErrorMessage(error, 'No pudimos crear el apartado.'));
+      setCreateError(apiErrorMessage(error, t('errors.createFailed')));
       return;
     }
 
@@ -382,7 +391,7 @@ export function useApartados() {
     totalNetWorth,
     isLimitReached,
     isLoading,
-    loadError: loadError ? apiErrorMessage(loadError, 'No pudimos cargar tus apartados.') : null,
+    loadError: loadError ? apiErrorMessage(loadError, t('errors.loadFailed')) : null,
     retry: () => {
       void pocketsQuery.refetch();
       void accountsQuery.refetch();

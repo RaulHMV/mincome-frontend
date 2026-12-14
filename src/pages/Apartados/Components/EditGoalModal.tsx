@@ -1,5 +1,7 @@
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { getLocale } from '../../../i18n';
 import type { EditGoalModalProps } from '../types/apartados.types';
 import GoalIconPicker from './GoalIconPicker';
 
@@ -17,6 +19,7 @@ export default function EditGoalModal({
   onClose,
   onSubmit,
 }: EditGoalModalProps) {
+  const { t } = useTranslation('apartados');
   if (!editingGoal) return null;
 
   return createPortal(
@@ -30,16 +33,16 @@ export default function EditGoalModal({
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-xl font-bold tracking-tight text-[#202B33]">
-              Editar meta de ahorro
+              {t('editModal.title')}
             </h2>
             <p className="text-xs text-[#778089] mt-0.5">
-              Modifica el nombre, icono u objetivo financiero de esta meta.
+              {t('editModal.subtitle')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar modal"
+            aria-label={t('modal.close')}
             className="text-slate-400 hover:text-[#202B33] p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="h-5 w-5" />
@@ -50,7 +53,7 @@ export default function EditGoalModal({
           {/* Campo: Nombre de la meta */}
           <div className="space-y-1.5">
             <label htmlFor="edit-goal-name" className="text-xs font-medium text-slate-700">
-              Nombre de la meta
+              {t('form.nameLabel')}
             </label>
             <input
               id="edit-goal-name"
@@ -59,21 +62,21 @@ export default function EditGoalModal({
               autoFocus
               value={name}
               onChange={(e) => onNameChange(e.target.value)}
-              placeholder="Ej. Fondo de emergencia, Auto nuevo..."
+              placeholder={t('form.namePlaceholder')}
               className="h-11 w-full px-3.5 rounded-lg border border-slate-200 text-sm font-medium text-[#202B33] focus:outline-none focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33]"
             />
           </div>
 
           {/* Selector de icono (Catálogo de 10 iconos universales en grid de 5 columnas) */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-700">Icono representativo</label>
+            <label className="text-xs font-medium text-slate-700">{t('editModal.iconLabel')}</label>
             <GoalIconPicker selectedIcon={selectedIcon} onSelect={onIconSelect} variant="edit" />
           </div>
 
           {/* Campo: Monto objetivo */}
           <div className="space-y-1.5">
             <label htmlFor="edit-goal-target" className="text-xs font-medium text-slate-700">
-              Monto objetivo ($ MXN)
+              {t('form.targetLabel')}
             </label>
             <input
               id="edit-goal-target"
@@ -83,7 +86,7 @@ export default function EditGoalModal({
               required
               value={target}
               onChange={(e) => onTargetChange(e.target.value)}
-              placeholder="$ 0.00"
+              placeholder={t('form.amountPlaceholder')}
               className="h-11 w-full px-3.5 rounded-lg border border-slate-200 text-sm font-medium text-[#202B33] focus:outline-none focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33]"
             />
           </div>
@@ -91,10 +94,10 @@ export default function EditGoalModal({
           {/* Tarjeta informativa de consistencia contable */}
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-xs text-[#778089] leading-relaxed">
             <span className="font-semibold text-[#202B33]">
-              Capital acumulado actual: ${editingGoal.saved.toLocaleString('es-MX')}
+              {t('editModal.currentSaved', { amount: editingGoal.saved.toLocaleString(getLocale()) })}
             </span>
             <p className="mt-0.5">
-              Para inyectar o retirar dinero de esta meta, utiliza los botones directos [+ Abonar] o [- Retirar] en el panel principal.
+              {t('editModal.accountingHint')}
             </p>
           </div>
 
@@ -111,14 +114,14 @@ export default function EditGoalModal({
               onClick={onClose}
               className="text-xs sm:text-sm font-medium text-[#778089] hover:text-[#202B33] transition-colors cursor-pointer px-4 py-2.5"
             >
-              Cancelar
+              {t('modal.cancel')}
             </button>
             <button
               type="submit"
               disabled={!name.trim() || targetNum <= 0 || isSaving}
               className="h-10 px-5 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] select-none cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSaving ? 'Guardando…' : 'Guardar cambios'}
+              {isSaving ? t('modal.saving') : t('editModal.submit')}
             </button>
           </div>
         </form>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import i18n from '../../../i18n';
 import type { ApiBudget } from '../../../lib/api/schemas';
 import { iconFor } from '../../../lib/category-icons';
 import {
@@ -85,7 +86,7 @@ export function useDashboardBudgets(apiBudgets: ApiBudget[], month: string | und
       await putBudgets({ month, changes }).unwrap();
       setIsModalOpen(false);
     } catch (error) {
-      setSaveError(apiErrorMessage(error, 'No pudimos guardar los límites. Inténtalo de nuevo.'));
+      setSaveError(apiErrorMessage(error, i18n.t('dashboard:limitsModal.saveError')));
     }
   };
 

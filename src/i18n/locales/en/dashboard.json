@@ -1,0 +1,71 @@
+{
+  "header": {
+    "title": "Your money, in perspective",
+    "greeting": "Hi, {{name}}. Here's your financial overview for today.",
+    "newMovement": "New Transaction"
+  },
+  "loading": "Loading your overview…",
+  "loadError": "We couldn't load your overview.",
+  "metrics": {
+    "netWorth": {
+      "title": "Total Net Worth",
+      "subtitle": "Free Balance + Savings Goals"
+    },
+    "freeBalance": {
+      "title": "Free Balance",
+      "subtitle": "Cash + debit accounts"
+    },
+    "pocketsBalance": {
+      "title": "Savings Goals",
+      "inProgress_one": "{{count}} goal in progress",
+      "inProgress_other": "{{count}} goals in progress"
+    },
+    "monthExpense": {
+      "title": "Monthly Spending",
+      "noIncome": "No income recorded in {{month}}",
+      "shareOfIncome": "{{share}}% of your {{month}} income"
+    }
+  },
+  "credit": {
+    "title": "Credit Used",
+    "description": "Bank-financed funds; not deducted from your available cash.",
+    "ofLimit": "of {{limit}} limit"
+  },
+  "chart": {
+    "title": "Net worth over time",
+    "subtitle": "Your growth, month by month",
+    "period6m": "6 months",
+    "period1y": "1 year",
+    "legend": "Total net worth in MXN"
+  },
+  "budgets": {
+    "title": "Monthly budgets",
+    "adjustLimits": "Adjust limits",
+    "emptyTitle": "No budgets yet",
+    "emptyHint": "Use \"Adjust limits\" to set a monthly cap for your categories.",
+    "statusOver": "Over budget",
+    "statusNear": "Near limit",
+    "ofLimit": "of ${{limit}}"
+  },
+  "limitsModal": {
+    "title": "Adjust budget limits",
+    "subtitle": "Set the monthly amount for each category. Leave blank for no budget.",
+    "closeAria": "Close modal",
+    "loadingCategories": "Loading categories…",
+    "noBudget": "No budget",
+    "currentLimit": "Current: ${{amount}} MXN",
+    "invalidAmount": "Invalid amount",
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saveError": "We couldn't save the limits. Please try again."
+  },
+  "recent": {
+    "title": "Recent transactions",
+    "viewAll": "View all",
+    "emptyTitle": "No transactions yet",
+    "emptyHint": "Add your first income or expense with \"New Transaction\".",
+    "fallbackTransfer": "Transfer",
+    "fallbackPocket": "Savings goal"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "header": {
+    "title": "Historial",
+    "subtitle": "Busca y filtra todos tus movimientos pasados."
+  },
+  "kpis": {
+    "income": {
+      "title": "Ingresos en periodo",
+      "subtitle": "Total de entradas filtradas"
+    },
+    "expense": {
+      "title": "Gastos en periodo",
+      "subtitle": "Total de salidas filtradas"
+    },
+    "balance": {
+      "title": "Balance neto / Ahorro",
+      "positive": "Flujo positivo en periodo",
+      "negative": "Déficit en periodo"
+    }
+  },
+  "periods": {
+    "currentMonth": "Mes actual",
+    "last3Months": "Últimos 3 meses",
+    "thisYear": "Este año",
+    "all": "Todo"
+  },
+  "methods": {
+    "all": "Todos",
+    "cash": "Efectivo",
+    "debit": "Débito",
+    "credit": "Crédito"
+  },
+  "types": {
+    "all": "Todos",
+    "income": "Ingresos",
+    "expense": "Gastos",
+    "savings": "Ahorros"
+  },
+  "filters": {
+    "searchPlaceholder": "Buscar por concepto o categoría…",
+    "searchAria": "Buscar movimientos",
+    "advancedButton": "Filtros avanzados",
+    "cardLabel": "Tarjeta:",
+    "selectedAccount": "seleccionada",
+    "removeFilter": "Quitar filtro",
+    "from": "Desde",
+    "to": "Hasta",
+    "category": "Categoría",
+    "allCategories": "Todas",
+    "method": "Medio de pago",
+    "type": "Tipo de flujo",
+    "amountRange": "Rango de monto ($)",
+    "minPlaceholder": "Mín: $0",
+    "minAria": "Monto mínimo",
+    "maxPlaceholder": "Máx: $20,000",
+    "maxAria": "Monto máximo",
+    "clear": "Limpiar filtros",
+    "hide": "Ocultar filtros"
+  },
+  "results": {
+    "searching": "Buscando…",
+    "count_one": "{{count}} resultado encontrado",
+    "count_other": "{{count}} resultados encontrados",
+    "loading": "Cargando historial…",
+    "pageOf": "Página {{current}} de {{total}}",
+    "prevPage": "Página anterior",
+    "nextPage": "Página siguiente"
+  },
+  "errors": {
+    "invalidRange": "La fecha «Hasta» debe ser igual o posterior a «Desde» (y caer dentro del periodo elegido).",
+    "loadFailed": "No pudimos cargar tu historial."
+  }
+}

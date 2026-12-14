@@ -1,4 +1,5 @@
 import { Banknote, CreditCard, Wallet } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   formatCardMoneyMXN,
   isHealthyCreditUsage,
@@ -17,6 +18,7 @@ export default function CardsKpis({
   debitBalance,
   cashBalance,
 }: CardsKpisProps) {
+  const { t } = useTranslation('tarjetas');
   const saludable = isHealthyCreditUsage(overview.utilizationPct);
 
   return (
@@ -25,7 +27,7 @@ export default function CardsKpis({
       <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-4 shadow-2xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
-            Crédito Total Utilizado
+            {t('kpis.creditUsedTitle')}
           </p>
           <CreditCard className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#778089] stroke-[1.5] shrink-0" />
         </div>
@@ -33,7 +35,7 @@ export default function CardsKpis({
           {formatCardMoneyMXN(overview.creditUsed)}
         </p>
         <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">
-          Deuda activa en tarjetas
+          {t('kpis.creditUsedSub')}
         </p>
       </div>
 
@@ -41,7 +43,7 @@ export default function CardsKpis({
       <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-4 shadow-2xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
-            Línea de Crédito Disponible
+            {t('kpis.creditAvailableTitle')}
           </p>
           <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#778089] stroke-[1.5] shrink-0" />
         </div>
@@ -49,7 +51,7 @@ export default function CardsKpis({
           {formatCardMoneyMXN(overview.creditAvailable)}
         </p>
         <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">
-          Capacidad de financiamiento
+          {t('kpis.creditAvailableSub')}
         </p>
       </div>
 
@@ -57,7 +59,7 @@ export default function CardsKpis({
       <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-4 shadow-2xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
-            Liquidez Inmediata
+            {t('kpis.liquidityTitle')}
           </p>
           <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#778089] stroke-[1.5] shrink-0" />
         </div>
@@ -65,8 +67,14 @@ export default function CardsKpis({
           {formatCardMoneyMXN(overview.liquidBalance)}
         </p>
         <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-[#778089] truncate">
-          Débito ({formatCardMoneyMXN(debitBalance)}) + Efec.
-          {cashBalance ? ` (${formatCardMoneyMXN(cashBalance)})` : ''}
+          {cashBalance
+            ? t('kpis.liquidityBreakdownWithCash', {
+                debit: formatCardMoneyMXN(debitBalance),
+                cash: formatCardMoneyMXN(cashBalance),
+              })
+            : t('kpis.liquidityBreakdown', {
+                debit: formatCardMoneyMXN(debitBalance),
+              })}
         </p>
       </div>
 
@@ -74,7 +82,7 @@ export default function CardsKpis({
       <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 sm:p-4 shadow-2xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <p className="text-[11px] sm:text-xs font-medium text-[#64748B] truncate">
-            Uso de Crédito Global
+            {t('kpis.globalUsageTitle')}
           </p>
           <span
             className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${
@@ -83,14 +91,14 @@ export default function CardsKpis({
                 : 'text-amber-700 bg-amber-50 border-amber-200/50'
             }`}
           >
-            {saludable ? 'Saludable' : 'Elevado'}
+            {saludable ? t('kpis.healthy') : t('kpis.high')}
           </span>
         </div>
         <div className="flex items-baseline gap-1 mt-1 sm:mt-1.5">
           <span className="text-lg sm:text-2xl font-bold tracking-tight text-[#202B33] tabular-nums">
             {overview.utilizationPct}%
           </span>
-          <span className="text-[10px] sm:text-xs text-[#778089]">de línea total</span>
+          <span className="text-[10px] sm:text-xs text-[#778089]">{t('kpis.ofTotalLine')}</span>
         </div>
         <div className="mt-1.5 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
           <div
@@ -101,7 +109,7 @@ export default function CardsKpis({
           />
         </div>
         <p className="mt-1 text-[10px] sm:text-xs text-[#778089] truncate">
-          {saludable ? 'Por debajo del 30% recomendado' : 'Supera el 30% recomendado'}
+          {saludable ? t('kpis.belowRecommended') : t('kpis.aboveRecommended')}
         </p>
       </div>
     </div>

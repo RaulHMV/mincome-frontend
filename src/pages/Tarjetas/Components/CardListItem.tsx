@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { CreditCard, Eye, MoreVertical, Pencil, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { BankCard } from '../../../types';
 import {
   formatCardMoneyMXN,
@@ -31,6 +32,7 @@ export default function CardListItem({
   onEdit,
   onDelete,
 }: CardListItemProps) {
+  const { t } = useTranslation('tarjetas');
   const isCredit = card.kind === 'Crédito';
   const alias = card.alias;
   const banco = card.banco || card.bank;
@@ -65,7 +67,7 @@ export default function CardListItem({
                       : 'bg-emerald-50 text-emerald-700 border border-emerald-200/50'
                   }`}
                 >
-                  {isCredit ? 'Crédito' : 'Débito'}
+                  {isCredit ? t('common.credit') : t('common.debit')}
                 </span>
               </div>
               <p className="text-[11px] text-[#778089]">
@@ -79,8 +81,8 @@ export default function CardListItem({
             <button
               type="button"
               onClick={() => onOpenDetail(card)}
-              title="Ver detalles"
-              aria-label={`Ver detalles de ${alias}`}
+              title={t('item.viewDetails')}
+              aria-label={t('item.viewDetailsAria', { alias })}
               className="p-1.5 rounded-lg text-slate-400 hover:text-[#202B33] hover:bg-[#E8EBED] transition-colors cursor-pointer"
             >
               <Eye className="w-4 h-4 stroke-[1.75]" />
@@ -88,8 +90,8 @@ export default function CardListItem({
             <button
               type="button"
               onClick={handleToggleMenu}
-              title="Opciones"
-              aria-label={`Opciones de ${alias}`}
+              title={t('item.options')}
+              aria-label={t('item.optionsAria', { alias })}
               className="p-1.5 rounded-lg text-slate-400 hover:text-[#202B33] hover:bg-[#E8EBED] transition-colors cursor-pointer"
             >
               <MoreVertical className="w-4 h-4 stroke-[1.75]" />
@@ -107,7 +109,7 @@ export default function CardListItem({
                   className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-slate-50 text-slate-700 transition cursor-pointer"
                 >
                   <Pencil className="h-3.5 w-3.5 text-slate-500" />
-                  <span>Editar información</span>
+                  <span>{t('item.editInfo')}</span>
                 </button>
                 <button
                   type="button"
@@ -115,7 +117,7 @@ export default function CardListItem({
                   className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-rose-50 text-rose-600 transition cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5 text-rose-500" />
-                  <span>Eliminar tarjeta</span>
+                  <span>{t('item.deleteCard')}</span>
                 </button>
               </div>
             )}
@@ -137,7 +139,7 @@ export default function CardListItem({
                 </div>
                 <div className="mt-0.5">
                   <span className="text-[10px] font-medium text-amber-700 bg-amber-50 border border-amber-200/60 px-1.5 py-0.5 rounded">
-                    {diasRestantes} días para pago
+                    {t('item.daysToPay', { count: diasRestantes })}
                   </span>
                 </div>
               </div>
@@ -146,7 +148,7 @@ export default function CardListItem({
                 <span className="text-base font-bold text-emerald-600 tabular-nums tracking-tight">
                   {formatCardMoneyMXN(saldo)}
                 </span>
-                <p className="text-[10px] text-[#778089]">Fondos disponibles</p>
+                <p className="text-[10px] text-[#778089]">{t('item.availableFunds')}</p>
               </div>
             )}
           </div>
@@ -158,7 +160,7 @@ export default function CardListItem({
                 onClick={() => onOpenPay(card)}
                 className="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-[#E8EBED] text-[#202B33] font-semibold text-xs transition-colors shadow-2xs cursor-pointer"
               >
-                Pagar tarjeta
+                {t('item.payCard')}
               </button>
             ) : (
               <div className="flex items-center gap-1.5">
@@ -167,14 +169,14 @@ export default function CardListItem({
                   onClick={() => onViewMovements(card)}
                   className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-[#E8EBED] text-[#202B33] font-medium text-xs transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                 >
-                  Ver movimientos
+                  {t('item.viewMovements')}
                 </button>
                 <button
                   type="button"
                   onClick={() => onAddFunds(card)}
                   className="h-8 px-3 rounded-lg border border-emerald-200/80 bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-800 font-semibold text-xs transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                 >
-                  + Ingresar dinero
+                  {t('item.addFunds')}
                 </button>
               </div>
             )}
@@ -199,7 +201,7 @@ export default function CardListItem({
                     : 'bg-emerald-50 text-emerald-700 border border-emerald-200/50'
                 }`}
               >
-                {isCredit ? 'Crédito' : 'Débito'}
+                {isCredit ? t('common.credit') : t('common.debit')}
               </span>
             </div>
             <p className="text-xs text-[#778089] mt-0.5">
@@ -221,14 +223,14 @@ export default function CardListItem({
                 </span>
               </div>
               <span className="text-[10px] font-medium text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md whitespace-nowrap">
-                {diasRestantes} días para pago
+                {t('item.daysToPay', { count: diasRestantes })}
               </span>
               <button
                 type="button"
                 onClick={() => onOpenPay(card)}
                 className="h-8 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-[#E8EBED] text-[#202B33] font-semibold text-xs transition-colors shadow-2xs cursor-pointer"
               >
-                Pagar tarjeta
+                {t('item.payCard')}
               </button>
             </div>
           ) : (
@@ -237,24 +239,24 @@ export default function CardListItem({
                 <span className="text-sm font-bold text-emerald-600 tabular-nums tracking-tight">
                   {formatCardMoneyMXN(saldo)}
                 </span>
-                <span className="text-xs text-[#778089] ml-1.5">Fondos disponibles</span>
+                <span className="text-xs text-[#778089] ml-1.5">{t('item.availableFunds')}</span>
               </div>
               <span className="text-[10px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-md whitespace-nowrap">
-                Cuenta Activa
+                {t('item.activeAccount')}
               </span>
               <button
                 type="button"
                 onClick={() => onViewMovements(card)}
                 className="h-8 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-[#E8EBED] text-[#202B33] font-semibold text-xs transition-colors shadow-2xs cursor-pointer"
               >
-                Ver movimientos
+                {t('item.viewMovements')}
               </button>
               <button
                 type="button"
                 onClick={() => onAddFunds(card)}
                 className="h-8 px-3.5 rounded-xl border border-emerald-200/80 bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-800 font-semibold text-xs transition-colors shadow-2xs cursor-pointer"
               >
-                + Ingresar dinero
+                {t('item.addFunds')}
               </button>
             </div>
           )}
@@ -264,8 +266,8 @@ export default function CardListItem({
             <button
               type="button"
               onClick={() => onOpenDetail(card)}
-              title="Ver detalles"
-              aria-label={`Ver detalles de ${alias}`}
+              title={t('item.viewDetails')}
+              aria-label={t('item.viewDetailsAria', { alias })}
               className="p-1.5 rounded-lg text-slate-400 hover:text-[#202B33] hover:bg-[#E8EBED] transition-colors cursor-pointer"
             >
               <Eye className="w-4 h-4 stroke-[1.75]" />
@@ -273,8 +275,8 @@ export default function CardListItem({
             <button
               type="button"
               onClick={handleToggleMenu}
-              title="Opciones"
-              aria-label={`Opciones de ${alias}`}
+              title={t('item.options')}
+              aria-label={t('item.optionsAria', { alias })}
               className="p-1.5 rounded-lg text-slate-400 hover:text-[#202B33] hover:bg-[#E8EBED] transition-colors cursor-pointer"
             >
               <MoreVertical className="w-4 h-4 stroke-[1.75]" />
@@ -292,7 +294,7 @@ export default function CardListItem({
                   className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-slate-50 text-slate-700 transition cursor-pointer"
                 >
                   <Pencil className="h-3.5 w-3.5 text-slate-500" />
-                  <span>Editar información</span>
+                  <span>{t('item.editInfo')}</span>
                 </button>
                 <button
                   type="button"
@@ -300,7 +302,7 @@ export default function CardListItem({
                   className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-rose-50 text-rose-600 transition cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5 text-rose-500" />
-                  <span>Eliminar tarjeta</span>
+                  <span>{t('item.deleteCard')}</span>
                 </button>
               </div>
             )}

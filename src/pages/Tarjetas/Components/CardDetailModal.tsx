@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { CheckCircle2, CreditCard, PlusCircle, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn, formatMXN } from '../../../lib/utils';
 import type { BankCard } from '../../../types';
 import { CARD_MODAL_BACKDROP_CLASS } from '../Constants/tarjetasConstants';
@@ -31,6 +32,7 @@ export default function CardDetailModal({
   onAddFunds,
   onViewMovements,
 }: CardDetailModalProps) {
+  const { t } = useTranslation('tarjetas');
   if (!isOpen || !card) return null;
 
   const isCredit = card.kind === 'Crédito';
@@ -49,7 +51,7 @@ export default function CardDetailModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Detalle de tarjeta ${card.alias}`}
+        aria-label={t('detail.ariaLabel', { alias: card.alias })}
         className="w-full bg-white p-6 shadow-2xl max-w-lg rounded-3xl space-y-4 max-h-[90vh] overflow-y-auto"
       >
         {/* Encabezado */}
@@ -65,17 +67,17 @@ export default function CardDetailModal({
           <div className="flex items-center gap-2">
             {isCredit ? (
               <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-700">
-                Crédito
+                {t('common.credit')}
               </span>
             ) : (
               <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                Débito
+                {t('common.debit')}
               </span>
             )}
             <button
               type="button"
               onClick={onClose}
-              aria-label="Cerrar modal de detalle"
+              aria-label={t('detail.closeAria')}
               className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 transition cursor-pointer"
             >
               <X className="h-5 w-5" />
@@ -90,7 +92,7 @@ export default function CardDetailModal({
               {bankLabel}
             </span>
             <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-medium tracking-widest text-zinc-200">
-              {isCredit ? 'CRÉDITO' : 'DÉBITO'}
+              {isCredit ? t('detail.creditBadgeUpper') : t('detail.debitBadgeUpper')}
             </span>
           </div>
           <div className="my-4 flex items-center gap-3">
@@ -104,13 +106,13 @@ export default function CardDetailModal({
           <div className="flex items-end justify-between text-xs">
             <div>
               <p className="text-[10px] text-zinc-400 uppercase tracking-wider">
-                Alias
+                {t('detail.aliasHeading')}
               </p>
               <p className="font-medium text-zinc-200">{card.alias}</p>
             </div>
             <div className="text-right">
               <p className="text-[10px] text-zinc-400 uppercase tracking-wider">
-                {isCredit ? 'Línea de Crédito' : 'Cuenta de Débito'}
+                {isCredit ? t('detail.creditLineHeading') : t('detail.debitAccountHeading')}
               </p>
               <p className="font-bold text-white tabular-nums">
                 {isCredit ? formatMXN(cardLimit) : formatMXN(card.balance ?? 0)}
@@ -126,7 +128,7 @@ export default function CardDetailModal({
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-2.5 text-center">
                 <p className="text-[10px] text-zinc-500 font-medium">
-                  Límite Total
+                  {t('detail.totalLimit')}
                 </p>
                 <p className="text-xs sm:text-sm font-bold text-zinc-900 mt-0.5 tabular-nums">
                   {formatMXN(cardLimit)}
@@ -134,7 +136,7 @@ export default function CardDetailModal({
               </div>
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-2.5 text-center">
                 <p className="text-[10px] text-zinc-500 font-medium">
-                  Saldo Utilizado
+                  {t('detail.usedBalance')}
                 </p>
                 <p className="text-xs sm:text-sm font-bold text-zinc-900 mt-0.5 tabular-nums">
                   {formatMXN(card.used)}
@@ -142,7 +144,7 @@ export default function CardDetailModal({
               </div>
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-2.5 text-center">
                 <p className="text-[10px] text-zinc-500 font-medium">
-                  Línea Disponible
+                  {t('detail.availableLine')}
                 </p>
                 <p className="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5 tabular-nums">
                   {formatMXN(availableCredit)}
@@ -154,7 +156,7 @@ export default function CardDetailModal({
             <div className="rounded-xl border border-zinc-200/70 bg-zinc-50/50 p-3 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-zinc-700">
-                  Porcentaje de uso
+                  {t('detail.usagePct')}
                 </span>
                 <span
                   className={cn(
@@ -164,7 +166,9 @@ export default function CardDetailModal({
                       : 'bg-amber-50 text-amber-800 border-amber-200',
                   )}
                 >
-                  {pct}% · {isHealthy ? 'Saludable (< 30%)' : 'Alerta (> 30%)'}
+                  {isHealthy
+                    ? t('detail.usageHealthyBadge', { pct })
+                    : t('detail.usageAlertBadge', { pct })}
                 </span>
               </div>
               <div className="h-2 w-full rounded-full bg-zinc-200/70 overflow-hidden">
@@ -177,9 +181,7 @@ export default function CardDetailModal({
                 />
               </div>
               <p className="text-[10px] text-zinc-500">
-                {isHealthy
-                  ? 'Uso responsable. Mantenerte por debajo del 30% protege tu historial crediticio.'
-                  : 'Recomendación: Abona a tu saldo para reducir el índice de utilización.'}
+                {isHealthy ? t('detail.usageHealthyHint') : t('detail.usageAlertHint')}
               </p>
             </div>
 
@@ -188,23 +190,23 @@ export default function CardDetailModal({
               <div className="space-y-0.5 text-xs text-zinc-600">
                 <p>
                   <span className="font-medium text-zinc-500">
-                    Día de corte mensual:
+                    {t('detail.monthlyCutDay')}
                   </span>{' '}
                   <span className="font-semibold text-zinc-900">
-                    Día {cutDay}
+                    {t('detail.dayValue', { day: cutDay })}
                   </span>
                 </p>
                 <p>
                   <span className="font-medium text-zinc-500">
-                    Día límite de pago:
+                    {t('detail.paymentDueDay')}
                   </span>{' '}
                   <span className="font-semibold text-zinc-900">
-                    Día {dueDay}
+                    {t('detail.dayValue', { day: dueDay })}
                   </span>
                 </p>
               </div>
               <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs tabular-nums">
-                {days} días restantes
+                {t('detail.daysRemaining', { count: days })}
               </span>
             </div>
           </div>
@@ -213,14 +215,13 @@ export default function CardDetailModal({
             {/* Bloque Débito */}
             <div className="rounded-2xl border border-emerald-200/60 bg-emerald-50/50 p-4">
               <p className="text-xs font-medium text-emerald-800">
-                Saldo líquido en cuenta bancaria
+                {t('detail.debitLiquidBalance')}
               </p>
               <p className="text-2xl sm:text-3xl font-extrabold text-emerald-900 tabular-nums mt-1">
                 {formatMXN(card.balance ?? 0)}
               </p>
               <p className="text-xs text-emerald-700/90 mt-2 leading-relaxed">
-                Cuenta receptora para ingresos de nómina, gastos corrientes y
-                traspasos a apartados.
+                {t('detail.debitDescription')}
               </p>
             </div>
 
@@ -228,11 +229,11 @@ export default function CardDetailModal({
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                 <span className="text-zinc-700 font-medium">
-                  Cuenta activa sin comisiones ni anualidad
+                  {t('detail.debitNoFees')}
                 </span>
               </div>
               <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                Operativa
+                {t('detail.operational')}
               </span>
             </div>
           </div>
@@ -246,7 +247,7 @@ export default function CardDetailModal({
               onClick={() => onOpenEdit(card)}
               className="flex-1 rounded-xl border border-zinc-200 py-2.5 px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition-colors cursor-pointer"
             >
-              Editar información
+              {t('item.editInfo')}
             </button>
 
             {isCredit ? (
@@ -256,7 +257,7 @@ export default function CardDetailModal({
                 className="flex-1 rounded-xl bg-[#202B33] hover:bg-[#141A29] py-2.5 px-3 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <CreditCard className="w-3.5 h-3.5 stroke-[1.5]" />
-                <span>Ir a pagar tarjeta</span>
+                <span>{t('detail.goPayCard')}</span>
               </button>
             ) : (
               <>
@@ -265,7 +266,7 @@ export default function CardDetailModal({
                   onClick={() => onViewMovements(card)}
                   className="flex-1 rounded-xl border border-zinc-200 py-2.5 px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 transition-colors cursor-pointer"
                 >
-                  Ver movimientos
+                  {t('item.viewMovements')}
                 </button>
                 <button
                   type="button"
@@ -273,15 +274,14 @@ export default function CardDetailModal({
                   className="flex-1 rounded-xl bg-[#202B33] hover:bg-[#141A29] py-2.5 px-3 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
-                  <span>+ Ingresar dinero</span>
+                  <span>{t('item.addFunds')}</span>
                 </button>
               </>
             )}
           </div>
 
           <p className="text-center text-[10px] text-zinc-400">
-            Información referencial protegida. No se almacena CVV ni número
-            completo del plástico.
+            {t('detail.securityFooter')}
           </p>
         </div>
       </div>

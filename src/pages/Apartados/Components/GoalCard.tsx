@@ -1,4 +1,5 @@
 import { Minus, Pencil, PiggyBank, Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn, formatMXN } from '../../../lib/utils';
 import { GOAL_ICON_MAP } from '../Constants/apartadosConstants';
 import type { GoalCardProps } from '../types/apartados.types';
@@ -9,6 +10,7 @@ export default function GoalCard({
   onOpenEdit,
   onRelease,
 }: GoalCardProps) {
+  const { t } = useTranslation('apartados');
   const Icon = GOAL_ICON_MAP[goal.icon] ?? PiggyBank;
   const pct = goal.target > 0 ? Math.min(Math.round((goal.saved / goal.target) * 100), 100) : 0;
   const isCompleted = goal.target > 0 && goal.saved >= goal.target;
@@ -36,7 +38,8 @@ export default function GoalCard({
             </span>
             <button
               type="button"
-              title="Editar meta"
+              title={t('card.editTitle')}
+              aria-label={t('card.editTitle')}
               onClick={() => onOpenEdit(goal)}
               className="p-1 text-slate-400 hover:text-[#202B33] hover:bg-[#E8EBED] rounded-lg transition-colors cursor-pointer"
             >
@@ -50,7 +53,7 @@ export default function GoalCard({
           <span className="text-base font-bold text-[#202B33] tabular-nums">
             {formatMXN(goal.saved)}
           </span>
-          <span className="text-slate-400">de {formatMXN(goal.target)}</span>
+          <span className="text-slate-400">{t('card.ofTarget', { target: formatMXN(goal.target) })}</span>
         </div>
 
         <div className="h-1.5 w-full bg-slate-100 rounded-full mt-2 overflow-hidden">
@@ -64,7 +67,7 @@ export default function GoalCard({
         </div>
 
         <p className="text-[11px] text-slate-400 mt-1.5">
-          {isCompleted ? '¡Meta alcanzada!' : `Faltan ${formatMXN(remaining)}`}
+          {isCompleted ? t('card.completed') : t('card.remaining', { amount: formatMXN(remaining) })}
         </p>
       </div>
 
@@ -75,7 +78,7 @@ export default function GoalCard({
           onClick={() => onRelease(goal)}
           className="w-full mt-3 h-9 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
         >
-          🎉 Liberar y completar meta
+          {t('card.releaseButton')}
         </button>
       ) : (
         <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-slate-100">
@@ -85,7 +88,7 @@ export default function GoalCard({
             className="h-9 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-[#202B33] hover:bg-[#E8EBED] hover:border-[#D5DCD9] transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2] text-slate-500" />
-            <span>Abonar</span>
+            <span>{t('card.deposit')}</span>
           </button>
           <button
             type="button"
@@ -93,7 +96,7 @@ export default function GoalCard({
             className="h-9 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-[#E8EBED]/70 hover:text-[#202B33] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Minus className="w-3.5 h-3.5 stroke-[2] text-slate-400" />
-            <span>Retirar</span>
+            <span>{t('card.withdraw')}</span>
           </button>
         </div>
       )}

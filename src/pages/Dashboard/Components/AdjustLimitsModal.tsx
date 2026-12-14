@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2, X } from 'lucide-react';
+import i18n, { getLocale } from '../../../i18n';
 import { positiveMoneySchema } from '../../../schemas/finance.schema';
 import type { BudgetFieldErrors } from '../hooks/useDashboardBudgets';
 import type { BudgetLimitRow } from '../types/dashboard.types';
@@ -23,10 +25,11 @@ function buildInitialInputs(rows: BudgetLimitRow[]): Record<number, string> {
 function validateLimit(rawValue: string): string | null {
   if (rawValue.trim() === '') return null;
   const parsed = positiveMoneySchema.safeParse(Number(rawValue));
-  return parsed.success ? null : (parsed.error.issues[0]?.message ?? 'Monto inválido');
+  return parsed.success ? null : (parsed.error.issues[0]?.message ?? i18n.t('dashboard:limitsModal.invalidAmount'));
 }
 
 function AdjustLimitsModalContent({ rows, onClose, onSave, isSaving, saveError }: Omit<AdjustLimitsModalProps, 'isOpen'>) {
+  const { t } = useTranslation('dashboard');
   const [inputs, setInputs] = useState<Record<number, string>>(() => buildInitialInputs(rows));
   const [fieldErrors, setFieldErrors] = useState<BudgetFieldErrors>({});
 
@@ -86,17 +89,17 @@ function AdjustLimitsModalContent({ rows, onClose, onSave, isSaving, saveError }
         <div className="flex items-start justify-between pb-4 border-b border-[#EBE7E0]">
           <div>
             <h3 id="adjust-limits-title" className="text-base sm:lg font-bold text-[#202B33] tracking-tight">
-              Ajustar límites de presupuesto
+              {t('limitsModal.title')}
             </h3>
             <p className="text-xs sm:text-sm text-[#778089] mt-1">
-              Define el monto mensual de cada categoría. Déjalo vacío para no ponerle presupuesto.
+              {t('limitsModal.subtitle')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-xl p-1.5 text-[#778089] hover:bg-slate-100 hover:text-[#202B33] transition -mr-1 -mt-1 cursor-pointer"
-            aria-label="Cerrar modal"
+            aria-label={t('limitsModal.closeAria')}
           >
             <X className="w-5 h-5 stroke-[1.5]" />
           </button>
@@ -104,7 +107,7 @@ function AdjustLimitsModalContent({ rows, onClose, onSave, isSaving, saveError }
 
         {/* Una fila por categoría de gasto, con scroll interno */}
         <div className="my-4 max-h-[50vh] sm:max-h-[55vh] overflow-y-auto pr-1.5 space-y-2.5">
-          {rows.length === 0 && <p className="py-6 text-center text-sm text-[#778089]">Cargando categorías…</p>}
+          {rows.length === 0 && <p className="py-6 text-center text-sm text-[#778089]">{t('limitsModal.loadingCategories')}</p>}
           {rows.map((row) => {
             const Icon = row.icon;
             const rowError = fieldErrors[row.categoryId];
@@ -124,7 +127,9 @@ function AdjustLimitsModalContent({ rows, onClose, onSave, isSaving, saveError }
                         {row.name}
                       </label>
                       <p className="text-[11px] text-[#778089]">
-                        {row.limit === null ? 'Sin presupuesto' : `Actual: $${row.limit.toLocaleString('es-MX')} MXN`}
+                        {row.limit === null
+                          ? t('limitsModal.noBudget')
+                          : t('limitsModal.currentLimit', { amount: row.limit.toLocaleString(getLocale()) })}
                       </p>
                     </div>
                   </div>
@@ -168,7 +173,7 @@ function AdjustLimitsModalContent({ rows, onClose, onSave, isSaving, saveError }
             onClick={onClose}
             className="flex-1 h-11 rounded-xl border border-[#EBE7E0] bg-white text-xs sm:text-sm font-medium text-[#64748B] hover:bg-slate-50 hover:text-[#202B33] transition cursor-pointer shadow-2xs"
           >
-            Cancelar
+            {t('limitsModal.cancel')}
           </button>
           <button
             type="button"
@@ -177,7 +182,7 @@ function AdjustLimitsModalContent({ rows, onClose, onSave, isSaving, saveError }
             className="flex-1 h-11 rounded-xl bg-[#202B33] text-xs sm:text-sm font-semibold text-white hover:bg-[#141A29] shadow-2xs transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 inline-flex items-center justify-center gap-2"
           >
             {isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {isSaving ? 'Guardando…' : 'Guardar cambios'}
+            {isSaving ? t('limitsModal.saving') : t('limitsModal.save')}
           </button>
         </div>
       </div>

@@ -1,0 +1,74 @@
+{
+  "header": {
+    "title": "Calendar",
+    "subtitle": "Anticipate your payments and explore how your month could change."
+  },
+  "loading": "Loading your calendar…",
+  "mobileTabs": {
+    "calendar": "Calendar",
+    "projections": "Projections"
+  },
+  "grid": {
+    "today": "Today",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "moreEvents": "+{{count}} more",
+    "todayLabel": "Today: {{date}}"
+  },
+  "legend": {
+    "incomes": "Income",
+    "expenses": "Expenses & payments"
+  },
+  "events": {
+    "cutoffTitle": "Statement closing {{title}}",
+    "cardPaymentTitle": "Card payment {{title}}",
+    "cutoffShort": "Closing",
+    "scheduledIncome": "Scheduled income",
+    "cardCutoff": "Card closing date",
+    "recurringExpense": "Recurring expense",
+    "recurringExpenseOrPayment": "Recurring expense / payment"
+  },
+  "dayDetail": {
+    "sheetAriaLabel": "Day detail for {{date}}",
+    "heading": "Day detail",
+    "closeAriaLabel": "Close detail",
+    "emptySheet": "No scheduled charges or payments for this day.",
+    "emptyPopover": "No scheduled charges or payments",
+    "balanceAtDate": "Balance on this date",
+    "balanceAtDateColon": "Balance on this date:",
+    "gotIt": "Got it"
+  },
+  "simulator": {
+    "title": "Project your next month",
+    "subtitle": "See the impact of extra income, expenses, or savings without changing your real transactions.",
+    "fields": {
+      "extraIncome": "Extra income (MXN)",
+      "unexpectedExpense": "Unexpected expense or purchase (MXN)",
+      "dailySaving": "Projected daily savings ($/day)",
+      "perDay": "per day"
+    },
+    "freeToSpend": "Free to spend",
+    "freeToSpendHint": "Available after covering expenses and setting aside savings.",
+    "inPiggyBank": "In piggy bank",
+    "dailySavingSummary_one": "{{count}} day at ${{amount}}/day.",
+    "dailySavingSummary_other": "{{count}} days at ${{amount}}/day.",
+    "noDailySaving": "No daily savings set.",
+    "targetDaySelected": "Selected target day: {{month}} {{day}}",
+    "calculating": "Calculating…",
+    "insufficientBalance": "⚠️ Projected insufficient balance",
+    "pastDateNote": "Past days use today's balance: Free Balance already reflects what happened.",
+    "footerNote": "Temporary projection. Does not affect your accounts.",
+    "resetButton": "Reset values"
+  },
+  "errors": {
+    "loadFailed": "We couldn't load your calendar.",
+    "projectionFailed": "We couldn't calculate the projection.",
+    "invalidDate": "The selected date is invalid"
+  },
+  "validation": {
+    "invalidAmount": "Enter a valid numeric amount",
+    "nonNegative": "Amount must be greater than or equal to zero",
+    "exceedsMax": "Amount exceeds the allowed limit",
+    "maxTwoDecimals": "Maximum 2 decimal places allowed"
+  }
+}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import i18n from '../i18n';
 import { getIdToken } from './auth/session';
 
 /**
@@ -23,7 +24,7 @@ export class ApiError extends Error {
   }
 }
 
-const SESSION_ENDED = 'Tu sesión terminó. Vuelve a iniciar sesión.';
+const sessionEndedMessage = () => i18n.t('errors:api.sessionEnded');
 
 /** Qué hacer cuando la sesión ya no sirve ni renovando el token (lo registra main.tsx). */
 let handleSessionEnded: (message: string) => void = () => {};
@@ -48,8 +49,8 @@ export async function readError(response: Response): Promise<ApiError> {
     const { code, message, fields } = parsed.data.error;
     return new ApiError(response.status, code, message, fields ?? null);
   }
-  if (response.status === 401) return new ApiError(401, 'unauthenticated', SESSION_ENDED);
-  return new ApiError(response.status, 'server_error', 'Algo salió mal. Inténtalo de nuevo en un momento.');
+  if (response.status === 401) return new ApiError(401, 'unauthenticated', sessionEndedMessage());
+  return new ApiError(response.status, 'server_error', i18n.t('errors:generic'));
 }
 
 /**
@@ -60,8 +61,9 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   const send = async (forceRefresh: boolean): Promise<Response> => {
     const token = await getIdToken(forceRefresh);
     if (!token) {
-      handleSessionEnded(SESSION_ENDED);
-      throw new ApiError(401, 'unauthenticated', SESSION_ENDED);
+      const message = sessionEndedMessage();
+      handleSessionEnded(message);
+      throw new ApiError(401, 'unauthenticated', message);
     }
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${token}`);
@@ -71,7 +73,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     try {
       return await fetch(`${API_BASE}${path}`, { ...init, headers });
     } catch {
-      throw new ApiError(0, 'network', 'No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.');
+      throw new ApiError(0, 'network', i18n.t('errors:api.network'));
     }
   };
 
@@ -92,7 +94,7 @@ export async function apiRequest<T>(path: string, schema: z.ZodType<T>, init: Re
   if (!response.ok) throw await readError(response);
   const parsed = schema.safeParse(await response.json().catch(() => null));
   if (!parsed.success) {
-    throw new ApiError(response.status, 'bad_response', 'El servidor respondió algo que no esperábamos.');
+    throw new ApiError(response.status, 'bad_response', i18n.t('errors:api.badResponse'));
   }
   return parsed.data;
 }

@@ -1,4 +1,5 @@
 import { Calendar, SlidersHorizontal } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/utils';
 import type { MobileTabSwitcherProps } from '../types/calendar.types';
 
@@ -6,6 +7,8 @@ export default function MobileTabSwitcher({
   activeTab,
   onTabChange,
 }: MobileTabSwitcherProps) {
+  const { t } = useTranslation('calendario');
+
   return (
     <div className="sm:hidden mb-4">
       <div className="flex p-1 bg-slate-100 rounded-xl border border-slate-200/80">
@@ -20,7 +23,7 @@ export default function MobileTabSwitcher({
           )}
         >
           <Calendar className="w-3.5 h-3.5 shrink-0" />
-          <span>Calendario</span>
+          <span>{t('mobileTabs.calendar')}</span>
         </button>
         <button
           type="button"
@@ -33,7 +36,7 @@ export default function MobileTabSwitcher({
           )}
         >
           <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
-          <span>Proyecciones</span>
+          <span>{t('mobileTabs.projections')}</span>
         </button>
       </div>
     </div>

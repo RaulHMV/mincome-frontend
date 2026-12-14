@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Account, ApiCard, Category } from '../../../lib/api/schemas';
 import { apiBudgetToBudget } from '../../../lib/api/view-models';
@@ -34,6 +35,7 @@ const appliesTo = (type: 'income' | 'expense') => (c: Category) =>
 
 /** Registrar un ingreso o gasto: categorías, cuentas y tarjetas del API; guarda con POST. */
 export function useNuevaOperacion() {
+  const { t } = useTranslation('movimientos');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -127,19 +129,19 @@ export function useNuevaOperacion() {
 
   /** Arma el body del POST, o regresa el error a mostrar. */
   const buildInput = (): TransactionInput | string => {
-    if (amount <= 0) return 'Ingresa un monto mayor a cero.';
-    if (!isValidCalendarDate(date)) return 'Selecciona una fecha válida.';
+    if (amount <= 0) return t('form.validation.amountPositive');
+    if (!isValidCalendarDate(date)) return t('form.validation.invalidDate');
     const trimmedConcept = concept.trim();
-    if (trimmedConcept.length > 120) return 'El concepto no puede exceder 120 caracteres.';
+    if (trimmedConcept.length > 120) return t('form.validation.conceptMaxLength');
 
     if (type === 'ingreso') {
-      if (!trimmedConcept) return 'El concepto es obligatorio para registrar un ingreso.';
-      if (!incomeCategory) return 'Selecciona la fuente del ingreso.';
+      if (!trimmedConcept) return t('form.validation.incomeConceptRequired');
+      if (!incomeCategory) return t('form.validation.incomeCategoryRequired');
       const account = depositMethod === 'efectivo' ? cashAccount : debitAccount;
       if (!account) {
         return depositMethod === 'efectivo'
-          ? 'No encontramos tu cuenta de efectivo.'
-          : 'No tienes una cuenta de débito para recibir el ingreso.';
+          ? t('form.validation.cashAccountMissing')
+          : t('form.validation.debitAccountMissing');
       }
       return {
         type: 'income',
@@ -154,9 +156,9 @@ export function useNuevaOperacion() {
       };
     }
 
-    if (!expenseCategory) return 'Selecciona una categoría para el gasto.';
-    if (payment === 'Tarjeta' && !selectedCard) return 'Selecciona una tarjeta.';
-    if (payment === 'Efectivo' && !cashAccount) return 'No encontramos tu cuenta de efectivo.';
+    if (!expenseCategory) return t('form.validation.expenseCategoryRequired');
+    if (payment === 'Tarjeta' && !selectedCard) return t('form.validation.cardRequired');
+    if (payment === 'Efectivo' && !cashAccount) return t('form.validation.cashAccountMissing');
     return {
       type: 'expense',
       subtype: recurrence === 'Puntual' ? 'variable' : 'fixed',
@@ -195,7 +197,7 @@ export function useNuevaOperacion() {
       }
       navigate('/movimientos');
     } catch (err) {
-      setError(apiErrorMessage(err, 'No pudimos registrar el movimiento.'));
+      setError(apiErrorMessage(err, t('errors.createMovement')));
       setFieldErrors(apiFieldErrors(err));
     }
   };
@@ -224,7 +226,7 @@ export function useNuevaOperacion() {
     fieldErrors,
     isSaving,
     isLoading,
-    loadError: loadError ? apiErrorMessage(loadError, 'No pudimos cargar tus categorías y cuentas.') : null,
+    loadError: loadError ? apiErrorMessage(loadError, t('errors.loadFormData')) : null,
     retry: () => {
       void categoriesQuery.refetch();
       void accountsQuery.refetch();

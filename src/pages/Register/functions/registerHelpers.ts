@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import {
   emailSchema,
   getPasswordIdentityError,
@@ -30,7 +31,7 @@ export function validateRegisterField(
       const result = registerSchema.shape.confirmPassword.safeParse(values.confirmPassword);
       if (!result.success) return result.error.issues[0]?.message;
       if (values.password !== values.confirmPassword) {
-        return 'Las contraseñas no coinciden';
+        return i18n.t('auth:validation.passwordsMismatch');
       }
       return undefined;
     }

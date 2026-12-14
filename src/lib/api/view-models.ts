@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 import type { BankCard, Budget, PaymentMethod, Transaction } from '../../types';
 import { formatDate, formatMXN } from '../utils';
 import type { ApiAlert, ApiBudget, ApiCard, Movement } from './schemas';
@@ -33,20 +34,23 @@ export function movementToTransaction(m: Movement): Transaction {
   };
   switch (m.kind) {
     case 'income':
-      return { ...base, type: 'ingreso', concept: m.title, category: m.category?.name ?? 'Ingreso' };
+      return { ...base, type: 'ingreso', concept: m.title, category: m.category?.name ?? i18n.t('errors:movements.fallbackIncome') };
     case 'expense':
-      return { ...base, type: 'gasto', concept: m.title, category: m.category?.name ?? 'Gasto' };
+      return { ...base, type: 'gasto', concept: m.title, category: m.category?.name ?? i18n.t('errors:movements.fallbackExpense') };
     case 'pocketDeposit':
-      return { ...base, type: 'ahorro', concept: `Abono a ${m.title}`, category: 'Ahorro' };
+      return { ...base, type: 'ahorro', concept: i18n.t('errors:movements.pocketDeposit', { title: m.title }), category: i18n.t('errors:movements.categorySavings') };
     case 'pocketWithdrawal':
-      return { ...base, type: 'ahorro', tipo: 'Retiro Ahorro', concept: `Retiro de ${m.title}`, category: 'Ahorro' };
+      return { ...base, type: 'ahorro', tipo: 'Retiro Ahorro', concept: i18n.t('errors:movements.pocketWithdrawal', { title: m.title }), category: i18n.t('errors:movements.categorySavings') };
     case 'transfer':
       return {
         ...base,
         type: 'gasto',
         tipo: 'Traspaso',
-        concept: m.destinationAccount?.type === 'credit' ? `Pago tarjeta ${m.title}` : `Traspaso a ${m.title}`,
-        category: 'Traspaso',
+        concept:
+          m.destinationAccount?.type === 'credit'
+            ? i18n.t('errors:movements.cardPayment', { title: m.title })
+            : i18n.t('errors:movements.transferTo', { title: m.title }),
+        category: i18n.t('errors:movements.categoryTransfer'),
       };
   }
 }
@@ -93,7 +97,11 @@ export interface AlertMessage {
   isRead: boolean;
 }
 
-const daysText = (days: number) => (days <= 0 ? 'hoy' : days === 1 ? 'mañana' : `en ${days} días`);
+const daysText = (days: number) => {
+  if (days <= 0) return i18n.t('errors:alerts.daysToday');
+  if (days === 1) return i18n.t('errors:alerts.daysTomorrow');
+  return i18n.t('errors:alerts.daysIn', { count: days });
+};
 
 /** Una alerta de `GET /alerts` como texto para la campana del header. */
 export function alertToMessage(alert: ApiAlert): AlertMessage {
@@ -101,19 +109,42 @@ export function alertToMessage(alert: ApiAlert): AlertMessage {
   switch (alert.type) {
     case 'budget':
       return alert.alertLevel === 'exceeded'
-        ? { ...base, severity: 'danger', message: `Rebasaste tu presupuesto de ${alert.category.name} (${Math.round(alert.percentage)}%).` }
-        : { ...base, severity: 'warning', message: `Llevas ${Math.round(alert.percentage)}% de tu presupuesto de ${alert.category.name}.` };
+        ? {
+            ...base,
+            severity: 'danger',
+            message: i18n.t('errors:alerts.budgetExceeded', {
+              category: alert.category.name,
+              percentage: Math.round(alert.percentage),
+            }),
+          }
+        : {
+            ...base,
+            severity: 'warning',
+            message: i18n.t('errors:alerts.budgetWarning', {
+              category: alert.category.name,
+              percentage: Math.round(alert.percentage),
+            }),
+          };
     case 'cardPayment':
       return {
         ...base,
         severity: alert.daysLeft <= 3 ? 'danger' : 'warning',
-        message: `Paga ${formatMXN(alert.amount)} de ${cardLabel(alert.card)} antes del ${formatDate(alert.dueDate)} (vence ${daysText(alert.daysLeft)}).`,
+        message: i18n.t('errors:alerts.cardPayment', {
+          amount: formatMXN(alert.amount),
+          card: cardLabel(alert.card),
+          dueDate: formatDate(alert.dueDate),
+          when: daysText(alert.daysLeft),
+        }),
       };
     case 'pocketGoal':
       return {
         ...base,
         severity: 'warning',
-        message: `Tu meta ${alert.pocket.name} vence ${daysText(alert.daysLeft)} y va en ${Math.round(alert.progress)}%.`,
+        message: i18n.t('errors:alerts.pocketGoal', {
+          pocket: alert.pocket.name,
+          when: daysText(alert.daysLeft),
+          progress: Math.round(alert.progress),
+        }),
       };
   }
 }

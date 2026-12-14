@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../../lib/utils';
 import type { Transaction } from '../../../types';
 import { formatCurrencyMXN } from '../functions/movimientosHelpers';
@@ -13,6 +14,12 @@ interface DeleteTransactionModalProps {
   error?: string | null;
 }
 
+const METHOD_LABEL_KEY: Record<string, string> = {
+  Efectivo: 'shared:method.cash',
+  Débito: 'shared:method.debit',
+  Crédito: 'shared:method.credit',
+};
+
 /** Modal de confirmación destructiva para eliminar un movimiento registrado. */
 export default function DeleteTransactionModal({
   tx,
@@ -21,6 +28,7 @@ export default function DeleteTransactionModal({
   isDeleting = false,
   error = null,
 }: DeleteTransactionModalProps) {
+  const { t } = useTranslation(['movimientos', 'shared']);
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     return () => {
@@ -45,12 +53,17 @@ export default function DeleteTransactionModal({
     ? formatDate(tx.date)
     : tx.fecha || tx.date;
 
+  const rawMethod = tx.cuenta || tx.method || tx.medio;
+  const displayMethod = rawMethod
+    ? (METHOD_LABEL_KEY[rawMethod] ? t(METHOD_LABEL_KEY[rawMethod]) : rawMethod)
+    : t('shared:method.cash');
+
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-[#202B33]/60">
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Confirmar eliminación"
+        aria-label={t('deleteModal.dialogAria')}
         className="w-full max-w-md bg-white rounded-3xl border border-slate-100 p-6 sm:p-7 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150"
       >
         {/* Cabecera con ícono de advertencia */}
@@ -61,7 +74,7 @@ export default function DeleteTransactionModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar modal"
+            aria-label={t('deleteModal.closeAria')}
             className="p-1 text-slate-400 hover:text-[#202B33] rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="h-5 w-5" />
@@ -71,10 +84,10 @@ export default function DeleteTransactionModal({
         {/* Título y descripción */}
         <div>
           <h3 className="text-lg sm:text-xl font-bold text-[#202B33] tracking-tight">
-            ¿Eliminar movimiento?
+            {t('deleteModal.title')}
           </h3>
           <p className="text-xs sm:text-sm text-[#778089] mt-1 leading-relaxed">
-            Esta acción no se puede deshacer. El registro se eliminará de tu historial y se actualizarán tus saldos.
+            {t('deleteModal.description')}
           </p>
         </div>
 
@@ -83,13 +96,13 @@ export default function DeleteTransactionModal({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                {tx.category || tx.categoria || 'Movimiento'}
+                {tx.category || tx.categoria || t('deleteModal.fallbackCategory')}
               </p>
               <p
                 className="text-sm font-semibold text-[#202B33] truncate mt-0.5"
                 title={tx.concept || tx.concepto}
               >
-                {tx.concept || tx.concepto || 'Sin concepto'}
+                {tx.concept || tx.concepto || t('deleteModal.fallbackConcept')}
               </p>
             </div>
             <span className={`text-base font-bold tabular-nums shrink-0 ${amountColor}`}>
@@ -99,7 +112,7 @@ export default function DeleteTransactionModal({
           <div className="flex items-center justify-between text-xs text-[#778089] pt-2 border-t border-slate-200/60">
             <span>{displayDate}</span>
             <span className="font-medium text-slate-600">
-              {tx.cuenta || tx.method || tx.medio || 'Efectivo'}
+              {displayMethod}
             </span>
           </div>
         </div>
@@ -117,7 +130,7 @@ export default function DeleteTransactionModal({
             onClick={onClose}
             className="text-xs sm:text-sm font-medium text-[#778089] hover:text-[#202B33] transition-colors cursor-pointer px-4 py-2.5"
           >
-            Cancelar
+            {t('deleteModal.cancel')}
           </button>
           <button
             type="button"
@@ -126,7 +139,7 @@ export default function DeleteTransactionModal({
             className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] select-none cursor-pointer flex items-center justify-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Trash2 className="w-4 h-4 stroke-[1.5]" />
-            <span>{isDeleting ? 'Eliminando…' : 'Eliminar movimiento'}</span>
+            <span>{isDeleting ? t('deleteModal.deleting') : t('deleteModal.confirm')}</span>
           </button>
         </div>
       </div>

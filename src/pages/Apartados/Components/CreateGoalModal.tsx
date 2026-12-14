@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn, formatMXN } from '../../../lib/utils';
 import type { CreateGoalModalProps } from '../types/apartados.types';
 import AccountSelect from './AccountSelect';
@@ -28,6 +29,7 @@ export default function CreateGoalModal({
   onClose,
   onSubmit,
 }: CreateGoalModalProps) {
+  const { t } = useTranslation('apartados');
   if (!isOpen) return null;
 
   const availableInAccount = accounts.find((a) => a.id === accountId)?.balance ?? 0;
@@ -40,11 +42,11 @@ export default function CreateGoalModal({
         aria-modal="true"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-bold text-[#202B33] text-lg">Nueva meta de ahorro</h2>
+          <h2 className="font-bold text-[#202B33] text-lg">{t('createModal.title')}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar modal"
+            aria-label={t('modal.close')}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors cursor-pointer"
           >
             <X className="h-5 w-5" />
@@ -55,7 +57,7 @@ export default function CreateGoalModal({
           {/* Campo: Nombre de la meta */}
           <div>
             <label htmlFor="goal-name" className="mb-1.5 block text-xs font-medium text-slate-500">
-              Nombre de la meta
+              {t('form.nameLabel')}
             </label>
             <input
               id="goal-name"
@@ -64,7 +66,7 @@ export default function CreateGoalModal({
               autoFocus
               value={name}
               onChange={(e) => onNameChange(e.target.value)}
-              placeholder="Ej. Fondo de emergencia, Auto nuevo..."
+              placeholder={t('form.namePlaceholder')}
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#202B33] focus:ring-2 focus:ring-[#202B33]/10"
             />
           </div>
@@ -72,7 +74,7 @@ export default function CreateGoalModal({
           {/* Selector de icono */}
           <div>
             <label className="mb-2 block text-xs font-medium text-slate-500">
-              Seleccionar icono
+              {t('createModal.iconLabel')}
             </label>
             <GoalIconPicker selectedIcon={selectedIcon} onSelect={onIconSelect} variant="create" />
           </div>
@@ -80,7 +82,7 @@ export default function CreateGoalModal({
           {/* Campo: Monto objetivo */}
           <div>
             <label htmlFor="goal-target" className="mb-1.5 block text-xs font-medium text-slate-500">
-              Monto objetivo ($ MXN)
+              {t('form.targetLabel')}
             </label>
             <input
               id="goal-target"
@@ -90,7 +92,7 @@ export default function CreateGoalModal({
               required
               value={target}
               onChange={(e) => onTargetChange(e.target.value)}
-              placeholder="$ 0.00"
+              placeholder={t('form.amountPlaceholder')}
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#202B33] focus:ring-2 focus:ring-[#202B33]/10"
             />
           </div>
@@ -99,10 +101,10 @@ export default function CreateGoalModal({
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <label htmlFor="goal-initial" className="text-xs font-medium text-slate-500">
-                Asignación inicial ($ MXN)
+                {t('createModal.initialLabel')}
               </label>
               <span className="text-[11px] text-[#778089]">
-                Disponible: {formatMXN(availableInAccount)}
+                {t('createModal.available', { amount: formatMXN(availableInAccount) })}
               </span>
             </div>
             <input
@@ -112,7 +114,7 @@ export default function CreateGoalModal({
               step="any"
               value={initialAmount}
               onChange={(e) => onInitialAmountChange(e.target.value)}
-              placeholder="$ 0.00 (opcional)"
+              placeholder={t('createModal.initialPlaceholder')}
               className={cn(
                 'w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none focus:ring-2',
                 initialNum > availableInAccount
@@ -122,7 +124,7 @@ export default function CreateGoalModal({
             />
             {initialNum > availableInAccount && (
               <p className="mt-1 text-xs text-rose-500">
-                La asignación inicial no puede superar el saldo de la cuenta elegida ({formatMXN(availableInAccount)}).
+                {t('createModal.initialExceedsSelectedAccount', { amount: formatMXN(availableInAccount) })}
               </p>
             )}
           </div>
@@ -130,7 +132,7 @@ export default function CreateGoalModal({
           {initialNum > 0 && (
             <AccountSelect
               id="goal-account"
-              label="¿De qué cuenta sale la asignación inicial?"
+              label={t('createModal.sourceAccountLabel')}
               accounts={accounts}
               value={accountId}
               onChange={onAccountChange}
@@ -145,8 +147,7 @@ export default function CreateGoalModal({
 
           {/* Nota informativa de límite */}
           <div className="rounded-lg bg-slate-50 p-2.5 text-center text-xs text-slate-500 border border-slate-100">
-            Nota: Puedes mantener un máximo de {maxGoals} apartados activos en simultáneo (
-            {goalsCount}/{maxGoals} utilizados).
+            {t('createModal.limitNote', { max: maxGoals, count: goalsCount })}
           </div>
 
           {/* Botones de acción */}
@@ -156,7 +157,7 @@ export default function CreateGoalModal({
               onClick={onClose}
               className="flex-1 rounded-xl border border-slate-200 py-2.5 text-xs sm:text-sm font-medium text-[#778089] hover:text-[#202B33] hover:bg-slate-50 transition-colors cursor-pointer"
             >
-              Cancelar
+              {t('modal.cancel')}
             </button>
             <button
               type="submit"
@@ -170,7 +171,7 @@ export default function CreateGoalModal({
               }
               className="flex-1 h-10 px-4 rounded-xl bg-[#202B33] hover:bg-[#141A29] text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {isSaving ? 'Creando…' : 'Crear apartado'}
+              {isSaving ? t('createModal.submitting') : t('createModal.submit')}
             </button>
           </div>
         </form>

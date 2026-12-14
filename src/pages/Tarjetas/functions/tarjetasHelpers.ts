@@ -1,3 +1,4 @@
+import { getLocale } from '../../../i18n';
 import { daysUntil, daysUntilDayOfMonth } from '../../../lib/dates';
 import type { BankCard } from '../../../types';
 import { HEALTHY_CREDIT_THRESHOLD_PCT } from '../Constants/tarjetasConstants';
@@ -54,7 +55,7 @@ export function buildUpcomingCardDates(creditCards: BankCard[]): UpcomingCardDat
 
 /** Formatea montos monetarios en pesos mexicanos con prefijo $ y 2 decimales. */
 export function formatCardMoneyMXN(value: number): string {
-  return `$${value.toLocaleString('es-MX', {
+  return `$${value.toLocaleString(getLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;

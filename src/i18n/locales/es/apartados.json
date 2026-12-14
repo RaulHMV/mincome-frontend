@@ -1,0 +1,114 @@
+{
+  "loading": "Cargando tus apartados…",
+  "empty": {
+    "title": "No tienes apartados activos.",
+    "subtitle": "Crea un nuevo apartado para empezar a reservar capital."
+  },
+  "header": {
+    "title": "Apartados",
+    "activeCount": "{{count}}/{{max}} activos",
+    "subtitle": "Reserva dinero para tus metas. Aislar capital no reduce tu patrimonio global.",
+    "createButton": "Crear Apartado"
+  },
+  "summary": {
+    "freeBalance": "Saldo Libre",
+    "freeBalanceHint": "Efectivo + Débito Nómina",
+    "pocketsCapital": "Capital en Apartados",
+    "goalsInProgress_one": "{{count}} meta en progreso",
+    "goalsInProgress_other": "{{count}} metas en progreso",
+    "totalConsolidated": "Saldo Total Consolidado",
+    "totalConsolidatedHint": "Saldo Libre + Capital en Apartados"
+  },
+  "accountSelect": {
+    "empty": "No hay cuentas disponibles",
+    "debitLabel": "{{name}} (Débito)"
+  },
+  "icons": {
+    "ahorro": "Ahorro / General",
+    "home": "Hogar",
+    "shield": "Emergencia",
+    "travel": "Viajes",
+    "car": "Vehículo",
+    "tech": "Tecnología",
+    "leisure": "Ocio / Entretenimiento",
+    "education": "Educación",
+    "health": "Salud",
+    "gift": "Regalos / Eventos"
+  },
+  "card": {
+    "editTitle": "Editar meta",
+    "ofTarget": "de {{target}}",
+    "completed": "¡Meta alcanzada!",
+    "remaining": "Faltan {{amount}}",
+    "releaseButton": "🎉 Liberar y completar meta",
+    "deposit": "Abonar",
+    "withdraw": "Retirar"
+  },
+  "modal": {
+    "close": "Cerrar modal",
+    "cancel": "Cancelar",
+    "saving": "Guardando…"
+  },
+  "form": {
+    "nameLabel": "Nombre de la meta",
+    "namePlaceholder": "Ej. Fondo de emergencia, Auto nuevo...",
+    "targetLabel": "Monto objetivo ($ MXN)",
+    "amountPlaceholder": "$ 0.00"
+  },
+  "createModal": {
+    "title": "Nueva meta de ahorro",
+    "iconLabel": "Seleccionar icono",
+    "initialLabel": "Asignación inicial ($ MXN)",
+    "available": "Disponible: {{amount}}",
+    "initialPlaceholder": "$ 0.00 (opcional)",
+    "initialExceedsSelectedAccount": "La asignación inicial no puede superar el saldo de la cuenta elegida ({{amount}}).",
+    "sourceAccountLabel": "¿De qué cuenta sale la asignación inicial?",
+    "limitNote": "Nota: Puedes mantener un máximo de {{max}} apartados activos en simultáneo ({{count}}/{{max}} utilizados).",
+    "submitting": "Creando…",
+    "submit": "Crear apartado"
+  },
+  "editModal": {
+    "title": "Editar meta de ahorro",
+    "subtitle": "Modifica el nombre, icono u objetivo financiero de esta meta.",
+    "iconLabel": "Icono representativo",
+    "currentSaved": "Capital acumulado actual: ${{amount}}",
+    "accountingHint": "Para inyectar o retirar dinero de esta meta, utiliza los botones directos [+ Abonar] o [- Retirar] en el panel principal.",
+    "submit": "Guardar cambios"
+  },
+  "transferModal": {
+    "selectedAccountFallback": "la cuenta elegida",
+    "titleDeposit": "Abonar a {{name}}",
+    "titleWithdraw": "Retirar de {{name}}",
+    "titleRelease": "Liberar {{name}}",
+    "availableInAccount": "Disponible en la cuenta elegida:",
+    "savedInGoal": "Capital acumulado en esta meta:",
+    "sourceAccount": "Cuenta de origen",
+    "destinationAccount": "Cuenta de destino",
+    "releaseNotice": "Se regresarán <strong>{{amount}}</strong> a {{account}} y el apartado se cerrará.",
+    "depositAmountLabel": "Monto a transferir (MXN)",
+    "withdrawAmountLabel": "Monto a retirar (MXN)",
+    "confirmDeposit": "Confirmar abono",
+    "confirmRelease": "Liberar meta",
+    "confirmWithdraw": "Confirmar retiro"
+  },
+  "errors": {
+    "nameRequired": "Ingresa un nombre para la meta.",
+    "nameTooLong": "El nombre no puede exceder {{max}} caracteres.",
+    "duplicateName": "Ya existe un apartado con ese nombre.",
+    "duplicateOtherName": "Ya existe otro apartado con ese nombre.",
+    "targetPositive": "El monto objetivo debe ser mayor a 0.",
+    "saveFailed": "No pudimos guardar la meta.",
+    "accountRequired": "Elige una cuenta.",
+    "amountPositive": "Ingresa un monto mayor a 0.",
+    "exceedsAccountBalance": "El monto excede el saldo de {{account}} ({{max}})",
+    "exceedsGoalSaved": "El monto excede el capital acumulado ({{max}})",
+    "transferFailed": "No pudimos completar la operación.",
+    "maxGoalsReached": "Puedes mantener un máximo de {{max}} apartados activos.",
+    "initialNegative": "La asignación inicial no puede ser negativa.",
+    "initialAccountRequired": "Elige de qué cuenta sale la asignación inicial.",
+    "initialExceedsAccount": "La asignación inicial no puede superar el saldo de {{account}} ({{balance}}).",
+    "initialExceedsTarget": "La asignación inicial no puede superar el monto objetivo.",
+    "createFailed": "No pudimos crear el apartado.",
+    "loadFailed": "No pudimos cargar tus apartados."
+  }
+}

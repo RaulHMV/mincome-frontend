@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import AuthInput from '../../../components/auth/AuthInput';
 import AuthPasswordInput from '../../../components/auth/AuthPasswordInput';
 import AuthNotice from '../../../components/auth/AuthNotice';
@@ -18,6 +19,7 @@ export default function LoginForm({
   onFieldBlur,
   onSubmit,
 }: LoginFormProps) {
+  const { t } = useTranslation('auth');
   const isLocked = lockRemainingSeconds > 0;
 
   if (recovery.isOpen) {
@@ -25,11 +27,9 @@ export default function LoginForm({
     return (
       <div className="space-y-3 sm:space-y-3.5">
         <div className="rounded-2xl border border-slate-200/80 bg-[#FAF9F6] p-3.5 sm:p-4">
-          <h2 className="text-sm font-bold text-[#202B33]">Recuperar contraseña</h2>
+          <h2 className="text-sm font-bold text-[#202B33]">{t('recovery.title')}</h2>
           <p className="mt-1 text-xs text-[#778089] leading-relaxed">
-            {isCodeStep
-              ? 'Escribe el código que te mandamos y tu contraseña nueva.'
-              : 'Ingresa tu correo electrónico registrado y te mandaremos un código para crear una contraseña nueva.'}
+            {isCodeStep ? t('recovery.codeStepSubtitle') : t('recovery.emailStepSubtitle')}
           </p>
         </div>
 
@@ -41,7 +41,7 @@ export default function LoginForm({
             <>
               <AuthInput
                 id="recovery-code"
-                label="Código"
+                label={t('fields.code')}
                 value={recovery.code}
                 onChange={recovery.onCodeChange}
                 placeholder="123456"
@@ -54,17 +54,17 @@ export default function LoginForm({
               />
               <AuthPasswordInput
                 id="recovery-new-password"
-                label="Contraseña nueva"
+                label={t('recovery.newPasswordLabel')}
                 value={recovery.newPassword}
                 onChange={recovery.onNewPasswordChange}
-                placeholder="Mínimo 8 caracteres, con mayúscula, minúscula y número"
-                toggleAriaLabel="Alternar contraseña nueva"
+                placeholder={t('recovery.newPasswordPlaceholder')}
+                toggleAriaLabel={t('recovery.toggleNewPassword')}
                 autoComplete="new-password"
                 disabled={recovery.isSubmitting}
                 error={recovery.passwordError}
               />
               <AuthSubmitButton
-                label={recovery.isSubmitting ? 'Guardando…' : 'Cambiar contraseña'}
+                label={recovery.isSubmitting ? t('recovery.saving') : t('recovery.changePassword')}
                 disabled={recovery.isSubmitting}
               />
               <button
@@ -74,27 +74,27 @@ export default function LoginForm({
                 className="w-full text-center text-xs font-medium text-[#202B33] underline hover:text-slate-600 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
               >
                 {recovery.resendCooldown > 0
-                  ? `Reenviar código en ${recovery.resendCooldown}s`
-                  : 'Reenviar código'}
+                  ? t('fields.resendCodeCooldown', { seconds: recovery.resendCooldown })
+                  : t('fields.resendCode')}
               </button>
             </>
           ) : (
             <>
               <AuthInput
                 id="recovery-email"
-                label="Correo electrónico"
+                label={t('fields.email')}
                 type="email"
                 value={recovery.email}
                 onChange={recovery.onEmailChange}
                 onBlur={recovery.onEmailBlur}
-                placeholder="nombre@ejemplo.com"
+                placeholder={t('fields.emailPlaceholder')}
                 autoComplete="email"
                 noSpaces={true}
                 disabled={recovery.isSubmitting}
                 error={recovery.error}
               />
               <AuthSubmitButton
-                label={recovery.isSubmitting ? 'Enviando…' : 'Enviar código'}
+                label={recovery.isSubmitting ? t('recovery.sending') : t('recovery.sendCode')}
                 disabled={recovery.isSubmitting}
               />
             </>
@@ -106,7 +106,7 @@ export default function LoginForm({
               onClick={recovery.onClose}
               className="text-xs font-medium text-[#202B33] underline hover:text-slate-600 transition-colors cursor-pointer bg-transparent border-0 p-0"
             >
-              Volver al inicio de sesión
+              {t('recovery.backToLogin')}
             </button>
           </div>
         </form>
@@ -124,19 +124,18 @@ export default function LoginForm({
           role="alert"
           className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
         >
-          Demasiados intentos fallidos. Por seguridad, intenta de nuevo en{' '}
-          {lockRemainingSeconds}s.
+          {t('login.locked', { seconds: lockRemainingSeconds })}
         </div>
       )}
 
       <AuthInput
         id="login-email"
-        label="Correo electrónico"
+        label={t('fields.email')}
         type="email"
         value={values.email}
         onChange={(value) => onFieldChange('email', value)}
         onBlur={() => onFieldBlur('email')}
-        placeholder="nombre@ejemplo.com"
+        placeholder={t('fields.emailPlaceholder')}
         autoComplete="email"
         noSpaces={true}
         disabled={isLocked || isSubmitting}
@@ -145,12 +144,12 @@ export default function LoginForm({
 
       <AuthPasswordInput
         id="login-password"
-        label="Contraseña"
+        label={t('fields.password')}
         value={values.password}
         onChange={(value) => onFieldChange('password', value)}
         onBlur={() => onFieldBlur('password')}
-        placeholder="Introduce tu contraseña"
-        toggleAriaLabel="Alternar contraseña"
+        placeholder={t('fields.passwordPlaceholder')}
+        toggleAriaLabel={t('fields.togglePassword')}
         autoComplete="current-password"
         disabled={isLocked || isSubmitting}
         error={errors?.password}
@@ -163,12 +162,12 @@ export default function LoginForm({
           onClick={recovery.onOpen}
           className="text-xs font-medium text-[#202B33] underline hover:text-slate-600 transition-colors inline-block cursor-pointer bg-transparent border-0 p-0"
         >
-          ¿Olvidaste tu contraseña?
+          {t('login.forgotPassword')}
         </button>
       </div>
 
       <AuthSubmitButton
-        label={isSubmitting ? 'Entrando…' : 'Iniciar sesión'}
+        label={isSubmitting ? t('login.submitting') : t('login.submit')}
         disabled={isLocked || isSubmitting}
       />
     </form>

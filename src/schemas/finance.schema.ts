@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import i18n from '../i18n';
 
 const CARD_KINDS = ['Crédito', 'Débito'] as const;
 
@@ -10,35 +11,53 @@ function hasMaxTwoDecimals(val: number): boolean {
 
 /** Un monto en pesos: positivo, con a lo más 2 decimales y dentro del límite de NUMERIC(12,2). */
 export const positiveMoneySchema = z
-  .number({ message: 'Ingresa un monto numérico válido' })
-  .finite('El monto debe ser un número finito')
-  .positive('El monto debe ser mayor a cero')
-  .max(9999999999.99, 'El monto excede el límite permitido')
-  .refine(hasMaxTwoDecimals, 'Máximo 2 decimales permitidos');
+  .number({ error: () => i18n.t('shared:validation.amountInvalid') })
+  .finite({ error: () => i18n.t('shared:validation.amountFinite') })
+  .positive({ error: () => i18n.t('shared:validation.amountPositive') })
+  .max(9999999999.99, { error: () => i18n.t('shared:validation.amountMax') })
+  .refine(hasMaxTwoDecimals, { error: () => i18n.t('shared:validation.maxTwoDecimals') });
 
 export const cardSchema = z
   .object({
     alias: z
-      .string({ message: 'El alias es obligatorio' })
+      .string({ error: () => i18n.t('shared:validation.aliasRequired') })
       .trim()
-      .min(1, 'El alias es obligatorio')
-      .max(50, 'Máximo 50 caracteres')
+      .min(1, { error: () => i18n.t('shared:validation.aliasRequired') })
+      .max(50, { error: () => i18n.t('shared:validation.maxChars', { max: 50 }) })
       .refine(
         (val) => !/(?:\d[\s-]*){13,}/.test(val),
-        'Seguridad RNF3: No ingreses el número completo de tarjeta en el alias',
+        { error: () => i18n.t('shared:validation.aliasNoCardNumber') },
       ),
     bank: z
-      .string({ message: 'El banco es obligatorio' })
+      .string({ error: () => i18n.t('shared:validation.bankRequired') })
       .trim()
-      .min(1, 'El banco es obligatorio')
-      .max(50, 'Máximo 50 caracteres'),
-    last4: z.string().regex(/^\d{4}$/, 'Solo los últimos 4 dígitos'),
+      .min(1, { error: () => i18n.t('shared:validation.bankRequired') })
+      .max(50, { error: () => i18n.t('shared:validation.maxChars', { max: 50 }) }),
+    last4: z.string().regex(/^\d{4}$/, { error: () => i18n.t('shared:validation.last4Digits') }),
     kind: z.enum(CARD_KINDS),
-    limit: z.number({ message: 'Ingresa un límite numérico válido' }).finite().min(0, 'El límite no puede ser negativo'),
-    used: z.number({ message: 'Ingresa un monto numérico válido' }).finite().min(0, 'El saldo utilizado no puede ser negativo'),
-    balance: z.number({ message: 'Ingresa un saldo numérico válido' }).finite().min(0, 'El saldo no puede ser negativo').optional(),
-    cutDay: z.number({ message: 'El día de corte es obligatorio' }).int('Debe ser entero').min(1).max(31),
-    dueDay: z.number({ message: 'El día límite es obligatorio' }).int('Debe ser entero').min(1).max(31),
+    limit: z
+      .number({ error: () => i18n.t('shared:validation.limitInvalid') })
+      .finite()
+      .min(0, { error: () => i18n.t('shared:validation.limitNonNegative') }),
+    used: z
+      .number({ error: () => i18n.t('shared:validation.amountInvalid') })
+      .finite()
+      .min(0, { error: () => i18n.t('shared:validation.usedNonNegative') }),
+    balance: z
+      .number({ error: () => i18n.t('shared:validation.balanceInvalid') })
+      .finite()
+      .min(0, { error: () => i18n.t('shared:validation.balanceNonNegative') })
+      .optional(),
+    cutDay: z
+      .number({ error: () => i18n.t('shared:validation.cutDayRequired') })
+      .int({ error: () => i18n.t('shared:validation.mustBeInteger') })
+      .min(1)
+      .max(31),
+    dueDay: z
+      .number({ error: () => i18n.t('shared:validation.dueDayRequired') })
+      .int({ error: () => i18n.t('shared:validation.mustBeInteger') })
+      .min(1)
+      .max(31),
   })
   .strict();
 

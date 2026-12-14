@@ -1,6 +1,5 @@
+import { getLocale } from '../../../i18n';
 import type { BudgetStatus, ChartBarItem, ChartPeriod } from '../types/dashboard.types';
-
-const SHORT_MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 /** Devuelve la clase de color de barra según el estado del presupuesto. */
 export function getBudgetBarColor(status: BudgetStatus): string {
@@ -32,6 +31,7 @@ export function buildNetWorthChart(
   history: Array<{ month: string; netWorth: number }>,
   period: ChartPeriod,
   shortLabel: (month: string) => string,
+  locale: string = getLocale(),
 ): { bars: ChartBarItem[]; levels: string[] } {
   const points = history.slice(period === '6m' ? -6 : -12);
   const top = niceCeil(Math.max(0, ...points.map((p) => p.netWorth)));
@@ -40,19 +40,19 @@ export function buildNetWorthChart(
     month: shortLabel(p.month),
     heightPct: p.netWorth > 0 ? Math.max(2, Math.min(100, (p.netWorth / top) * 100)) : 0,
     active: index === points.length - 1,
-    amount: `$${Math.round(p.netWorth).toLocaleString('es-MX')}`,
+    amount: `$${Math.round(p.netWorth).toLocaleString(locale)}`,
   }));
   return { bars, levels };
 }
 
-/** Formatea montos numéricos al formato local mexicano. */
+/** Formatea montos numéricos según el idioma activo. */
 export function formatBudgetAmount(value: number): string {
-  return value.toLocaleString('es-MX');
+  return value.toLocaleString(getLocale());
 }
 
 /** Formatea importes en pesos mexicanos con 2 decimales ($0,000.00). */
 export function formatCurrencyMXN(value: number): string {
-  return `$${value.toLocaleString('es-MX', {
+  return `$${value.toLocaleString(getLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -62,9 +62,15 @@ export function formatCurrencyMXN(value: number): string {
 export function formatTransactionDate(dateIso: string): string {
   const parts = dateIso.split('-');
   if (parts.length !== 3) return dateIso;
+  const year = Number(parts[0]);
   const monthIdx = Number(parts[1]) - 1;
   const day = Number(parts[2]);
-  const monthLabel = SHORT_MONTHS[monthIdx];
-  if (!monthLabel || Number.isNaN(day)) return dateIso;
+  if (Number.isNaN(year) || Number.isNaN(monthIdx) || Number.isNaN(day) || monthIdx < 0 || monthIdx > 11) {
+    return dateIso;
+  }
+  const monthLabel = new Date(year, monthIdx, 1)
+    .toLocaleDateString(getLocale(), { month: 'short' })
+    .replace('.', '')
+    .replace(/^./, (c) => c.toUpperCase());
   return `${day} ${monthLabel}`;
 }

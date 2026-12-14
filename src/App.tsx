@@ -7,6 +7,7 @@ import MainLayout from './components/layout/MainLayout';
 import Apartados from './pages/Apartados/Apartados';
 import Calendario from './pages/Calendario/Calendario';
 import ConfirmAccount from './pages/ConfirmAccount/ConfirmAccount';
+import Configuracion from './pages/Configuracion/Configuracion';
 import Dashboard from './pages/Dashboard/Dashboard';
 import Historial from './pages/Historial/Historial';
 import Login from './pages/Login/Login';
@@ -14,6 +15,7 @@ import Movimientos from './pages/Movimientos/Movimientos';
 import NuevaOperacion from './pages/Movimientos/NuevaOperacion';
 import Register from './pages/Register/Register';
 import Tarjetas from './pages/Tarjetas/Tarjetas';
+import { isAndroidApp } from './lib/platform';
 import { TERMS_VERSION } from './lib/auth/terms';
 import { useAppSelector } from './store/hooks';
 import { selectAuthStatus, selectCurrentUser } from './store/slices/authSlice';
@@ -71,6 +73,7 @@ export default function App() {
           <Route path="tarjetas" element={<Tarjetas />} />
           <Route path="calendario" element={<Calendario />} />
           <Route path="historial" element={<Historial />} />
+          {isAndroidApp() && <Route path="configuracion" element={<Configuracion />} />}
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

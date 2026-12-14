@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CreditCard, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import type { PaymentMethod, TxType } from '../../../types';
@@ -51,6 +52,8 @@ export default function HistorialFiltersBar({
   onClearCuentaFiltro,
   onResetAll,
 }: HistorialFiltersBarProps) {
+  const { t } = useTranslation('historial');
+
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-2xs space-y-3.5">
       {/* Buscador y botón de filtros avanzados */}
@@ -60,8 +63,8 @@ export default function HistorialFiltersBar({
           <input
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Buscar por concepto o categoría…"
-            aria-label="Buscar movimientos"
+            placeholder={t('filters.searchPlaceholder')}
+            aria-label={t('filters.searchAria')}
             className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-xs sm:text-sm outline-none focus:border-[#202B33] focus:ring-1 focus:ring-[#202B33] transition"
           />
         </div>
@@ -76,7 +79,7 @@ export default function HistorialFiltersBar({
           )}
         >
           <SlidersHorizontal className="h-4 w-4" />
-          <span>Filtros avanzados</span>
+          <span>{t('filters.advancedButton')}</span>
         </button>
       </div>
 
@@ -96,7 +99,7 @@ export default function HistorialFiltersBar({
                   : 'text-[#64748B] hover:bg-[#E8EBED]/70 hover:text-[#202B33] font-medium border border-transparent transition-colors',
               )}
             >
-              {option.label}
+              {t(option.labelKey)}
             </button>
           );
         })}
@@ -108,14 +111,14 @@ export default function HistorialFiltersBar({
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200/80 max-w-full">
             <CreditCard className="h-3.5 w-3.5 shrink-0 text-emerald-700 stroke-[1.75]" />
             <span className="truncate">
-              Tarjeta: <strong>{cuentaFiltro}</strong>
+              {t('filters.cardLabel')} <strong>{cuentaFiltro}</strong>
             </span>
             <button
               type="button"
               onClick={onClearCuentaFiltro}
               className="ml-1 text-emerald-800 hover:text-emerald-950 shrink-0 cursor-pointer p-0.5 rounded hover:bg-emerald-100/70 transition"
-              title="Quitar filtro"
-              aria-label="Quitar filtro"
+              title={t('filters.removeFilter')}
+              aria-label={t('filters.removeFilter')}
             >
               <X className="h-3.5 w-3.5 stroke-[2]" />
             </button>
@@ -130,7 +133,7 @@ export default function HistorialFiltersBar({
             {/* Fecha "Desde" */}
             <div>
               <label htmlFor="from" className={HISTORIAL_LABEL_CLS}>
-                Desde
+                {t('filters.from')}
               </label>
               <input
                 id="from"
@@ -144,7 +147,7 @@ export default function HistorialFiltersBar({
             {/* Fecha "Hasta" */}
             <div>
               <label htmlFor="to" className={HISTORIAL_LABEL_CLS}>
-                Hasta
+                {t('filters.to')}
               </label>
               <input
                 id="to"
@@ -158,7 +161,7 @@ export default function HistorialFiltersBar({
             {/* Categoría */}
             <div>
               <label htmlFor="cat" className={HISTORIAL_LABEL_CLS}>
-                Categoría
+                {t('filters.category')}
               </label>
               <select
                 id="cat"
@@ -166,7 +169,7 @@ export default function HistorialFiltersBar({
                 onChange={(e) => onUpdateFilters({ category: e.target.value })}
                 className={HISTORIAL_INPUT_CLS}
               >
-                <option value="todas">Todas</option>
+                <option value="todas">{t('filters.allCategories')}</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -178,7 +181,7 @@ export default function HistorialFiltersBar({
             {/* Medio de pago */}
             <div>
               <label htmlFor="method" className={HISTORIAL_LABEL_CLS}>
-                Medio de pago
+                {t('filters.method')}
               </label>
               <select
                 id="method"
@@ -192,7 +195,7 @@ export default function HistorialFiltersBar({
               >
                 {METHOD_FILTER_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                    {t(opt.labelKey)}
                   </option>
                 ))}
               </select>
@@ -201,7 +204,7 @@ export default function HistorialFiltersBar({
             {/* Tipo de flujo */}
             <div>
               <label htmlFor="type" className={HISTORIAL_LABEL_CLS}>
-                Tipo de flujo
+                {t('filters.type')}
               </label>
               <select
                 id="type"
@@ -215,7 +218,7 @@ export default function HistorialFiltersBar({
               >
                 {TYPE_FILTER_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                    {t(opt.labelKey)}
                   </option>
                 ))}
               </select>
@@ -223,7 +226,7 @@ export default function HistorialFiltersBar({
 
             {/* Rango de montos */}
             <div>
-              <label className={HISTORIAL_LABEL_CLS}>Rango de monto ($)</label>
+              <label className={HISTORIAL_LABEL_CLS}>{t('filters.amountRange')}</label>
               <div className="flex items-center gap-2">
                 <input
                   id="min"
@@ -233,8 +236,8 @@ export default function HistorialFiltersBar({
                   value={filters.min}
                   onKeyDown={blockInvalidAmountKeys}
                   onChange={(e) => onUpdateFilters({ min: e.target.value })}
-                  placeholder="Mín: $0"
-                  aria-label="Monto mínimo"
+                  placeholder={t('filters.minPlaceholder')}
+                  aria-label={t('filters.minAria')}
                   className={cn(HISTORIAL_INPUT_CLS, 'min-w-0 flex-1')}
                 />
                 <span className="text-slate-400 text-sm shrink-0">−</span>
@@ -246,8 +249,8 @@ export default function HistorialFiltersBar({
                   value={filters.max}
                   onKeyDown={blockInvalidAmountKeys}
                   onChange={(e) => onUpdateFilters({ max: e.target.value })}
-                  placeholder="Máx: $20,000"
-                  aria-label="Monto máximo"
+                  placeholder={t('filters.maxPlaceholder')}
+                  aria-label={t('filters.maxAria')}
                   className={cn(HISTORIAL_INPUT_CLS, 'min-w-0 flex-1')}
                 />
               </div>
@@ -262,14 +265,14 @@ export default function HistorialFiltersBar({
               className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#202B33] py-2 px-3 rounded-lg hover:bg-slate-50 transition cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Limpiar filtros</span>
+              <span>{t('filters.clear')}</span>
             </button>
             <button
               type="button"
               onClick={onToggleFilters}
               className="inline-flex items-center justify-center text-xs font-semibold text-slate-500 hover:text-[#202B33] py-2 px-3 rounded-lg hover:bg-slate-50 transition cursor-pointer"
             >
-              Ocultar filtros
+              {t('filters.hide')}
             </button>
           </div>
         </div>

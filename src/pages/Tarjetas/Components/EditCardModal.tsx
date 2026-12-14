@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { CardSchemaValues } from '../../../schemas/finance.schema';
 import type { BankCard } from '../../../types';
 import {
@@ -30,6 +31,7 @@ function blockInvalidNumberKeys(e: KeyboardEvent<HTMLInputElement>) {
 
 /** Formulario interno: se monta al abrir, inicializando desde la tarjeta seleccionada. */
 function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
+  const { t } = useTranslation('tarjetas');
   const isCredit = card.kind === 'Crédito';
 
   const [editForm, setEditForm] = useState<EditCardFormState>(() => ({
@@ -93,22 +95,22 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
         noValidate
         role="dialog"
         aria-modal="true"
-        aria-label={`Editar ${card.alias}`}
+        aria-label={t('edit.ariaLabel', { alias: card.alias })}
         className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-zinc-900">
-              Editar información
+              {t('edit.title')}
             </h2>
             <p className="text-xs text-zinc-500">
-              {card.kind} · Actualiza los datos de tu método de pago
+              {t('edit.subtitle', { kind: isCredit ? t('common.credit') : t('common.debit') })}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar modal"
+            aria-label={t('common.closeModal')}
             className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 transition cursor-pointer"
           >
             <X className="h-5 w-5" />
@@ -121,7 +123,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
             htmlFor="edit-alias"
             className="mb-1.5 block text-xs font-medium text-zinc-500"
           >
-            Alias de la tarjeta
+            {t('form.aliasLabel')}
           </label>
           <input
             id="edit-alias"
@@ -132,7 +134,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
               setEditForm({ ...editForm, alias: e.target.value });
               setError(null);
             }}
-            placeholder="Ej. Nómina Santander, BBVA Oro"
+            placeholder={t('edit.aliasPlaceholder')}
             className={inputCls}
           />
         </div>
@@ -142,7 +144,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
             htmlFor="edit-banco"
             className="mb-1.5 block text-xs font-medium text-zinc-500"
           >
-            Banco emisor
+            {t('form.bankLabel')}
           </label>
           <input
             id="edit-banco"
@@ -153,7 +155,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
               setEditForm({ ...editForm, bank: e.target.value });
               setError(null);
             }}
-            placeholder="Ej. BBVA, Santander, Nu"
+            placeholder={t('form.bankPlaceholder')}
             className={inputCls}
           />
         </div>
@@ -163,7 +165,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
             htmlFor="edit-ultimosDigitos"
             className="mb-1.5 block text-xs font-medium text-zinc-500"
           >
-            Últimos 4 dígitos
+            {t('form.last4Label')}
           </label>
           <input
             id="edit-ultimosDigitos"
@@ -171,7 +173,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
             maxLength={4}
             inputMode="numeric"
             pattern="[0-9]{4}"
-            placeholder="Ej. 7712"
+            placeholder={t('form.last4Placeholder')}
             value={editForm.last4}
             onChange={(e) => {
               setEditForm({
@@ -183,7 +185,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
             className={inputCls}
           />
           <p className="mt-1 text-[11px] text-zinc-400">
-            Sólo se guardan los últimos 4 dígitos para referencia visual (RNF3).
+            {t('edit.last4Help')}
           </p>
         </div>
 
@@ -195,7 +197,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
                 htmlFor="edit-limiteCredito"
                 className="mb-1.5 block text-xs font-medium text-zinc-500"
               >
-                Límite de crédito (MXN)
+                {t('form.creditLimitLabel')}
               </label>
               <input
                 id="edit-limiteCredito"
@@ -219,7 +221,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
                   htmlFor="edit-diaCorte"
                   className="mb-1.5 block text-xs font-medium text-zinc-500"
                 >
-                  Día de corte
+                  {t('form.cutDayLabel')}
                 </label>
                 <input
                   id="edit-diaCorte"
@@ -240,7 +242,7 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
                   htmlFor="edit-diaLimitePago"
                   className="mb-1.5 block text-xs font-medium text-zinc-500"
                 >
-                  Día límite de pago
+                  {t('form.dueDayLabel')}
                 </label>
                 <input
                   id="edit-diaLimitePago"
@@ -276,14 +278,14 @@ function EditCardForm({ card, onClose, onSaveEdit }: EditFormProps) {
             onClick={onClose}
             className="flex-1 rounded-xl border border-zinc-200 py-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 cursor-pointer"
           >
-            Cancelar
+            {t('common.cancel')}
           </button>
           <button
             type="submit"
             disabled={isSaving}
             className="flex-1 rounded-xl bg-[#202B33] py-2.5 text-xs font-semibold text-white transition hover:bg-[#141A29] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSaving ? 'Guardando…' : 'Guardar cambios'}
+            {isSaving ? t('common.saving') : t('edit.submit')}
           </button>
         </div>
       </form>

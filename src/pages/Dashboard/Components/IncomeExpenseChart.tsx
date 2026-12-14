@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { ChartBarItem, ChartPeriod } from '../types/dashboard.types';
 
 interface IncomeExpenseChartProps {
@@ -15,13 +16,16 @@ export default function IncomeExpenseChart({
   onPeriodChange,
   levels,
   footerLabel,
-}: IncomeExpenseChartProps) {  return (
+}: IncomeExpenseChartProps) {
+  const { t } = useTranslation('dashboard');
+
+  return (
     <section className="bg-white border border-[#EBE7E0] rounded-2xl p-4 sm:p-5 shadow-2xs lg:col-span-7 xl:col-span-8 h-[320px] flex flex-col justify-between">
       {/* Cabecera */}
       <div className="flex items-center justify-between pb-1">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-[#202B33]">Evolución del patrimonio</h2>
-          <p className="text-[11px] text-[#64748B]">Tu crecimiento, mes a mes</p>
+          <h2 className="text-sm sm:text-base font-bold text-[#202B33]">{t('chart.title')}</h2>
+          <p className="text-[11px] text-[#64748B]">{t('chart.subtitle')}</p>
         </div>
         <div className="bg-[#F1F5F9] p-1 rounded-xl flex items-center text-xs">
           <button
@@ -31,7 +35,7 @@ export default function IncomeExpenseChart({
               period === '6m' ? 'bg-white text-[#202B33] font-semibold shadow-xs' : 'text-[#778089] hover:text-[#202B33]'
             }`}
           >
-            6 meses
+            {t('chart.period6m')}
           </button>
           <button
             type="button"
@@ -40,7 +44,7 @@ export default function IncomeExpenseChart({
               period === '1y' ? 'bg-white text-[#202B33] font-semibold shadow-xs' : 'text-[#778089] hover:text-[#202B33]'
             }`}
           >
-            1 año
+            {t('chart.period1y')}
           </button>
         </div>
       </div>
@@ -93,7 +97,7 @@ export default function IncomeExpenseChart({
       <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-[#64748B]">
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-[#315B50] shrink-0" />
-          <span>Patrimonio total en MXN</span>
+          <span>{t('chart.legend')}</span>
         </div>
         <span className="font-semibold text-slate-700 font-mono tabular-nums">{footerLabel}</span>
       </div>

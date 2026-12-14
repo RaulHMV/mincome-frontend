@@ -1,0 +1,54 @@
+{
+  "state": {
+    "loading": "Loading…",
+    "retry": "Retry"
+  },
+  "type": {
+    "gasto": "Expense",
+    "ingreso": "Income",
+    "ahorro": "Savings",
+    "retiroAhorro": "Savings withdrawal",
+    "traspaso": "Transfer"
+  },
+  "method": {
+    "cash": "Cash",
+    "debit": "Debit",
+    "credit": "Credit"
+  },
+  "table": {
+    "date": "Date",
+    "concept": "Concept",
+    "category": "Category",
+    "method": "Method",
+    "type": "Type",
+    "amount": "Amount",
+    "actions": "Actions",
+    "debit": "Debit",
+    "recurring": "Recurring",
+    "empty": "No transactions found.",
+    "edit": "Edit",
+    "editAria": "Edit {{concept}}",
+    "delete": "Delete",
+    "deleteAria": "Delete {{concept}}"
+  },
+  "validation": {
+    "amountInvalid": "Enter a valid numeric amount",
+    "amountFinite": "Amount must be a finite number",
+    "amountPositive": "Amount must be greater than zero",
+    "amountMax": "Amount exceeds the allowed limit",
+    "maxTwoDecimals": "Maximum 2 decimal places allowed",
+    "aliasRequired": "Alias is required",
+    "bankRequired": "Bank is required",
+    "maxChars": "Maximum {{max}} characters",
+    "aliasNoCardNumber": "Security RNF3: Do not enter the full card number in the alias",
+    "last4Digits": "Only the last 4 digits",
+    "limitInvalid": "Enter a valid numeric limit",
+    "limitNonNegative": "Limit cannot be negative",
+    "usedNonNegative": "Used balance cannot be negative",
+    "balanceInvalid": "Enter a valid numeric balance",
+    "balanceNonNegative": "Balance cannot be negative",
+    "cutDayRequired": "Cutoff day is required",
+    "dueDayRequired": "Due day is required",
+    "mustBeInteger": "Must be a whole number"
+  }
+}
