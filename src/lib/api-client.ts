@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import i18n from '../i18n';
+import i18n, { getLanguage } from '../i18n';
 import { getIdToken } from './auth/session';
 
 /**
@@ -67,6 +67,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     }
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${token}`);
+    headers.set('Accept-Language', getLanguage());
     if (init.body !== undefined && !headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json');
     }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getLanguage } from '../../i18n';
 import { ApiError, apiFetch } from '../../lib/api-client';
 import { parseBlocks, type PiggyBlock } from './piggyBlockTypes';
 
@@ -42,7 +43,10 @@ export async function askPiggy(content: string, conversationId: string | null): 
   // apiFetch pone el ID token de Cognito y, con un 401, lo renueva una vez.
   let res: Response;
   try {
-    res = await apiFetch('/chat', { method: 'POST', body: JSON.stringify({ content, conversationId }) });
+    res = await apiFetch('/chat', {
+      method: 'POST',
+      body: JSON.stringify({ content, conversationId, language: getLanguage() }),
+    });
   } catch (error) {
     if (error instanceof ApiError && error.code === 'unauthenticated') {
       throw new PiggyError('Inicia sesión para hablar con Piggy.', 'unauthenticated');
